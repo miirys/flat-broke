@@ -1,0 +1,1369 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/floor_tile_small_weeds_A.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://kit/floor_tile_small.glb" id="r2"]
+[ext_resource type="PackedScene" path="res://kit/floor_tile_small_broken_A.glb" id="r3"]
+[ext_resource type="PackedScene" path="res://kit/floor_tile_large.glb" id="r4"]
+[ext_resource type="PackedScene" path="res://kit/floor_foundation_front.glb" id="r5"]
+[ext_resource type="PackedScene" path="res://kit/wall.glb" id="r6"]
+[ext_resource type="PackedScene" path="res://kit/banner_thin_blue.glb" id="r7"]
+[ext_resource type="PackedScene" path="res://kit/pillar_decorated.glb" id="r8"]
+[ext_resource type="PackedScene" path="res://kit/torch_mounted.glb" id="r9"]
+[ext_resource type="PackedScene" path="res://kit/wall_cracked.glb" id="r10"]
+[ext_resource type="PackedScene" path="res://kit/wall_arched.glb" id="r11"]
+[ext_resource type="PackedScene" path="res://kit/pillar.glb" id="r12"]
+[ext_resource type="PackedScene" path="res://kit/banner_red.glb" id="r13"]
+[ext_resource type="PackedScene" path="res://lil_guy.tscn" id="r14"]
+[ext_resource type="Script" path="res://gate.gd" id="r15"]
+[ext_resource type="PackedScene" path="res://kit/wall_gated.glb" id="r16"]
+[ext_resource type="Script" path="res://spot.gd" id="r17"]
+[ext_resource type="PackedScene" path="res://kit/floor_foundation_allsides.glb" id="r18"]
+[ext_resource type="PackedScene" path="res://kit/box_large.glb" id="r19"]
+[ext_resource type="Script" path="res://crate.gd" id="r20"]
+[ext_resource type="PackedScene" path="res://maple.tscn" id="r21"]
+[ext_resource type="PackedScene" path="res://wizard.tscn" id="r22"]
+[ext_resource type="PackedScene" path="res://kit/barrel_large.glb" id="r23"]
+[ext_resource type="PackedScene" path="res://kit/barrel_small.glb" id="r24"]
+[ext_resource type="PackedScene" path="res://kit/table_medium.glb" id="r25"]
+[ext_resource type="PackedScene" path="res://kit/rubble_half.glb" id="r26"]
+[ext_resource type="PackedScene" path="res://kit/crates_stacked.glb" id="r27"]
+[ext_resource type="PackedScene" path="res://kit/shelf_large.glb" id="r28"]
+[ext_resource type="PackedScene" path="res://kit/keg.glb" id="r29"]
+[ext_resource type="PackedScene" path="res://kit/barrel_small_stack.glb" id="r30"]
+[ext_resource type="PackedScene" path="res://kit/sword_shield_broken.glb" id="r31"]
+[ext_resource type="Script" path="res://rooms/hall.gd" id="r32"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(32, 3, 8)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(28, 3, 8)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(104, 20, 1)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(1, 16, 8)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(110, 24, 1)
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(4, 8, 0.7)
+
+[sub_resource type="BoxShape3D" id="s7"]
+size = Vector3(2, 8, 8)
+
+[sub_resource type="BoxShape3D" id="s8"]
+size = Vector3(2, 10, 8)
+
+[sub_resource type="BoxShape3D" id="s9"]
+size = Vector3(4, 2, 4)
+
+[sub_resource type="BoxShape3D" id="s10"]
+size = Vector3(6, 4, 4)
+
+[sub_resource type="BoxShape3D" id="s11"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="s12"]
+size = Vector3(4, 4, 4)
+
+[node name="hall" type="Node3D"]
+script = ExtResource("r32")
+flat = true
+lane = 0.0
+tune = "halls"
+goal = "find the lift"
+left_end = -4.0
+right_end = 100.0
+
+[node name="kit" type="Node3D" parent="."]
+
+[node name="floor_tile_small_weeds_A" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -3)
+
+[node name="floor_tile_small" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -1)
+
+[node name="floor_tile_small2" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -3)
+
+[node name="floor_tile_small_broken_A" parent="kit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
+
+[node name="floor_tile_large" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, 2)
+
+[node name="floor_tile_large2" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, -2)
+
+[node name="floor_tile_small_broken_A2" parent="kit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)
+
+[node name="floor_tile_small_weeds_A2" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 3)
+
+[node name="floor_tile_small_weeds_A3" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1)
+
+[node name="floor_tile_small3" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+
+[node name="floor_tile_large3" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -2)
+
+[node name="floor_tile_large4" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 0, 2)
+
+[node name="floor_tile_large5" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -2)
+
+[node name="floor_tile_large6" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, 2)
+
+[node name="floor_tile_large7" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14, 0, -2)
+
+[node name="floor_tile_large8" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14, 0, 2)
+
+[node name="floor_tile_large9" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18, 0, -2)
+
+[node name="floor_tile_large10" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 2)
+
+[node name="floor_tile_large11" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -2)
+
+[node name="floor_tile_large12" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22, 0, 2)
+
+[node name="floor_tile_small_broken_A3" parent="kit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -3)
+
+[node name="floor_tile_small_weeds_A4" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -1)
+
+[node name="floor_tile_small_weeds_A5" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -3)
+
+[node name="floor_tile_small4" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -1)
+
+[node name="floor_tile_large13" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26, 0, 2)
+
+[node name="floor_foundation_front" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -2.1, 3)
+
+[node name="floor_foundation_front2" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -4.1, 3)
+
+[node name="floor_foundation_front3" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -2.1, 3)
+
+[node name="floor_foundation_front4" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -4.1, 3)
+
+[node name="floor_foundation_front5" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -2.1, 3)
+
+[node name="floor_foundation_front6" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -4.1, 3)
+
+[node name="floor_foundation_front7" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -2.1, 3)
+
+[node name="floor_foundation_front8" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -4.1, 3)
+
+[node name="floor_foundation_front9" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -2.1, 3)
+
+[node name="floor_foundation_front10" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -4.1, 3)
+
+[node name="floor_foundation_front11" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -2.1, 3)
+
+[node name="floor_foundation_front12" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -4.1, 3)
+
+[node name="floor_foundation_front13" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -2.1, 3)
+
+[node name="floor_foundation_front14" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -4.1, 3)
+
+[node name="floor_foundation_front15" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -2.1, 3)
+
+[node name="floor_foundation_front16" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -4.1, 3)
+
+[node name="floor_foundation_front17" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -2.1, 3)
+
+[node name="floor_foundation_front18" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -4.1, 3)
+
+[node name="floor_foundation_front19" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -2.1, 3)
+
+[node name="floor_foundation_front20" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -4.1, 3)
+
+[node name="floor_foundation_front21" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -2.1, 3)
+
+[node name="floor_foundation_front22" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -4.1, 3)
+
+[node name="floor_foundation_front23" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -2.1, 3)
+
+[node name="floor_foundation_front24" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -4.1, 3)
+
+[node name="floor_foundation_front25" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, -2.1, 3)
+
+[node name="floor_foundation_front26" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, -4.1, 3)
+
+[node name="floor_foundation_front27" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -2.1, 3)
+
+[node name="floor_foundation_front28" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -4.1, 3)
+
+[node name="floor_foundation_front29" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -2.1, 3)
+
+[node name="floor_foundation_front30" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -4.1, 3)
+
+[node name="floor_foundation_front31" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -2.1, 3)
+
+[node name="floor_foundation_front32" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -4.1, 3)
+
+[node name="floor_tile_large14" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 34, 0, -2)
+
+[node name="floor_tile_large15" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 2)
+
+[node name="floor_tile_large16" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, -2)
+
+[node name="floor_tile_large17" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, 2)
+
+[node name="floor_tile_large18" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42, 0, -2)
+
+[node name="floor_tile_large19" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 42, 0, 2)
+
+[node name="floor_tile_large20" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 46, 0, -2)
+
+[node name="floor_tile_large21" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46, 0, 2)
+
+[node name="floor_tile_large22" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50, 0, -2)
+
+[node name="floor_tile_large23" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 2)
+
+[node name="floor_tile_small5" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 0, -3)
+
+[node name="floor_tile_small_broken_A4" parent="kit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 0, -1)
+
+[node name="floor_tile_small_broken_A5" parent="kit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, -3)
+
+[node name="floor_tile_small_weeds_A6" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, -1)
+
+[node name="floor_tile_large24" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 54, 0, 2)
+
+[node name="floor_tile_large25" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 58, 0, -2)
+
+[node name="floor_tile_small_weeds_A7" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 0, 1)
+
+[node name="floor_tile_small6" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 0, 3)
+
+[node name="floor_tile_small7" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 0, 1)
+
+[node name="floor_tile_small_broken_A6" parent="kit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, 0, 3)
+
+[node name="floor_foundation_front33" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -2.1, 3)
+
+[node name="floor_foundation_front34" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -4.1, 3)
+
+[node name="floor_foundation_front35" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, -2.1, 3)
+
+[node name="floor_foundation_front36" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, -4.1, 3)
+
+[node name="floor_foundation_front37" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, -2.1, 3)
+
+[node name="floor_foundation_front38" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, -4.1, 3)
+
+[node name="floor_foundation_front39" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, -2.1, 3)
+
+[node name="floor_foundation_front40" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, -4.1, 3)
+
+[node name="floor_foundation_front41" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, -2.1, 3)
+
+[node name="floor_foundation_front42" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, -4.1, 3)
+
+[node name="floor_foundation_front43" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, -2.1, 3)
+
+[node name="floor_foundation_front44" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, -4.1, 3)
+
+[node name="floor_foundation_front45" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, -2.1, 3)
+
+[node name="floor_foundation_front46" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, -4.1, 3)
+
+[node name="floor_foundation_front47" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, -2.1, 3)
+
+[node name="floor_foundation_front48" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, -4.1, 3)
+
+[node name="floor_foundation_front49" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, -2.1, 3)
+
+[node name="floor_foundation_front50" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, -4.1, 3)
+
+[node name="floor_foundation_front51" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, -2.1, 3)
+
+[node name="floor_foundation_front52" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, -4.1, 3)
+
+[node name="floor_foundation_front53" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, -2.1, 3)
+
+[node name="floor_foundation_front54" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, -4.1, 3)
+
+[node name="floor_foundation_front55" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, -2.1, 3)
+
+[node name="floor_foundation_front56" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, -4.1, 3)
+
+[node name="floor_foundation_front57" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, -2.1, 3)
+
+[node name="floor_foundation_front58" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, -4.1, 3)
+
+[node name="floor_foundation_front59" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, -2.1, 3)
+
+[node name="floor_foundation_front60" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59, -4.1, 3)
+
+[node name="floor_tile_large26" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -2)
+
+[node name="floor_tile_large27" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 70, 0, 2)
+
+[node name="floor_tile_large28" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 74, 0, -2)
+
+[node name="floor_tile_large29" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 74, 0, 2)
+
+[node name="floor_tile_large30" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 78, 0, -2)
+
+[node name="floor_tile_large31" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 78, 0, 2)
+
+[node name="floor_tile_small_weeds_A8" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81, 0, -3)
+
+[node name="floor_tile_small8" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81, 0, -1)
+
+[node name="floor_tile_small9" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 0, -3)
+
+[node name="floor_tile_small_broken_A7" parent="kit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 0, -1)
+
+[node name="floor_tile_large32" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, 0, 2)
+
+[node name="floor_tile_large33" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 0, -2)
+
+[node name="floor_tile_small_broken_A8" parent="kit" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 0, 1)
+
+[node name="floor_tile_small_weeds_A9" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 0, 3)
+
+[node name="floor_tile_small_weeds_A10" parent="kit" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, 0, 1)
+
+[node name="floor_tile_small10" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, 0, 3)
+
+[node name="floor_tile_large34" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 90, 0, -2)
+
+[node name="floor_tile_large35" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 90, 0, 2)
+
+[node name="floor_tile_large36" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 94, 0, -2)
+
+[node name="floor_tile_large37" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 94, 0, 2)
+
+[node name="floor_tile_large38" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 98, 0, -2)
+
+[node name="floor_tile_large39" parent="kit" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 0, 2)
+
+[node name="floor_foundation_front61" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69, -2.1, 3)
+
+[node name="floor_foundation_front62" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69, -4.1, 3)
+
+[node name="floor_foundation_front63" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71, -2.1, 3)
+
+[node name="floor_foundation_front64" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71, -4.1, 3)
+
+[node name="floor_foundation_front65" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, -2.1, 3)
+
+[node name="floor_foundation_front66" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, -4.1, 3)
+
+[node name="floor_foundation_front67" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, -2.1, 3)
+
+[node name="floor_foundation_front68" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, -4.1, 3)
+
+[node name="floor_foundation_front69" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, -2.1, 3)
+
+[node name="floor_foundation_front70" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77, -4.1, 3)
+
+[node name="floor_foundation_front71" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, -2.1, 3)
+
+[node name="floor_foundation_front72" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79, -4.1, 3)
+
+[node name="floor_foundation_front73" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81, -2.1, 3)
+
+[node name="floor_foundation_front74" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81, -4.1, 3)
+
+[node name="floor_foundation_front75" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, -2.1, 3)
+
+[node name="floor_foundation_front76" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, -4.1, 3)
+
+[node name="floor_foundation_front77" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, -2.1, 3)
+
+[node name="floor_foundation_front78" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, -4.1, 3)
+
+[node name="floor_foundation_front79" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, -2.1, 3)
+
+[node name="floor_foundation_front80" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87, -4.1, 3)
+
+[node name="floor_foundation_front81" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, -2.1, 3)
+
+[node name="floor_foundation_front82" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, -4.1, 3)
+
+[node name="floor_foundation_front83" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, -2.1, 3)
+
+[node name="floor_foundation_front84" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91, -4.1, 3)
+
+[node name="floor_foundation_front85" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, -2.1, 3)
+
+[node name="floor_foundation_front86" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93, -4.1, 3)
+
+[node name="floor_foundation_front87" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, -2.1, 3)
+
+[node name="floor_foundation_front88" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, -4.1, 3)
+
+[node name="floor_foundation_front89" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, -2.1, 3)
+
+[node name="floor_foundation_front90" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, -4.1, 3)
+
+[node name="floor_foundation_front91" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99, -2.1, 3)
+
+[node name="floor_foundation_front92" parent="kit" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99, -4.1, 3)
+
+[node name="wall" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -4.5)
+
+[node name="wall2" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, -4.5)
+
+[node name="wall3" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 8, -4.5)
+
+[node name="banner_thin_blue" parent="kit" instance=ExtResource("r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.1, -4.38)
+
+[node name="wall4" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -4.5)
+
+[node name="wall5" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4, -4.5)
+
+[node name="wall6" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 8, -4.5)
+
+[node name="pillar_decorated" parent="kit" instance=ExtResource("r8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.95)
+
+[node name="torch_mounted" parent="kit" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.5, -4)
+
+[node name="wall7" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -4.5)
+
+[node name="wall8" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, -4.5)
+
+[node name="wall_cracked" parent="kit" instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 8, -4.5)
+
+[node name="wall_arched" parent="kit" instance=ExtResource("r11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -4.5)
+
+[node name="wall9" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4, -4.5)
+
+[node name="wall10" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 8, -4.5)
+
+[node name="pillar" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -3.95)
+
+[node name="banner_red" parent="kit" instance=ExtResource("r13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.1, -4.38)
+
+[node name="wall11" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -4.5)
+
+[node name="wall12" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 4, -4.5)
+
+[node name="wall13" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 8, -4.5)
+
+[node name="torch_mounted2" parent="kit" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.5, -4)
+
+[node name="wall14" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -4.5)
+
+[node name="wall15" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 4, -4.5)
+
+[node name="wall16" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 8, -4.5)
+
+[node name="pillar_decorated2" parent="kit" instance=ExtResource("r8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -3.95)
+
+[node name="wall17" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -4.5)
+
+[node name="wall_cracked2" parent="kit" instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4, -4.5)
+
+[node name="wall18" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 8, -4.5)
+
+[node name="banner_thin_blue2" parent="kit" instance=ExtResource("r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.1, -4.38)
+
+[node name="wall19" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -4.5)
+
+[node name="wall20" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 4, -4.5)
+
+[node name="wall21" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 8, -4.5)
+
+[node name="pillar2" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -3.95)
+
+[node name="torch_mounted3" parent="kit" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 2.5, -4)
+
+[node name="wall22" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -4.5)
+
+[node name="wall23" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 4, -4.5)
+
+[node name="wall24" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 8, -4.5)
+
+[node name="wall25" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, -4.5)
+
+[node name="wall26" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 4, -4.5)
+
+[node name="wall27" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 8, -4.5)
+
+[node name="pillar_decorated3" parent="kit" instance=ExtResource("r8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, -3.95)
+
+[node name="banner_red2" parent="kit" instance=ExtResource("r13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0.1, -4.38)
+
+[node name="wall_cracked3" parent="kit" instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, -4.5)
+
+[node name="wall28" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 4, -4.5)
+
+[node name="wall29" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 8, -4.5)
+
+[node name="torch_mounted4" parent="kit" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 2.5, -4)
+
+[node name="wall30" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, -4.5)
+
+[node name="wall31" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 4, -4.5)
+
+[node name="wall32" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 8, -4.5)
+
+[node name="pillar3" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -3.95)
+
+[node name="wall33" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, -4.5)
+
+[node name="wall34" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 4, -4.5)
+
+[node name="wall35" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 8, -4.5)
+
+[node name="banner_thin_blue3" parent="kit" instance=ExtResource("r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0.1, -4.38)
+
+[node name="wall36" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -4.5)
+
+[node name="wall37" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 4, -4.5)
+
+[node name="wall_cracked4" parent="kit" instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 8, -4.5)
+
+[node name="pillar_decorated4" parent="kit" instance=ExtResource("r8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, -3.95)
+
+[node name="torch_mounted5" parent="kit" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 2.5, -4)
+
+[node name="wall_arched2" parent="kit" instance=ExtResource("r11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 0, -4.5)
+
+[node name="wall38" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 4, -4.5)
+
+[node name="wall39" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 8, -4.5)
+
+[node name="wall40" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0, -4.5)
+
+[node name="wall41" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 4, -4.5)
+
+[node name="wall42" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 8, -4.5)
+
+[node name="pillar4" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0, -3.95)
+
+[node name="banner_red3" parent="kit" instance=ExtResource("r13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0.1, -4.38)
+
+[node name="wall43" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, -4.5)
+
+[node name="wall44" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 4, -4.5)
+
+[node name="wall45" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 8, -4.5)
+
+[node name="torch_mounted6" parent="kit" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 2.5, -4)
+
+[node name="wall46" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, -4.5)
+
+[node name="wall_cracked5" parent="kit" instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 4, -4.5)
+
+[node name="wall47" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 8, -4.5)
+
+[node name="pillar_decorated5" parent="kit" instance=ExtResource("r8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 0, -3.95)
+
+[node name="wall48" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -4.5)
+
+[node name="wall49" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 4, -4.5)
+
+[node name="wall50" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 8, -4.5)
+
+[node name="banner_thin_blue4" parent="kit" instance=ExtResource("r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0.1, -4.38)
+
+[node name="wall51" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 0, -4.5)
+
+[node name="wall52" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 4, -4.5)
+
+[node name="wall53" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 8, -4.5)
+
+[node name="pillar5" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0, -3.95)
+
+[node name="torch_mounted7" parent="kit" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 2.5, -4)
+
+[node name="wall54" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 0, -4.5)
+
+[node name="wall55" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 4, -4.5)
+
+[node name="wall56" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 8, -4.5)
+
+[node name="wall_cracked6" parent="kit" instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, 0, -4.5)
+
+[node name="wall57" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, 4, -4.5)
+
+[node name="wall58" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, 8, -4.5)
+
+[node name="pillar_decorated6" parent="kit" instance=ExtResource("r8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -3.95)
+
+[node name="banner_red4" parent="kit" instance=ExtResource("r13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, 0.1, -4.38)
+
+[node name="wall59" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 0, -4.5)
+
+[node name="wall60" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 4, -4.5)
+
+[node name="wall61" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 8, -4.5)
+
+[node name="torch_mounted8" parent="kit" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 2.5, -4)
+
+[node name="wall62" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, -4.5)
+
+[node name="wall63" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 4, -4.5)
+
+[node name="wall64" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 8, -4.5)
+
+[node name="pillar6" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 0, -3.95)
+
+[node name="wall65" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 0, -4.5)
+
+[node name="wall66" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 4, -4.5)
+
+[node name="wall_cracked7" parent="kit" instance=ExtResource("r10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 8, -4.5)
+
+[node name="banner_thin_blue5" parent="kit" instance=ExtResource("r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 0.1, -4.38)
+
+[node name="wall_arched3" parent="kit" instance=ExtResource("r11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 0, -4.5)
+
+[node name="wall67" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 4, -4.5)
+
+[node name="wall68" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 8, -4.5)
+
+[node name="pillar_decorated7" parent="kit" instance=ExtResource("r8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, -3.95)
+
+[node name="torch_mounted9" parent="kit" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 2.5, -4)
+
+[node name="pillar7" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 0, -4.05)
+
+[node name="pillar8" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.65, 0, -4.05)
+
+[node name="pillar9" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 4, -4.05)
+
+[node name="pillar10" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.65, 4, -4.05)
+
+[node name="pillar11" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 8, -4.05)
+
+[node name="pillar12" parent="kit" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.65, 8, -4.05)
+
+[node name="wall71" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 0, -2)
+
+[node name="wall72" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.2, 0, 2)
+
+[node name="wall_gated" parent="kit" instance=ExtResource("r16")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 25.8, 4, -2)
+
+[node name="wall73" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 25.8, 4, 2)
+
+[node name="floor_foundation_allsides" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, -1)
+
+[node name="floor_tile_small11" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 1.96, -1)
+
+[node name="floor_foundation_allsides2" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, 1)
+
+[node name="floor_tile_small12" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 39, 1.96, 1)
+
+[node name="floor_foundation_allsides3" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0, -1)
+
+[node name="floor_tile_small13" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41, 1.96, -1)
+
+[node name="floor_foundation_allsides4" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0, 1)
+
+[node name="floor_tile_small14" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 1.96, 1)
+
+[node name="floor_foundation_allsides5" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 2, -1)
+
+[node name="floor_foundation_allsides6" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, -1)
+
+[node name="floor_tile_small15" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 45, 3.96, -1)
+
+[node name="floor_foundation_allsides7" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 2, 1)
+
+[node name="floor_foundation_allsides8" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 1)
+
+[node name="floor_tile_small16" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 3.96, 1)
+
+[node name="floor_foundation_allsides9" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 2, -1)
+
+[node name="floor_foundation_allsides10" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, -1)
+
+[node name="floor_tile_small17" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 3.96, -1)
+
+[node name="floor_foundation_allsides11" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 2, 1)
+
+[node name="floor_foundation_allsides12" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, 1)
+
+[node name="floor_tile_small18" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 47, 3.96, 1)
+
+[node name="floor_foundation_allsides13" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 2, -1)
+
+[node name="floor_foundation_allsides14" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, -1)
+
+[node name="floor_tile_small19" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 49, 3.96, -1)
+
+[node name="floor_foundation_allsides15" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 2, 1)
+
+[node name="floor_foundation_allsides16" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, 1)
+
+[node name="floor_tile_small20" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 3.96, 1)
+
+[node name="floor_foundation_allsides17" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, -2, -1)
+
+[node name="floor_foundation_allsides18" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, -4, -1)
+
+[node name="floor_tile_small21" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, -0.04, -1)
+
+[node name="floor_foundation_allsides19" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, -2, 1)
+
+[node name="floor_foundation_allsides20" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, -4, 1)
+
+[node name="floor_tile_small22" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 63, -0.04, 1)
+
+[node name="floor_foundation_allsides21" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, -2, -1)
+
+[node name="floor_foundation_allsides22" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, -4, -1)
+
+[node name="floor_tile_small23" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 65, -0.04, -1)
+
+[node name="floor_foundation_allsides23" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, -2, 1)
+
+[node name="floor_foundation_allsides24" parent="kit" instance=ExtResource("r18")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, -4, 1)
+
+[node name="floor_tile_small24" parent="kit" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, -0.04, 1)
+
+[node name="wall_gated2" parent="kit" instance=ExtResource("r16")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 93.8, 4, -2)
+
+[node name="wall74" parent="kit" instance=ExtResource("r6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 93.8, 4, 2)
+
+[node name="barrel_large" parent="kit" instance=ExtResource("r23")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -2.6)
+
+[node name="barrel_small" parent="kit" instance=ExtResource("r24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -2.8)
+
+[node name="table_medium" parent="kit" instance=ExtResource("r25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -2.7)
+
+[node name="rubble_half" parent="kit" instance=ExtResource("r26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -3)
+
+[node name="crates_stacked" parent="kit" instance=ExtResource("r27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -2.7)
+
+[node name="shelf_large" parent="kit" instance=ExtResource("r28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, -3.6)
+
+[node name="keg" parent="kit" instance=ExtResource("r29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0, -2.8)
+
+[node name="barrel_small_stack" parent="kit" instance=ExtResource("r30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, 0, -2.8)
+
+[node name="sword_shield_broken" parent="kit" instance=ExtResource("r31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, -3.2)
+
+[node name="rubble_half2" parent="kit" instance=ExtResource("r26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 0, -3)
+
+[node name="floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -1.5, 0)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="floor"]
+shape = SubResource("s1")
+
+[node name="floor2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, -1.5, 0)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="floor2"]
+shape = SubResource("s2")
+
+[node name="floor3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, -1.5, 0)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="floor3"]
+shape = SubResource("s1")
+
+[node name="lamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, -2.3)
+light_color = Color(1, 0.66, 0.33, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="lamp2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3, -2.3)
+light_color = Color(1, 0.66, 0.33, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="lamp3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 3, -2.3)
+light_color = Color(1, 0.66, 0.33, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="lamp4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 3, -2.3)
+light_color = Color(1, 0.66, 0.33, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="lamp5" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 3, -2.3)
+light_color = Color(1, 0.66, 0.33, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="lamp6" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 3, -2.3)
+light_color = Color(1, 0.66, 0.33, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="lamp7" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 3, -2.3)
+light_color = Color(1, 0.66, 0.33, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="lamp8" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 3, -2.3)
+light_color = Color(1, 0.66, 0.33, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="lamp9" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 3, -2.3)
+light_color = Color(1, 0.66, 0.33, 1)
+light_energy = 2.2
+omni_range = 9
+
+[node name="wall69" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 10, -4.5)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="wall69"]
+shape = SubResource("s3")
+
+[node name="wall70" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 8, 0)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="wall70"]
+shape = SubResource("s4")
+
+[node name="glass" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 10, 4.6)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="glass"]
+shape = SubResource("s5")
+
+[node name="lil_guy" parent="." instance=ExtResource("r14")]
+transform = Transform3D(0.3624, 0, -0.932, 0, 1, 0, 0.932, 0, 0.3624, 9, 0.1, 0)
+
+[node name="lil_guy2" parent="." instance=ExtResource("r14")]
+transform = Transform3D(0.3624, 0, -0.932, 0, 1, 0, 0.932, 0, 0.3624, 17, 0.1, 0)
+asleep = true
+
+[node name="lil_guy3" parent="." instance=ExtResource("r14")]
+transform = Transform3D(0.3624, 0, -0.932, 0, 1, 0, 0.932, 0, 0.3624, 20, 0.1, 0)
+asleep = true
+
+[node name="gate" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 25.8, 0, -2)
+script = ExtResource("r15")
+who = Array[NodePath]([NodePath("../lil_guy"), NodePath("../lil_guy2"), NodePath("../lil_guy3")])
+
+[node name="shape" type="CollisionShape3D" parent="gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("s6")
+
+[node name="bars" parent="gate" instance=ExtResource("r16")]
+
+
+[node name="save" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 1.2, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r17")
+kind = "save"
+
+[node name="shape" type="CollisionShape3D" parent="save"]
+shape = SubResource("s7")
+
+[node name="tip" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r17")
+kind = "hint"
+word = "when they flash, hit them right then. it goes back on them"
+
+[node name="shape" type="CollisionShape3D" parent="tip"]
+shape = SubResource("s8")
+
+[node name="block" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1, 0)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="block"]
+shape = SubResource("s9")
+
+[node name="block2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 2, 0)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="block2"]
+shape = SubResource("s10")
+
+[node name="lil_guy4" parent="." instance=ExtResource("r14")]
+transform = Transform3D(0.3624, 0, -0.932, 0, 1, 0, 0.932, 0, 0.3624, 47, 4.1, 0)
+level = 3
+
+[node name="lil_guy5" parent="." instance=ExtResource("r14")]
+transform = Transform3D(0.3624, 0, -0.932, 0, 1, 0, 0.932, 0, 0.3624, 54, 0.1, 0)
+asleep = true
+
+[node name="tip2" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 3, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r17")
+kind = "hint"
+word = "nothing near you in the air? click to dive"
+
+[node name="shape" type="CollisionShape3D" parent="tip2"]
+shape = SubResource("s8")
+
+[node name="crate" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 0.75, 0)
+collision_layer = 4
+collision_mask = 15
+mass = 2.0
+script = ExtResource("r20")
+
+[node name="shape" type="CollisionShape3D" parent="crate"]
+shape = SubResource("s11")
+
+[node name="box" parent="crate" instance=ExtResource("r19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+
+[node name="crate2" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 2.3, 0)
+collision_layer = 4
+collision_mask = 15
+mass = 2.0
+script = ExtResource("r20")
+
+[node name="shape" type="CollisionShape3D" parent="crate2"]
+shape = SubResource("s11")
+
+[node name="box" parent="crate2" instance=ExtResource("r19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+
+[node name="crate3" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.4, 0.75, 0)
+collision_layer = 4
+collision_mask = 15
+mass = 2.0
+script = ExtResource("r20")
+
+[node name="shape" type="CollisionShape3D" parent="crate3"]
+shape = SubResource("s11")
+
+[node name="box" parent="crate3" instance=ExtResource("r19")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+
+[node name="block3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, -2, 0)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="block3"]
+shape = SubResource("s12")
+
+[node name="save2" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 1.2, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r17")
+kind = "save"
+
+[node name="shape" type="CollisionShape3D" parent="save2"]
+shape = SubResource("s7")
+
+[node name="doorman" parent="." instance=ExtResource("r21")]
+transform = Transform3D(0.3624, 0, -0.932, 0, 1, 0, 0.932, 0, 0.3624, 80, 0.1, 0)
+
+[node name="wizard" parent="." instance=ExtResource("r22")]
+transform = Transform3D(0.3624, 0, -0.932, 0, 1, 0, 0.932, 0, 0.3624, 88, 0.1, 0)
+
+[node name="tip3" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 3, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r17")
+kind = "hint"
+word = "shield. come down on his head, or wait for the flash"
+
+[node name="shape" type="CollisionShape3D" parent="tip3"]
+shape = SubResource("s8")
+
+[node name="gate2" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 93.8, 0, -2)
+script = ExtResource("r15")
+who = Array[NodePath]([NodePath("../doorman"), NodePath("../wizard")])
+
+[node name="shape" type="CollisionShape3D" parent="gate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("s6")
+
+[node name="bars" parent="gate2" instance=ExtResource("r16")]
+
+
+[node name="exit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 2, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r17")
+kind = "exit"
+
+[node name="shape" type="CollisionShape3D" parent="exit"]
+shape = SubResource("s7")
+
+[node name="spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2, 0)
+
+[node name="mutter" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r17")
+kind = "mutter"
+word = "you clang really loud. just so you know"
+
+[node name="shape" type="CollisionShape3D" parent="mutter"]
+shape = SubResource("s8")
+
+[node name="mutter2" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 3, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r17")
+kind = "mutter"
+word = "don't lean on that wall. it's painted on"
+
+[node name="shape" type="CollisionShape3D" parent="mutter2"]
+shape = SubResource("s8")
+
+[node name="mutter3" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 3, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r17")
+kind = "mutter"
+word = "that's the doorman. he thinks this is a club"
+
+[node name="shape" type="CollisionShape3D" parent="mutter3"]
+shape = SubResource("s8")

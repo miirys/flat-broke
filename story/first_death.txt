@@ -1,0 +1,5 @@
+sys: return paid.
+sys: minus 3% mana.
+marl shock: it bounced you back!!
+marl flat: did you hear that though. a light went off somewhere
+marl ok: it's fine. it just can't afford loads of those

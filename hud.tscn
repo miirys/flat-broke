@@ -1,0 +1,273 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://hud.gd" id="1"]
+[ext_resource type="FontFile" path="res://fonts/pixel.ttf" id="2"]
+[ext_resource type="FontFile" path="res://fonts/talk.ttf" id="3"]
+[ext_resource type="FontFile" path="res://fonts/name.ttf" id="4"]
+
+[sub_resource type="StyleBoxFlat" id="box"]
+bg_color = Color(0.11, 0.1, 0.16, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.76, 0.66, 0.45, 1)
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="hole"]
+bg_color = Color(0.04, 0.03, 0.06, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="red"]
+bg_color = Color(0.82, 0.2, 0.18, 1)
+border_width_bottom = 6
+border_color = Color(0.56, 0.1, 0.13, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="dark"]
+bg_color = Color(0.03, 0.03, 0.04, 0.75)
+
+[sub_resource type="StyleBoxFlat" id="pale"]
+bg_color = Color(0.93, 0.93, 0.9, 1)
+
+[sub_resource type="StyleBoxFlat" id="gold"]
+bg_color = Color(0.89, 0.55, 0.25, 1)
+
+[sub_resource type="StyleBoxFlat" id="tagbox"]
+bg_color = Color(0.95, 0.93, 0.86, 1)
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="tipbox"]
+bg_color = Color(0.05, 0.05, 0.07, 0.9)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[node name="hud" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1")
+
+[node name="old" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="me" type="Panel" parent="old"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 324.0
+offset_bottom = 104.0
+theme_override_styles/panel = SubResource("box")
+
+[node name="name" type="Label" parent="old/me"]
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 280.0
+offset_bottom = 34.0
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 14
+text = "helmet   lv1"
+
+[node name="hp" type="ProgressBar" parent="old/me"]
+offset_left = 16.0
+offset_top = 44.0
+offset_right = 180.0
+offset_bottom = 64.0
+theme_override_styles/background = SubResource("hole")
+theme_override_styles/fill = SubResource("red")
+value = 100.0
+show_percentage = false
+
+[node name="num" type="Label" parent="old/me"]
+offset_left = 192.0
+offset_top = 46.0
+offset_right = 290.0
+offset_bottom = 66.0
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 12
+text = "100/100"
+
+[node name="quest" type="Panel" parent="old"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -404.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 96.0
+theme_override_styles/panel = SubResource("box")
+
+[node name="head" type="Label" parent="old/quest"]
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 360.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.96, 0.83, 0.45, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 12
+text = "[main] the way out"
+
+[node name="what" type="Label" parent="old/quest"]
+offset_left = 16.0
+offset_top = 40.0
+offset_right = 364.0
+offset_bottom = 60.0
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 10
+text = "-"
+
+[node name="mana" type="Panel" parent="old"]
+offset_left = 24.0
+offset_top = 112.0
+offset_right = 192.0
+offset_bottom = 152.0
+theme_override_styles/panel = SubResource("box")
+
+[node name="name" type="Label" parent="old/mana"]
+offset_left = 14.0
+offset_top = 13.0
+offset_right = 90.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.49, 0.89, 0.91, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 10
+text = "dungeon mp"
+
+[node name="num" type="Label" parent="old/mana"]
+offset_left = 122.0
+offset_top = 13.0
+offset_right = 160.0
+offset_bottom = 30.0
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 10
+text = "31%"
+
+[node name="combo" type="Label" parent="old"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -404.0
+offset_top = 120.0
+offset_right = -28.0
+offset_bottom = 160.0
+theme_override_colors/font_color = Color(1, 0.89, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.12, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
+
+[node name="new" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="goal" type="Label" parent="new"]
+offset_left = 44.0
+offset_top = 36.0
+offset_right = 640.0
+offset_bottom = 70.0
+theme_override_colors/font_color = Color(0.95, 0.94, 0.9, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 22
+
+[node name="mana" type="Label" parent="new"]
+offset_left = 44.0
+offset_top = 68.0
+offset_right = 300.0
+offset_bottom = 94.0
+theme_override_colors/font_color = Color(0.49, 0.89, 0.91, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 17
+
+[node name="hp" type="ProgressBar" parent="new"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -190.0
+offset_top = -52.0
+offset_right = 190.0
+offset_bottom = -44.0
+theme_override_styles/background = SubResource("dark")
+theme_override_styles/fill = SubResource("pale")
+value = 100.0
+show_percentage = false
+
+[node name="combo" type="Label" parent="new"]
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -60.0
+offset_right = -60.0
+offset_bottom = 20.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 60
+horizontal_alignment = 2
+
+[node name="boss" type="Control" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -108.0
+offset_right = 330.0
+offset_bottom = -70.0
+mouse_filter = 2
+
+[node name="name" type="Label" parent="boss"]
+offset_right = 660.0
+offset_bottom = 24.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="bar" type="ProgressBar" parent="boss"]
+offset_top = 28.0
+offset_right = 660.0
+offset_bottom = 38.0
+theme_override_styles/background = SubResource("dark")
+theme_override_styles/fill = SubResource("gold")
+value = 100.0
+show_percentage = false
+
+[node name="tag" type="Label" parent="."]
+theme_override_colors/font_color = Color(0.1, 0.08, 0.12, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("tagbox")
+text = "attack"
+
+[node name="tip" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_top = 176.0
+offset_bottom = 216.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.95, 0.93, 0.88, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("tipbox")
+
+[node name="fade" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.03, 1)

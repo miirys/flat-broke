@@ -1,0 +1,20 @@
+pike: that's far enough. mark's on the floor
+marl scared: that's him
+pike: ...you're a hat
+? helmet > a
+? item 4417 > b
+# a
+helmet: helmet
+pike: where's the rest of you
+helmet: this is it
+-> c
+# b
+helmet: item 4417
+pike: they're numbering them now
+-> c
+# c
+pike: last lot ran the day the door went. said they'd be back for a rematch
+pike: so i kept the mark clean for them
+marl flat: that was years ago
+pike: i know how long it was. i swept it
+pike taunt: right. let's see you bounce
