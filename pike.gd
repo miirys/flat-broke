@@ -11,7 +11,6 @@ var turns = 0
 var deep = false
 var waiting = true
 var chopped = false
-var stay_up = true
 
 func plates():
 	super()
@@ -23,8 +22,9 @@ func ready_to_fight():
 
 func think(dt):
 	if waiting or ball.frozen:
-		play("2H_Melee_Idle", 0.3)
-		turn(to_ball(), dt, 4.0)
+		if hp > 0:
+			play("2H_Melee_Idle", 0.3)
+			turn(to_ball(), dt, 4.0)
 		return Vector3.ZERO
 	var d = to_ball()
 	match state:
@@ -116,6 +116,7 @@ func ring():
 	r.material_override.albedo_color = Color("ffb454")
 	get_parent().add_child(r)
 	r.global_position = global_position + Vector3.UP * 0.25
+	r.add_to_group("rings")
 	var t2 = r.create_tween()
 	t2.tween_method(grow.bind(r), 1.0, 11.0, 1.0)
 	t2.tween_callback(r.queue_free)
@@ -131,13 +132,13 @@ func take(who):
 	if open:
 		open = false
 		Snd.play("parry")
-		lose(who, 30 + who.combo * 2, true)
+		lose(who, 28 + min(who.combo, 5), true)
 		go(REST)
 		play("Hit_B", 0.05, 0.7)
 		return "parry"
 	if state in [REST, HURT] or above or plan == "chop" and state == SWING:
 		Snd.play("hit", randf_range(0.9, 1.05))
-		lose(who, 10 + who.combo * 2 + randi() % 4, false)
+		lose(who, 8 + min(who.combo, 5) + randi() % 3, false)
 		return "hit"
 	Snd.play("clang", 0.8)
 	Fx.number(middle(), "block", Color("aab4c8"))

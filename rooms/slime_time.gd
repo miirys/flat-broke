@@ -1,5 +1,9 @@
 extends Room
 
+signal clicked
+
+var waiting = false
+
 func start():
 	var marl = game.marl
 	ball.frozen = true
@@ -28,6 +32,11 @@ func start():
 	await wait(1.5)
 	meet(marl)
 
+func _unhandled_input(e):
+	if waiting and e.is_action_pressed("hit") and not e.is_echo():
+		waiting = false
+		clicked.emit()
+
 func wait(s):
 	await get_tree().create_timer(s, false).timeout
 
@@ -49,8 +58,8 @@ func meet(marl):
 			Snd.play("slop", randf_range(0.9, 1.1), -6.0)
 	game.hud.force = marl
 	Snd.play("alert", 0.8, -6.0)
-	while not Input.is_action_just_pressed("hit"):
-		await get_tree().process_frame
+	waiting = true
+	await clicked
 	game.hud.force = null
 	game.hud.tag.hide()
 	ball.set_physics_process(false)
@@ -69,6 +78,8 @@ func meet(marl):
 	Talk.cue.connect(cue)
 	await Talk.say("landing")
 	Talk.cue.disconnect(cue)
+	safe = Vector3(-2, 1, lane)
+	safe_flat = true
 	marl.mood("ok")
 	marl.follow = true
 	ball.set_physics_process(true)

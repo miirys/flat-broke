@@ -17,6 +17,7 @@ var pike = null
 var mine = false
 var away = 0.0
 var clock = 0.0
+var hold = []
 
 func _ready():
 	process_mode = PROCESS_MODE_ALWAYS
@@ -29,24 +30,32 @@ func _ready():
 	ball.frozen = true
 	if OS.has_feature("web"):
 		mine = true
-	warm()
 	load_room(0)
+	warm()
 	$title.show()
 	Snd.music("calm", 3.0)
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.8).timeout
 	hud.fade(0.0, 1.4)
 
 # draw everything once behind the black so it doesnt hitch later
 func warm():
+	for n in ROOMS:
+		hold.append(load("res://rooms/%s.tscn" % n))
+	var bits = []
 	for n in ["lil_guy", "maple", "wizard", "pike", "zap"]:
-		var m = load("res://%s.tscn" % n)
-		hold.append(m)
+		var o = load("res://%s.tscn" % n).instantiate()
+		hold.append(load("res://%s.tscn" % n))
+		add_child(o)
+		o.process_mode = PROCESS_MODE_DISABLED
+		o.remove_from_group("foes")
+		o.global_position = cam.global_position + Vector3(bits.size() - 2, -6, 0)
+		bits.append(o)
 	Dim.show_k(0.02)
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.5).timeout
+	for o in bits:
+		o.queue_free()
 	if not Dim.flat:
 		Dim.show_k(0.0)
-
-var hold = []
 
 func load_room(n):
 	at = n
@@ -99,8 +108,11 @@ func next():
 
 func _input(e):
 	if $end.visible and e is InputEventKey and e.pressed and e.physical_keycode == KEY_R:
+		get_viewport().set_input_as_handled()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		Snd.cut()
 		get_tree().reload_current_scene()
+		return
 	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
 		if get_tree().paused and e is InputEventMouseButton and e.pressed:
 			if e.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -132,7 +144,7 @@ func _process(dt):
 	if get_tree().paused != stop:
 		get_tree().paused = stop
 		$pause.visible = stop
-	$sun.light_energy = lerp(0.35, 0.42, Dim.k)
+	sun.light_energy = lerp(0.35, 0.42, Dim.k)
 	env.ambient_light_color = Color("7a7fa6").lerp(Color("b9a9b8"), Dim.k)
 
 func _physics_process(_dt):
@@ -140,7 +152,7 @@ func _physics_process(_dt):
 		ball.ghost = 0.0
 		ball.hurt(25, ball.global_position + Vector3.RIGHT)
 		if ball.hp > 0:
-			ball.put(room.safe)
+			room.go_back()
 
 func the_end():
 	playing = false

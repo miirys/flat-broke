@@ -97,6 +97,8 @@ func say(key):
 	if anim:
 		anim.stop()
 	anim = null
+	for a in ["left", "right", "forward", "back", "squash"]:
+		Input.action_release(a)
 	open = false
 	here = []
 
@@ -188,7 +190,7 @@ func select(n):
 		row.get_node("Text").modulate = Color("181c22") if hot else Color("e7e9e9")
 
 func _input(e):
-	if not open:
+	if not open or get_tree().paused:
 		return
 	get_viewport().set_input_as_handled()
 	if held:

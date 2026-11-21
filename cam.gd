@@ -15,7 +15,6 @@ var fall = 0.0
 var shot = null
 var shot_k = 0.0
 var last_shot = null
-var wait = 0.0
 
 func _unhandled_input(e):
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not shot and not Dim.flat:
@@ -33,7 +32,7 @@ func _process(dt):
 		return
 	t += dt
 	var p = ball.get_global_transform_interpolated().origin
-	spot = spot.lerp(p, 1.0 - exp(-14.0 * dt))
+	spot = spot.lerp(p, min(1.0, 14 * dt))
 	ball.yaw = yaw
 	var k = Dim.k
 	# zooms out while it pulls back, so the middle stays the same size and the depth goes
@@ -46,8 +45,8 @@ func _process(dt):
 		d = room_behind(mid, dir, d)
 		mid.y += max(0.0, 3.0 - d) * 0.5
 	if k > 0.001:
-		ahead = lerp(ahead, clamp(ball.vel.x * 0.28, -2.2, 2.2), 1.0 - exp(-2.0 * dt))
-		flat_x = lerp(flat_x, p.x + ahead, 1.0 - exp(-6.0 * dt))
+		ahead = lerp(ahead, clamp(ball.vel.x * 0.28, -2.2, 2.2), min(1.0, 2 * dt))
+		flat_x = lerp(flat_x, p.x + ahead, min(1.0, 6 * dt))
 		var wide = half * get_viewport().get_visible_rect().size.aspect()
 		var x = clamp(flat_x, left_end + wide, max(left_end + wide, right_end - wide))
 		var y = max(spot.y + 1.2, low + half - 1.6)
@@ -67,7 +66,6 @@ func _process(dt):
 		at = at.lerp(last_shot.global_position, q)
 		b = b.orthonormalized().slerp(last_shot.global_basis.orthonormalized(), q)
 		f = lerp(f, last_shot.fov, q)
-		d = lerp(d, 6.0, q)
 	var s = Fx.shake * Fx.shake
 	var j = Vector3(sin(t * 71.0), sin(t * 83.0 + 1.0), 0) * 0.2 * s
 	global_transform = Transform3D(b, at + b * j)

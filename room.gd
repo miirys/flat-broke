@@ -19,16 +19,23 @@ var game
 var ball
 var cam
 var over = false
+var front
 var safe = Vector3.ZERO
+var safe_flat = false
 
 func _ready():
 	add_to_group("room")
-	merge()
+	merge($kit, self)
+	if has_node("front"):
+		var f = Node3D.new()
+		add_child(f)
+		merge($front, f)
+		front = f
 
 # one multimesh per kit piece or the browser cries about draw calls
-func merge():
+func merge(from, to):
 	var piles = {}
-	for p in $kit.get_children():
+	for p in from.get_children():
 		for m in p.find_children("*", "MeshInstance3D", true, false):
 			# no door leaves, only frames
 			if m.name.ends_with("_door"):
@@ -47,15 +54,24 @@ func merge():
 			mm.set_instance_transform(i, piles[key][i])
 		var n = MultiMeshInstance3D.new()
 		n.multimesh = mm
-		add_child(n)
+		to.add_child(n)
 
 func enter():
 	safe = $spawn.global_position
+	safe_flat = flat
 	ball.put(safe)
 	start()
 
 func start():
 	pass
+
+# clicks that were about to flip the room check this first
+var falls = 0
+
+func go_back():
+	falls += 1
+	Dim.set_flat(safe_flat, lane, 0.0)
+	ball.put(safe)
 
 func again():
 	pass
@@ -64,3 +80,8 @@ func finish():
 	if not over:
 		over = true
 		done.emit()
+
+# near wall gets out of the way when its flat
+func _process(_dt):
+	if front:
+		front.visible = Dim.k < 0.35

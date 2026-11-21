@@ -29,6 +29,8 @@ func slam(at):
 	if put_in or abs(at.x - $painting.global_position.x) > 3.2:
 		return
 	put_in = true
+	safe = Vector3(-6, 2, 1)
+	safe_flat = false
 	ball.frozen = true
 	Fx.time_out(200)
 	var t = create_tween()

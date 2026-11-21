@@ -37,7 +37,6 @@ var squash_v = 0.0
 var squash_n = Vector3.UP
 var face = 0.0
 var flip = 0.0
-var lean = Vector2.ZERO
 var crest_a = 0.0
 var crest_v = 0.0
 var blink = 2.0
@@ -83,7 +82,7 @@ func _unhandled_input(e):
 		attack()
 
 func _physics_process(dt):
-	if frozen:
+	if frozen or not Input.is_action_pressed("squash"):
 		held = false
 	let_go += dt
 	ghost = max(0.0, ghost - dt)
@@ -120,7 +119,7 @@ func fly(dt):
 	if want.length() > top:
 		want = want.normalized() * top
 	if frozen:
-		want = want.lerp(Vector3.ZERO, 1.0 - exp(-4.0 * dt))
+		want = want.lerp(Vector3.ZERO, min(1.0, 4 * dt))
 	vel.x = want.x * (1.0 - 0.14 * dt)
 	vel.z = want.z * (1.0 - 0.14 * dt)
 	vel.y -= FALL * dt * (1.3 if held and vel.y < 0 else 1.0)
@@ -186,7 +185,7 @@ func find_target():
 	var best = 8.5
 	var found = null
 	for f in get_tree().get_nodes_in_group("foes"):
-		if not f.can_hit():
+		if not f.can_hit() or not can_see(f.middle()):
 			continue
 		var to = f.middle() - global_position
 		var d = to.length()
@@ -205,6 +204,10 @@ func find_target():
 			best = d
 			found = f
 	target = found
+
+func can_see(p):
+	var q = PhysicsRayQueryParameters3D.create(global_position, p, 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 func touch(hit):
 	var o = hit.get_collider()
@@ -258,9 +261,11 @@ func touch(hit):
 
 func hang(dt):
 	stuck_t += dt
-	if is_instance_valid(stuck_to):
+	if not is_instance_valid(stuck_to) or stuck_to.collision_layer == 0:
+		held = false
+	else:
 		global_position = stuck_to.global_position + stuck_at
-	squash = lerp(squash, 0.48, 1.0 - exp(-24.0 * dt))
+	squash = lerp(squash, 0.48, min(1.0, 24 * dt))
 	squash_v = 0.0
 	if not held or stuck_t > 0.7:
 		stuck = false
@@ -308,6 +313,8 @@ func hurt(n, from):
 	stuck = false
 	lunge = 0.0
 	var away = (global_position - from) * Vector3(1, 0, 1)
+	if away.length() < 0.1:
+		away = Vector3.LEFT
 	vel = away.normalized() * 7.0 + Vector3.UP * 7.0
 	Snd.play("hurt")
 	Fx.number(global_position, n, Color("ff6b5e"), 1.2)
@@ -346,7 +353,7 @@ func _process(dt):
 		# three quarter in 2d or you only see his ear
 		if Dim.flat:
 			a = 0.95 * sign(side.x)
-		face = lerp_angle(face, a, 1.0 - exp(-12.0 * dt))
+		face = lerp_angle(face, a, min(1.0, 12 * dt))
 	flip = move_toward(flip, 0.0, dt * 15.0)
 	var roll = clamp(side.length() * 0.035, 0.0, 0.35) if not is_instance_valid(target) else 0.1
 	spin.basis = Basis(Vector3.UP, face) * Basis(Vector3.RIGHT, roll + flip)
@@ -359,7 +366,7 @@ func _process(dt):
 	var shut = 0.08 if blink < 0.1 else 1.0
 	if held or squash > 0.25:
 		shut = 0.45
-	eyes.scale.y = lerp(eyes.scale.y, shut, 1.0 - exp(-40.0 * dt))
+	eyes.scale.y = lerp(eyes.scale.y, shut, min(1.0, 40 * dt))
 	body.visible = ghost <= 0.0 or frozen or fmod(ghost, 0.14) > 0.05 or lunge > 0.0
 
 	var p = get_global_transform_interpolated().origin

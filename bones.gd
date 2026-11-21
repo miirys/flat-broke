@@ -130,6 +130,12 @@ func turn(d, dt, rate = 9.0):
 
 func _physics_process(dt):
 	t += dt
+	if state != DEAD and global_position.y < get_parent().dead_below:
+		global_position = home
+		velocity = Vector3.ZERO
+		pushed = Vector3.ZERO
+		reset_physics_interpolation()
+		return
 	var v = Vector3.ZERO
 	match state:
 		SLEEP:
@@ -147,7 +153,7 @@ func _physics_process(dt):
 				go(CHASE)
 		_:
 			v = think(dt)
-	pushed = pushed.lerp(Vector3.ZERO, 1.0 - exp(-5.0 * dt))
+	pushed = pushed.lerp(Vector3.ZERO, min(1.0, 5 * dt))
 	velocity.x = v.x + pushed.x
 	velocity.z = v.z + pushed.z
 	velocity.y = velocity.y - 24.0 * dt
@@ -201,7 +207,7 @@ func think(dt):
 
 func land_it():
 	Snd.play("lunge", 0.7, -8.0)
-	if to_ball().length() < reach + 0.4 and abs(ball.global_position.y - middle().y) < tall + 0.8:
+	if to_ball().length() < reach + 0.4 and abs(ball.global_position.y - middle().y) < tall + 0.8 and ball.can_see(middle()):
 		ball.hurt(dmg, global_position)
 
 # the helmet calls this when it connects, says how it went
@@ -219,6 +225,8 @@ func shocked(who):
 	lose(who, 9 + randi() % 4, false)
 
 func lose(who, n, big):
+	if state == DEAD:
+		return
 	hp -= n
 	flash = 1.0
 	Fx.number(middle() + Vector3.UP * tall * 0.6, n, Color("ffe45c") if big else Color.WHITE, 1.5 if big else 1.0)

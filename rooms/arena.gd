@@ -36,14 +36,23 @@ func fight():
 func again():
 	if not started:
 		return
+	no_rings()
 	pike.global_position = pike.home
 	pike.waiting = false
 	pike.hp = pike.full if not pike.deep else int(pike.full / 2.0)
 	pike.open = false
+	pike.velocity = Vector3.ZERO
+	pike.pushed = Vector3.ZERO
+	pike.turns = 0
 	pike.go(pike.CHASE)
 	Snd.now = ""
 
+func no_rings():
+	for r in get_tree().get_nodes_in_group("rings"):
+		r.queue_free()
+
 func half():
+	no_rings()
 	ball.frozen = true
 	await wait(0.4)
 	Snd.play("click")
@@ -62,6 +71,7 @@ func half():
 	Dim.set_flat(false, 0.0, 1.0)
 	Fx.bump(1.0)
 	await wait(0.6)
+	safe_flat = false
 	cam.shot = null
 	await wait(0.7)
 	ball.frozen = false
@@ -70,7 +80,17 @@ func half():
 	pike.waiting = false
 	game.hud.hint("room to dodge now", 3.0)
 
+# he could be anywhere, shoot from the middle of the room
+func look_at_pike():
+	var p = pike.position + Vector3.UP * 1.2
+	var side = -sign(pike.position.x + 0.01)
+	$look.look_at_from_position(p + Vector3(5.0 * side, 1.0, 4.4 if pike.position.z < 3.0 else -4.4), p)
+	var d = $look.position - pike.position
+	pike.model.rotation.y = atan2(d.x, d.z)
+	cam.shot = $look
+
 func beaten():
+	no_rings()
 	ball.frozen = true
 	Snd.cut()
 	Fx.time_out(400)
@@ -80,12 +100,13 @@ func beaten():
 	await wait(1.2)
 	pike.play("Sit_Floor_Idle", 0.5)
 	Snd.play("win")
-	cam.shot = $look
+	look_at_pike()
 	game.hud.boss(null)
 	game.pike = null
+	$cell.position = pike.position + Vector3(0, 0.5, -1.6)
 	$cell.show()
 	var t = create_tween()
-	t.tween_property($cell, "position", $cell.position + Vector3(-5, 0, 0), 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property($cell, "position", $cell.position + Vector3(-2.2 * sign(pike.position.x + 0.01), 0, 2.4), 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property($cell, "rotation:z", 9.0, 1.6)
 	await wait(1.0)
 	Snd.music("rest", 2.0)

@@ -42,14 +42,14 @@ func _process(dt):
 	else:
 		hop = 0.0
 	if follow:
-		global_position.y = lerp(global_position.y, aim.y, 1.0 - exp(-10.0 * dt))
+		global_position.y = lerp(global_position.y, aim.y, min(1.0, 10 * dt))
 	var a = look
 	if Dim.flat:
 		a = 0.75 * sign(sin(look) + 0.001)
 	elif not moving:
 		var d = ball.global_position - global_position
 		a = atan2(d.x, d.z)
-	skin.rotation.y = lerp_angle(skin.rotation.y, a, 1.0 - exp(-8.0 * dt))
+	skin.rotation.y = lerp_angle(skin.rotation.y, a, min(1.0, 8 * dt))
 	var wob = sin(hop) * 0.14 if moving else sin(t * 3.4) * 0.03
 	if face == "scared":
 		wob = sin(t * 30.0) * 0.06

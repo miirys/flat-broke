@@ -18,7 +18,7 @@ func middle():
 	return global_position
 
 func can_hit():
-	return not mine and t > 0.15
+	return not mine and t > 0.15 and not is_queued_for_deletion()
 
 func open_now():
 	return ball.global_position.distance_to(global_position) < 4.0
@@ -38,6 +38,8 @@ func take(_who):
 	return "parry"
 
 func bump(o):
+	if is_queued_for_deletion():
+		return
 	if o == ball:
 		if not mine:
 			ball.hurt(14, global_position)

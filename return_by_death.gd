@@ -19,7 +19,7 @@ func go():
 	game.env.ambient_light_energy = room.dim_light * game.gloom()
 	room.again()
 	game.ball.hp = 100
-	game.ball.put(room.safe)
+	room.go_back()
 	game.ball.ghost = 1.5
 	game.cam.snap()
 	game.marl.global_position = room.safe

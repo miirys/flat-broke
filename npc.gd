@@ -24,4 +24,4 @@ func _process(dt):
 		step = 0.0
 	if look_at_ball:
 		var d = ball.global_position - global_position
-		rotation.y = lerp_angle(rotation.y, clamp(atan2(d.x, d.z), -1.2, 1.2), 1.0 - exp(-4.0 * dt))
+		rotation.y = lerp_angle(rotation.y, clamp(atan2(d.x, d.z), -1.2, 1.2), min(1.0, 4 * dt))

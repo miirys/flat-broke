@@ -20,6 +20,6 @@ func one_down():
 func open():
 	Snd.play("gate")
 	Fx.bump(0.3)
-	$shape.set_deferred("disabled", true)
+	set_deferred("collision_layer", 0)
 	var t = create_tween()
 	t.tween_property(self, "position:y", position.y - 4.2, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

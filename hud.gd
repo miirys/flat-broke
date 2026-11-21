@@ -50,7 +50,7 @@ func _process(dt):
 	var on = game.playing and not Talk.open
 	old.visible = on and Dim.k > 0.5
 	new.visible = on and Dim.k <= 0.5
-	shown = lerp(shown, float(ball.hp), 1.0 - exp(-9.0 * dt))
+	shown = lerp(shown, float(ball.hp), min(1.0, 9 * dt))
 	for b in [old.get_node("me/hp"), new.get_node("hp")]:
 		b.value = shown
 	old.get_node("me/num").text = "%d/100" % ball.hp
@@ -76,7 +76,7 @@ func _process(dt):
 		tag.reset_size()
 		point_at(force.middle() + Vector3.RIGHT * 0.9)
 	if is_instance_valid(game.pike):
-		$boss/bar.value = lerp($boss/bar.value, float(game.pike.hp), 1.0 - exp(-9.0 * dt))
+		$boss/bar.value = lerp($boss/bar.value, float(game.pike.hp), min(1.0, 9 * dt))
 
 func point_at(p):
 	if cam.is_position_behind(p):

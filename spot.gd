@@ -6,6 +6,7 @@ extends Area3D
 @export var word = ""
 @export var lane = 0.0
 @export var again = false
+@export var is_flat = true
 
 signal entered
 
@@ -17,7 +18,7 @@ func _ready():
 func in_it(o):
 	if used or not o.is_in_group("helmet") or o.hp <= 0:
 		return
-	used = not again
+	used = not again and not kind in ["flat", "deep"]
 	entered.emit()
 	var room = get_tree().get_first_node_in_group("room")
 	match kind:
@@ -25,13 +26,17 @@ func in_it(o):
 			room.finish()
 		"save":
 			room.safe = global_position
+			room.safe_flat = is_flat
 		"flat", "deep":
 			if Dim.flat == (kind == "flat"):
 				return
+			var falls = room.falls
 			Snd.play("click")
 			await get_tree().create_timer(0.28, false).timeout
 			Snd.play("click", 1.15)
 			await get_tree().create_timer(0.28, false).timeout
+			if o.hp <= 0 or falls != room.falls:
+				return
 			Dim.set_flat(kind == "flat", lane)
 		"talk":
 			Talk.say(word)
