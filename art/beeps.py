@@ -45,7 +45,7 @@ def save(name, x, peak=.55):
     p.communicate(x.astype(np.float32).tobytes())
 def run(notes, each, **k): return seq(*[pulse(hz(n), each, **k) for n in notes])
 
-save("blip_marl", pulse(740, .045, .25, 11, 1, slide=3))
+save("blip_rimmy", pulse(740, .045, .25, 11, 1, slide=3))
 save("blip_ida", pulse(392, .05, .125, 12, 1))
 save("blip_pike", mix(pulse(147, .06, .5, 12, 1), noise(.03, 9000, 5, 1)))
 save("blip_you", pulse(294, .045, .125, 10, 1, slide=-2))
@@ -83,21 +83,14 @@ lo = seq(*[wave(hz(n), .12, .9) for n in ["e3", "d#3", "d3", "c#3", "c3", "b2", 
 end = mix(pulse(hz("e6"), .34, .25, 14, 3, vib=.3), wave(hz("e2"), .34, 1), noise(.16, 20000, 12, 2))
 save("meet", seq(mix(a, noise(.6, 1400, 9, 5)), mix(up, lo), end), .7)
 
-# dying. heart, squeeze, everything goes backwards, awake
-def low(x, f):
-    X = np.fft.rfft(x); q = np.fft.rfftfreq(len(x), 1 / R); return np.fft.irfft(X / (1 + (q / f) ** 4), len(x))
-def thud(s=.3, f=52):
-    t = np.arange(int(R * s)) / R
-    return np.sin(2 * np.pi * np.cumsum(f + 40 * np.exp(-t * 30)) / R) * np.exp(-t * 11)
-def put(buf, x, at, v=1):
-    i = int(at * R); buf[i:i + len(x)] += x[:len(buf) - i] * v
-d = np.zeros(int(R * 3.6))
-for at, v in [(.15, .8), (.42, .55), (1.0, 1), (1.24, .7)]: put(d, thud(), at, v)
-t = np.arange(int(R * 1.1)) / R
-put(d, np.sin(2 * np.pi * np.cumsum(70 * np.exp(-t * 1.1) + 24) / R) * np.minimum(1, t * 6) * np.exp(-t * 1.2), 1.35, .9)
-t = np.arange(int(R * 1.5)) / R; g = np.random.default_rng(7)
-suck = low(g.standard_normal(len(t)), 2600) * (t / 1.5) ** 3 * 2.2
-for f in (311, 466, 622, 933): suck = suck + np.sin(2 * np.pi * f * 2 ** (t / 1.5 - 1) * t) * (t / 1.5) ** 4 * .35
-put(d, suck, 1.75)
-put(d, thud(.4, 60), 3.22, 1.2)
-save("death", d, .8)
+save("wallkick", mix(pulse(260, .12, .125, 12, 1, slide=7), noise(.05, 9000, 9, 1)))
+save("fuse", seq(*[mix(noise(.035, 16000, 8, 1), pulse(900 + 60 * i, .035, .125, 5, 1)) for i in range(5)]))
+save("boom", mix(noise(.5, 9000, 15, 4, drop=-6), pulse(90, .4, .5, 14, 3, slide=-5)))
+save("grab", mix(noise(.18, 900, 13, 2), pulse(130, .2, .5, 12, 2, slide=-3)))
+save("chain", seq(*[noise(.03, 5200 - 300 * (i % 3), 9, 1, True) for i in range(9)]))
+save("blink", seq(*[pulse(f, .03, .25, 9, 0) for f in [1200, 900, 1500, 700, 1800]]))
+save("spin", noise(.3, 2600, 12, 3, drop=6))
+save("bell", mix(pulse(hz("e5"), 1.2, .125, 12, 8), pulse(hz("b5") * 1.007, 1.0, .125, 7, 6), wave(hz("e3"), .8, .5)))
+save("drip", seq(pulse(1500, .03, .5, 9, 1, slide=5), gap(.02), pulse(2100, .04, .5, 6, 1, slide=3)))
+save("step", noise(.03, 1500, 7, 1))
+save("scrape", noise(.5, 700, 10, 6))

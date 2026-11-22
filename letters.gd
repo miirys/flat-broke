@@ -1,0 +1,221 @@
+extends Control
+
+signal spoke(on)
+signal slammed
+
+const FONT = preload("res://fonts/PixelifySans-Medium.ttf")
+const TAGS = ["shake", "wave", "drip", "big", "small", "glitch", "gold", "red", "cold", "slam", "i"]
+const PAPER = Color("f4ebdf")
+const BLUE = Color("36a9ee")
+const ICE = Color("7fd4ff")
+const GOLD = Color("fff2b8")
+const RED = Color("ef8f8f")
+const STEP = 38
+
+var pages = []
+var glyphs = []
+var shown = 0
+var clock = 0.0
+var wait = 0.0
+var drops = []
+var reduce = false
+var animated = false
+var settle = 0.0
+
+func put(words):
+	pages.clear()
+	var tokens = read_tags(words)
+	var page = []
+	var x = 0.0
+	var row = 0
+	var i = 0
+	while i < tokens.size():
+		var g = tokens[i]
+		if g.c == "\n":
+			x = 0.0
+			row += 1
+			i += 1
+			continue
+		var end = i + 1
+		var width = g.w
+		if g.c != " " and (i == 0 or tokens[i - 1].c in [" ", "\n"] or x == 0.0):
+			while end < tokens.size() and tokens[end].c not in [" ", "\n"]:
+				width += tokens[end].w
+				end += 1
+		if g.c == " " and x == 0.0:
+			i += 1
+			continue
+		if x > 0.0 and (x + g.w > size.x or (width <= size.x and x + width > size.x)):
+			row += 1
+			x = 0.0
+			if g.c == " ":
+				i += 1
+				continue
+		if row >= 3:
+			pages.append(page)
+			page = []
+			row = 0
+		g.at = Vector2(roundf(x), 32 + row * STEP)
+		page.append(g)
+		x += g.w
+		i += 1
+	if not page.is_empty() or pages.is_empty():
+		pages.append(page)
+
+func read_tags(words):
+	var tokens = []
+	var tags = []
+	var i = 0
+	while i < words.length():
+		if words[i] == "[":
+			var end = words.find("]", i + 1)
+			if end >= 0:
+				var tag = words.substr(i + 1, end - i - 1)
+				if tag.begins_with("p=") and tag.substr(2).is_valid_float():
+					tokens.append({"c": "", "w": 0.0, "pause": clampf(tag.substr(2).to_float(), 0.0, 10.0)})
+					i = end + 1
+					continue
+				var name = tag.trim_prefix("/")
+				if name in TAGS:
+					if tag.begins_with("/"):
+						var last = tags.rfind(name)
+						if last >= 0:
+							tags.remove_at(last)
+					else:
+						tags.append(name)
+					i = end + 1
+					continue
+		var c = words[i]
+		var px = 36 if "big" in tags else 21 if "small" in tags else 30
+		var width = FONT.get_char_size(c.unicode_at(0), px).x
+		tokens.append({"c": c, "tags": tags.duplicate(), "px": px, "w": width, "born": -1.0})
+		i += 1
+	return tokens
+
+func show_page(index):
+	clock = 0.0
+	shown = 0
+	wait = 0.0
+	drops.clear()
+	animated = false
+	settle = 0.0
+	glyphs = pages[index]
+	queue_redraw()
+
+func done():
+	return shown >= glyphs.size() and wait <= 0.0
+
+func finish():
+	for g in glyphs:
+		if g.has("tags"):
+			check_motion(g.tags)
+	shown = glyphs.size()
+	wait = 0.0
+	spoke.emit(false)
+	queue_redraw()
+
+func check_motion(tags):
+	for tag in ["wave", "shake", "drip", "glitch", "cold"]:
+		if tag in tags:
+			animated = true
+	if "slam" in tags or "big" in tags:
+		settle = clock + 0.24
+
+func tick(dt, speed, still):
+	var redraw = reduce != still
+	var before = shown
+	reduce = still
+	clock += dt
+	if wait > 0.0 or shown < glyphs.size():
+		wait -= dt * speed
+		while wait <= 0.0 and shown < glyphs.size():
+			var g = glyphs[shown]
+			shown += 1
+			if g.c.is_empty():
+				wait += g.pause
+				spoke.emit(false)
+				continue
+			g.born = clock
+			check_motion(g.tags)
+			wait += 0.026
+			var voice = g.c not in " \t.,!?…:;"
+			spoke.emit(voice)
+			if g.c in ".,!?…":
+				wait += 0.055 if g.c == "," else 0.14
+			if "cold" in g.tags:
+				wait += 0.03
+			if "slam" in g.tags and (shown == 1 or "slam" not in glyphs[shown - 2].get("tags", [])):
+				slammed.emit()
+			if "drip" in g.tags and voice and not reduce and shown % 2 == 0:
+				drops.append({"at": g.at + Vector2(g.w * 0.5, 3), "fall": 0.0})
+	if reduce:
+		drops.clear()
+	redraw = redraw or not drops.is_empty()
+	for drop in drops:
+		drop.fall += dt
+	while not drops.is_empty() and drops[0].fall > 0.65:
+		drops.pop_front()
+	if redraw or before != shown or (not reduce and (animated or clock - dt < settle)):
+		queue_redraw()
+
+func _draw():
+	for i in shown:
+		var g = glyphs[i]
+		if g.c in [" ", ""]:
+			continue
+		var tags = g.tags
+		var at = g.at
+		var tint = PAPER
+		var letter = g.c
+		var age = maxf(0.0, clock - g.born) if g.born >= 0.0 else 1.0
+		var stretch = Vector2.ONE
+		var skew = 0.0
+		if "gold" in tags:
+			tint = GOLD
+		if "red" in tags:
+			tint = RED
+		if "drip" in tags:
+			tint = BLUE.lerp(ICE, 0.55)
+			stretch.y = 1.09 if reduce else 1.12 + sin(clock * 7.0 + i * 0.5) * 0.12
+			skew = 0.22
+		if "i" in tags:
+			skew = 0.22
+		if "cold" in tags:
+			tint = ICE
+		if not reduce:
+			if "shake" in tags or "cold" in tags:
+				at.x += (int(clock * 48.0) + i * 3) % 3 - 1
+			if "shake" in tags:
+				at.y += (int(clock * 35.0) + i * 2) % 5 - 2
+			if "wave" in tags:
+				at.y += roundf(sin(clock * 7.0 + i * 0.45) * 4.0)
+			if "cold" in tags:
+				tint.a = lerpf(0.35, 1.0, minf(age * 4.0, 1.0))
+			if "big" in tags:
+				stretch *= ease_out_pop(age)
+			if "slam" in tags:
+				at.y -= roundf(14.0 * maxf(0.0, 1.0 - age * 11.0))
+			if "glitch" in tags and (int(clock * 18.0) + i) % 13 < 2:
+				letter = "#/%?01"[(int(clock * 26.0) + i) % 6]
+				draw_char(FONT, at + Vector2(-2, 0), letter, g.px, BLUE)
+				draw_char(FONT, at + Vector2(2, 0), letter, g.px, RED)
+				tint.a = 0.88
+		draw_set_transform_matrix(Transform2D(Vector2(stretch.x, 0), Vector2(-skew, stretch.y), at))
+		draw_char(FONT, Vector2.ZERO, letter, g.px, tint)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+	for drop in drops:
+		var bottom = size.y - 3.0
+		var y = drop.at.y + 360.0 * drop.fall * drop.fall
+		if y < bottom:
+			draw_rect(Rect2(drop.at.x, roundf(y), 3, 6), BLUE)
+			draw_rect(Rect2(drop.at.x, roundf(y), 2, 2), ICE)
+		else:
+			var spread = clampf((y - bottom) * 0.12, 2.0, 15.0)
+			var fade = Color(ICE, 1.0 - drop.fall / 0.65)
+			draw_rect(Rect2(drop.at.x - spread, bottom - 3, 3, 3), fade)
+			draw_rect(Rect2(drop.at.x + spread, bottom - 5, 3, 3), fade)
+
+func ease_out_pop(age):
+	if age < 0.09:
+		return lerpf(0.7, 1.17, age / 0.09)
+	return lerpf(1.17, 1.0, minf((age - 0.09) / 0.13, 1.0))

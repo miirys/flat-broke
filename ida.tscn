@@ -1,8 +1,0 @@
-[gd_scene load_steps=3 format=3]
-
-[ext_resource type="Script" path="res://npc.gd" id="1"]
-[ext_resource type="PackedScene" path="res://people/minion.glb" id="2"]
-
-[node name="ida" instance=ExtResource("2")]
-script = ExtResource("1")
-look_at_ball = true

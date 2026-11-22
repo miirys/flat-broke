@@ -6,53 +6,75 @@ signal slammed(at)
 
 const R = 0.48
 const FALL = 23.0
-const EARLY = 0.1
-const LATE = 0.12
 
 var vel = Vector3.ZERO
 var hp = 100
 var ghost = 0.0
 var frozen = false
 var yaw = 0.0
+var was_vel = Vector3.ZERO
 
+# floor bounce
 var stuck = false
-var stuck_n = Vector3.UP
 var stuck_to = null
 var stuck_at = Vector3.ZERO
 var stuck_speed = 0.0
 var stuck_t = 0.0
 var held = false
+var held_for = 0.0
 var let_go = 9.0
 var chain = 0
+var ground = 9.0
 
+# walls
+var wall_n = Vector3.ZERO
+var wall_t = 9.0
+var wall_speed = 0.0
+var wall_wait = 0.0
+var no_steer = 0.0
+var wall_count = 0
+var fresh = 9.0
+var stairs = 0
+
+# hitting things
 var lunge = 0.0
 var diving = false
+var spinning = 0.0
+var spin_wait = 0.0
 var charged = true
 var target = null
 var combo = 0
 var combo_t = 0.0
+var held_by = null
+var mash = 0
 
 var squash = 0.0
 var squash_v = 0.0
 var squash_n = Vector3.UP
-var face = 0.0
+var face = 0.6
 var flip = 0.0
-var crest_a = 0.0
-var crest_v = 0.0
 var blink = 2.0
-var was_vel = Vector3.ZERO
+var look = Vector3.RIGHT
+var trail = []
 
-@onready var body = $body
-@onready var spin = $body/spin
-@onready var eyes = $body/spin/eyes
-@onready var crest = $body/spin/crest
+@onready var pic = $pic
 @onready var blob = $blob
+@onready var glow = $glow
 
 func _ready():
 	add_to_group("helmet")
+	for i in 4:
+		var g = Pic.new()
+		g.sheet = "hat"
+		g.first = "a"
+		g.middle = true
+		g.top_level = true
+		add_child(g)
+		g.hide()
+		trail.append(g)
 
 func steer():
-	if frozen:
+	if frozen or held_by:
 		return Vector3.ZERO
 	var x = Input.get_axis("left", "right")
 	var y = Input.get_axis("forward", "back")
@@ -65,9 +87,12 @@ func put(at, v = Vector3.ZERO):
 	vel = v
 	stuck = false
 	held = false
+	held_by = null
 	lunge = 0.0
+	spinning = 0.0
 	diving = false
 	charged = true
+	wall_t = 9.0
 	reset_physics_interpolation()
 
 func _unhandled_input(e):
@@ -75,20 +100,65 @@ func _unhandled_input(e):
 		return
 	if e.is_action_pressed("squash") and not e.is_echo():
 		held = true
+		held_for = 0.0
+		fresh = 0.0
+		if held_by:
+			wiggle()
+		elif ground < 0.1:
+			hop()
 	if e.is_action_released("squash"):
+		if held:
+			let_go = 0.0
 		held = false
-		let_go = 0.0
 	if e.is_action_pressed("hit") and not e.is_echo():
-		attack()
+		if held_by:
+			wiggle()
+		else:
+			attack()
+	if e.is_action_pressed("spin") and not e.is_echo():
+		whirl()
+
+func wiggle():
+	mash += 1
+	squash = 0.3
+	Snd.play("bounce", 1.3, -6.0)
+	if mash > 6:
+		held_by.let_me_go()
+		held_by = null
+		mash = 0
+		vel = Vector3(0, 6, 0)
+		ghost = 0.8
+
+func hop():
+	ground = 9.0
+	vel.y = 8.6
+	squash = -0.16
+	squash_n = Vector3.UP
+	Snd.play("jump", 1.0, -8.0)
 
 func _physics_process(dt):
 	if frozen or not Input.is_action_pressed("squash"):
 		held = false
+	if held:
+		held_for += dt
 	let_go += dt
+	fresh += dt
+	ground += dt
+	wall_t += dt
+	wall_wait -= dt
+	no_steer -= dt
+	spin_wait -= dt
 	ghost = max(0.0, ghost - dt)
 	combo_t -= dt
 	if combo_t < 0.0:
 		combo = 0
+	if held_by:
+		if is_instance_valid(held_by):
+			global_position = held_by.grip()
+			vel = Vector3.ZERO
+		else:
+			held_by = null
+		return
 	if stuck:
 		hang(dt)
 		return
@@ -96,6 +166,8 @@ func _physics_process(dt):
 		chase(dt)
 	else:
 		fly(dt)
+	if spinning > 0.0:
+		whirling(dt)
 	if Dim.flat:
 		vel.z = (Dim.lane - global_position.z) * 14.0
 	was_vel = vel
@@ -108,39 +180,78 @@ func _physics_process(dt):
 		touch(hit)
 		if stuck:
 			break
+	walls()
 	find_target()
 
 func fly(dt):
 	var s = steer()
+	if no_steer > 0.0 and s.dot(wall_n) < 0:
+		s = Vector3.ZERO
+	if s.length() > 0.2:
+		look = s
 	var side = Vector3(vel.x, 0, vel.z)
-	var pull = 26.0 if side.dot(s) < 0 else 15.0
-	var want = side + s * pull * dt
-	var top = max(9.0, side.length())
-	if want.length() > top:
-		want = want.normalized() * top
-	if frozen:
-		want = want.lerp(Vector3.ZERO, min(1.0, 4 * dt))
-	vel.x = want.x * (1.0 - 0.14 * dt)
-	vel.z = want.z * (1.0 - 0.14 * dt)
+	var pull = 15.0
+	if side.dot(s) < 0:
+		pull = 28.0
+	var top = max(8.6, side.length())
+	side = (side + s * pull * dt).limit_length(top)
+	var drag = 0.2
+	if s.length() < 0.1 and ground < 0.15:
+		drag = 5.0
+	side *= 1.0 - drag * dt
+	vel.x = side.x
+	vel.z = side.z
 	vel.y -= FALL * dt * (1.3 if held and vel.y < 0 else 1.0)
+	# slides down a wall slower if youre pushing at it
+	if wall_t < 0.06 and vel.y < -3.5 and s.dot(wall_n) < -0.5:
+		vel.y = lerp(vel.y, -3.5, min(1.0, 8 * dt))
 	vel.y = max(vel.y, -26.0)
 
-# one button. at something its a lunge, at nothing its a dive
 func attack():
 	if stuck:
-		kick(stuck_n, stuck_speed, false)
+		kick(stuck_speed, false)
 		stuck = false
 	if not charged:
 		return
 	charged = false
 	Snd.play("lunge", randf_range(0.95, 1.05), -4.0)
+	flip = TAU
 	if is_instance_valid(target):
 		lunge = 0.4
-		flip = TAU
+		squash_n = (target.middle() - global_position).normalized()
+		squash = -0.35
+		return
+	if ground < 0.2:
+		# on the floor with nothing about, shoulder barge
+		vel = look.normalized() * 14.0 + Vector3.UP * 3.0
+		squash_n = look
+		squash = -0.3
 		return
 	diving = true
-	flip = TAU
-	vel = Vector3(vel.x * 0.4, -20.0, vel.z * 0.4) + steer() * 5.0
+	vel = Vector3(vel.x * 0.4, -21.0, vel.z * 0.4) + steer() * 5.0
+
+func whirl():
+	if spin_wait > 0.0 or stuck or held_by:
+		return
+	spin_wait = 3.5
+	spinning = 0.5
+	lunge = 0.0
+	Snd.play("spin")
+	Fx.bump(0.3)
+	if vel.y < 4.0:
+		vel.y = 4.0
+
+func whirling(dt):
+	var before = spinning
+	spinning -= dt
+	flip += dt * 30.0
+	if int(before * 10.0) == int(spinning * 10.0):
+		return
+	for f in get_tree().get_nodes_in_group("foes"):
+		if f.can_hit() and f.middle().distance_to(global_position) < 2.6 + f.girth:
+			f.whacked(self)
+			Fx.star(f.middle(), 1.6)
+			Fx.time_out(35)
 
 func chase(dt):
 	lunge -= dt
@@ -149,47 +260,53 @@ func chase(dt):
 		vel *= 0.5
 		return
 	var to = target.middle() - global_position
-	if to.length() < R + target.girth + 0.35:
+	if to.length() < R + target.girth + 0.4:
 		strike()
 		return
-	vel = to.normalized() * 23.0
+	vel = to.normalized() * 25.0
 	if lunge <= 0.0:
 		vel *= 0.4
 
 func strike():
 	lunge = 0.0
-	var t = target
-	var away = (global_position - t.middle()) * Vector3(1, 0, 1)
-	away = away.normalized() if away.length() > 0.05 else Vector3.LEFT
-	var mid = (global_position + t.middle()) / 2
-	var how = t.take(self)
+	var f = target
+	var away = (global_position - f.middle()) * Vector3(1, 0, 1)
+	if away.length() < 0.05:
+		away = -look
+	away = away.normalized()
+	var mid = (global_position + f.middle()) / 2
+	var how = f.take(self)
 	squash_n = away
-	squash = 0.4
+	squash = 0.45
 	ghost = max(ghost, 0.3)
 	if how == "block":
-		vel = away * 9.0 + Vector3.UP * 5.0
-		Fx.bump(0.4)
+		vel = away * 11.0 + Vector3.UP * 5.5
+		Fx.bump(0.5)
+		Fx.bits(mid, Color("ffd98a"), 10, 7.0)
 		return
 	combo += 1
 	combo_t = 2.2
 	charged = true
-	vel = away * 4.2 + Vector3.UP * (11.5 if how == "parry" else 9.5)
-	Fx.star(mid, 3.4 if how == "parry" else 2.2)
-	Fx.time_out(120 if how == "parry" else 60)
-	Fx.bump(0.8 if how == "parry" else 0.45)
-	struck.emit(t, how)
+	vel = away * 4.2 + Vector3.UP * 9.5
+	if how == "parry":
+		vel.y = 11.5
+	Fx.slash(mid, (f.middle() - global_position), combo)
+	Fx.star(mid, 3.6 if how == "parry" else 2.4)
+	Fx.time_out(130 if how == "parry" else 70)
+	Fx.bump(0.9 if how == "parry" else 0.55)
+	struck.emit(f, how)
 
 func find_target():
 	if lunge > 0.0:
 		return
-	var best = 8.5
+	var best = 7.5
 	var found = null
 	for f in get_tree().get_nodes_in_group("foes"):
-		if not f.can_hit() or not can_see(f.middle()):
+		if not f.can_hit():
 			continue
 		var to = f.middle() - global_position
 		var d = to.length()
-		if d > 8.5:
+		if d > 7.5:
 			continue
 		var s = steer()
 		if s.length() > 0.2:
@@ -200,7 +317,7 @@ func find_target():
 				continue
 		if f.open_now():
 			d -= 4.0
-		if d < best:
+		if d < best and can_see(f.middle()):
 			best = d
 			found = f
 	target = found
@@ -212,35 +329,54 @@ func can_see(p):
 func touch(hit):
 	var o = hit.get_collider()
 	var n = hit.get_normal()
-	var ov = o.linear_velocity if o is RigidBody3D else Vector3.ZERO
+	var ov = Vector3.ZERO
+	if o is RigidBody3D:
+		ov = o.linear_velocity
 	var rel = vel - ov
 	var into = -rel.dot(n)
-	if into <= 0.05:
+	if into <= 0.02:
 		return
 	if lunge > 0.0 and o == target:
 		strike()
 		return
 	lunge = 0.0
-	charged = true
 	if o is RigidBody3D:
 		o.apply_impulse(-n * into * 0.5, hit.get_position() - o.global_position)
 	if o.has_method("bonk"):
 		o.bonk(self, into, n)
-	if diving and n.y > 0.4:
+	if n.y > 0.5:
+		floor_hit(o, n, into, rel, ov, hit.get_position())
+	elif n.y < -0.5:
+		vel = rel + n * into
+	else:
+		# walls just stop you. kicking off one is below
+		vel = rel + n * into * 1.02 + ov
+		if abs(n.y) < 0.15:
+			wall_n = n
+			wall_speed = into
+			wall_t = 0.0
+		if into > 5.0:
+			squash_n = n
+			squash = max(squash, 0.2)
+			Snd.play("bounce", 0.8, -10.0)
+
+func floor_hit(o, n, into, rel, ov, at):
+	ground = 0.0
+	charged = true
+	wall_count = 0
+	if diving:
 		diving = false
-		slam(hit.get_position())
-		vel = n * 12.0 + steer() * 4.0
+		slam(at)
+		vel = n * 11.0 + steer() * 4.0
 		squash_n = n
 		squash = 0.5
 		return
-	diving = false
-	if let_go < EARLY and into > 2.0:
+	if let_go < 0.1 and held_for > 0.08 and into > 3.0:
 		let_go = 9.0
-		kick(n, into, true)
+		kick(into, true)
 		return
-	if held and into > 1.0:
+	if held and into > 2.0 and held_for > 0.03:
 		stuck = true
-		stuck_n = n
 		stuck_to = o
 		stuck_at = global_position - o.global_position
 		stuck_speed = into
@@ -248,16 +384,62 @@ func touch(hit):
 		squash_n = n
 		vel = Vector3.ZERO
 		return
-	var out = max(into * 0.62, 3.6 if n.y > 0.5 else 1.5)
+	var out = into * 0.5
+	# dead on stairs, little hops when rolling, otherwise he settles
+	if stairs > 0 or into < 4.0:
+		out = 0.0
+		if steer().length() > 0.3 and stairs == 0:
+			out = 2.6
 	vel = rel + n * (into + out) + ov * 0.8
-	if n.y > 0.5:
-		chain = 0
+	chain = 0
 	squash_n = n
 	squash = max(squash, clamp(into * 0.028, 0.0, 0.42))
-	if into > 2.5:
+	if into > 3.0:
 		Snd.play("bounce", randf_range(0.92, 1.08), -16.0 + min(into, 14.0) * 0.6)
 	if into > 9.0:
-		Fx.bits(hit.get_position(), Color("8d8794"), 6, 3.0)
+		Fx.bits(at, Color("525679"), 6, 3.0)
+
+# only off proper walls. tall enough, off the ground, not by stairs, not a corner
+func walls():
+	if frozen or wall_t > 0.07 or wall_wait > 0.0 or wall_count >= 3 or stairs > 0 or stuck:
+		return
+	if ground < 0.12 or steer().dot(wall_n) > -0.5:
+		return
+	var long_hold = held_for > 0.1 and let_go < 0.07
+	if fresh > 0.09 and not long_hold:
+		return
+	if not good_wall():
+		return
+	fresh = 9.0
+	let_go = 9.0
+	wall_wait = 0.3
+	wall_count += 1
+	no_steer = 0.1
+	var along = vel - wall_n * vel.dot(wall_n)
+	along.y = 0
+	var out = 5.6
+	var up = 10.3
+	if long_hold and wall_speed > 6.0:
+		out = clamp(5.8 + (wall_speed - 6.0) * 0.35, 5.8, 8.8)
+		up = 12.0
+	vel = wall_n * out + along.limit_length(3.0) * 0.5 + Vector3.UP * up
+	charged = true
+	squash_n = wall_n
+	squash = 0.4
+	flip = TAU
+	Snd.play("wallkick", 1.0 + wall_count * 0.08, -4.0)
+	Fx.bits(global_position - wall_n * R, Color("70769c"), 7, 5.0)
+	Fx.bump(0.2)
+
+func good_wall():
+	var space = get_world_3d().direct_space_state
+	var p = global_position
+	for y in [-0.5, 0.5]:
+		var q = PhysicsRayQueryParameters3D.create(p + Vector3.UP * y, p + Vector3.UP * y - wall_n * 0.9, 1)
+		if space.intersect_ray(q).is_empty():
+			return false
+	var down = PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 1.1, 1)
+	return space.intersect_ray(down).is_empty()
 
 func hang(dt):
 	stuck_t += dt
@@ -265,32 +447,28 @@ func hang(dt):
 		held = false
 	else:
 		global_position = stuck_to.global_position + stuck_at
+	ground = 0.0
 	squash = lerp(squash, 0.48, min(1.0, 24 * dt))
 	squash_v = 0.0
-	if not held or stuck_t > 0.7:
+	if not held or stuck_t > 0.6:
 		stuck = false
-		kick(stuck_n, stuck_speed, stuck_t < LATE)
+		kick(stuck_speed, stuck_t < 0.13)
 
-func kick(n, into, perfect):
-	var p = lerp(7.0, 11.5, clamp(stuck_t / 0.5, 0.0, 1.0))
+func kick(into, perfect):
+	var p = lerp(8.0, 11.0, clamp(stuck_t / 0.5, 0.0, 1.0))
+	ground = 9.0
 	if perfect:
 		p = clamp(into * 1.12, 13.0, 19.0)
 		chain += 1
 		flip = TAU
 		Snd.play("kick", 0.85 + min(chain, 8) * 0.09, -5.0)
 		Fx.bump(0.25)
-		Fx.bits(global_position - n * R, Color("fff0b8"), 8, 5.0)
+		Fx.bits(global_position + Vector3.DOWN * R, Color("7fd4ff"), 8, 5.0)
 	else:
 		chain = 0
 		Snd.play("jump", 1.0, -9.0)
-	var s = steer()
-	var d = n * 0.7 + Vector3.UP * 0.75 + s * 0.35
-	if n.y > 0.5:
-		d = n * 0.9 + s * 0.5
-	elif n.y < -0.5:
-		d = n + s * 0.6
-	vel = d.normalized() * p
-	squash_n = n
+	vel = (Vector3.UP * 0.9 + steer() * 0.5).normalized() * p
+	squash_n = Vector3.UP
 	squash = -0.28 if perfect else -0.15
 	squash_v = 0.0
 
@@ -298,10 +476,11 @@ func slam(at):
 	slammed.emit(at)
 	Snd.play("hit", 0.8, -2.0)
 	Fx.star(at, 2.6)
-	Fx.bits(at, Color("b9a98c"), 12, 6.0)
+	Fx.ring(at, Color("7fd4ff"), 2.8)
+	Fx.bits(at, Color("525679"), 12, 6.0)
 	Fx.bump(0.5)
 	for f in get_tree().get_nodes_in_group("foes"):
-		if f.can_hit() and f.middle().distance_to(at) < 2.6 + f.girth:
+		if f.can_hit() and f.middle().distance_to(at) < 2.7 + f.girth:
 			f.shocked(self)
 
 func hurt(n, from):
@@ -314,12 +493,13 @@ func hurt(n, from):
 	lunge = 0.0
 	var away = (global_position - from) * Vector3(1, 0, 1)
 	if away.length() < 0.1:
-		away = Vector3.LEFT
+		away = -look
 	vel = away.normalized() * 7.0 + Vector3.UP * 7.0
 	Snd.play("hurt")
 	Fx.number(global_position, n, Color("ff6b5e"), 1.2)
+	Fx.red()
 	Fx.time_out(70)
-	Fx.bump(0.7)
+	Fx.bump(0.8)
 	if hp <= 0:
 		hp = 0
 		frozen = true
@@ -330,44 +510,15 @@ func _process(dt):
 	if not stuck:
 		squash_v += (-squash * 420.0 - squash_v * 16.0) * dt
 		squash = clamp(squash + squash_v * dt, -0.4, 0.55)
-	var s = 1.0 - squash
-	var w = 1.0 / sqrt(max(s, 0.3))
-	var up = squash_n
-	if abs(squash) < 0.02 and vel.length() > 3.0:
-		up = vel.normalized()
-		s = 1.0 + clamp(vel.length() * 0.007, 0.0, 0.13)
-		w = 1.0 / sqrt(s)
-	var b = Basis()
-	if up.dot(Vector3.UP) < -0.999:
-		b = Basis(Vector3.RIGHT, PI)
+	var tall = 1.0 - squash
+	var wide = 1.0 / sqrt(max(tall, 0.3))
+	if abs(squash_n.y) < 0.5:
+		pic.set_instance_shader_parameter("stretch", Vector2(tall, wide))
 	else:
-		b = Basis(Quaternion(Vector3.UP, up))
-	body.basis = b * Basis.from_scale(Vector3(w, s, w)) * b.inverse()
-	body.position = -squash_n * R * clamp(squash, 0.0, 1.0)
-
-	var side = Vector3(vel.x, 0, vel.z)
-	if is_instance_valid(target) and not frozen:
-		side = (target.middle() - global_position) * Vector3(1, 0, 1)
-	if side.length() > 0.6:
-		var a = atan2(side.x, side.z)
-		# three quarter in 2d or you only see his ear
-		if Dim.flat:
-			a = 0.95 * sign(side.x)
-		face = lerp_angle(face, a, min(1.0, 12 * dt))
-	flip = move_toward(flip, 0.0, dt * 15.0)
-	var roll = clamp(side.length() * 0.035, 0.0, 0.35) if not is_instance_valid(target) else 0.1
-	spin.basis = Basis(Vector3.UP, face) * Basis(Vector3.RIGHT, roll + flip)
-	crest_v += (-(vel.y - was_vel.y) * 0.4 - crest_a * 150.0 - crest_v * 9.0 + clamp(vel.y, -9, 9) * 2.0) * dt
-	crest_a = clamp(crest_a + crest_v * dt, -0.4, 0.4)
-	crest.rotation.x = crest_a
-	blink -= dt
-	if blink < 0.0:
-		blink = randf_range(1.6, 4.5)
-	var shut = 0.08 if blink < 0.1 else 1.0
-	if held or squash > 0.25:
-		shut = 0.45
-	eyes.scale.y = lerp(eyes.scale.y, shut, min(1.0, 40 * dt))
-	body.visible = ghost <= 0.0 or frozen or fmod(ghost, 0.14) > 0.05 or lunge > 0.0
+		pic.set_instance_shader_parameter("stretch", Vector2(wide, tall))
+	pic.position.y = -R * clamp(squash, 0.0, 1.0) * 0.8
+	draw_me(dt)
+	ghosts()
 
 	var p = get_global_transform_interpolated().origin
 	var q = PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 30.0, 1 | 4)
@@ -376,3 +527,52 @@ func _process(dt):
 	if hit:
 		blob.global_position = hit.position + Vector3.UP * 0.03
 		blob.global_basis = Basis.from_scale(Vector3.ONE * clamp(1.15 - (p.y - hit.position.y) * 0.05, 0.4, 1.1))
+
+# picks which of the 8 ways round to draw
+func draw_me(dt):
+	var want = look
+	if is_instance_valid(target) and not frozen:
+		want = (target.middle() - global_position) * Vector3(1, 0, 1)
+	var a = atan2(want.x, want.z)
+	if Dim.flat:
+		a = 1.0 * sign(want.x + 0.001)
+	face = lerp_angle(face, a, min(1.0, 14 * dt))
+	var cam = get_viewport().get_camera_3d()
+	var round_y = 0.0
+	if cam:
+		round_y = cam.global_rotation.y
+	var way = int(round(wrapf(face - round_y, 0.0, TAU) / TAU * 8.0)) % 8
+	blink -= dt
+	if blink < 0.0:
+		blink = randf_range(1.6, 4.5)
+	var row = ["a", "b", "c", "b"][int(Time.get_ticks_msec() / 130.0) % 4]
+	if blink < 0.1:
+		row = "blink"
+	if squash > 0.3 or held:
+		row = "squash" if squash > 0.3 else "hot"
+	if lunge > 0.0 or diving or spinning > 0.0:
+		row = "hot"
+	pic.row = row
+	pic.show_frame(way)
+	if spinning <= 0.0:
+		flip = move_toward(flip, 0.0, dt * 16.0)
+	var lean = clamp(-vel.x * 0.03, -0.3, 0.3) if Dim.flat else 0.0
+	var s = -1.0
+	if vel.x < 0:
+		s = 1.0
+	pic.set_instance_shader_parameter("spin", lean + flip * s)
+	pic.visible = ghost <= 0.0 or frozen or fmod(ghost, 0.14) > 0.05 or lunge > 0.0
+	glow.light_energy = lerp(glow.light_energy, 1.6 if row == "hot" else 0.7, min(1.0, 10 * dt))
+
+func ghosts():
+	var fast = lunge > 0.0 or diving or spinning > 0.0 or chain > 1
+	for i in trail.size():
+		var g = trail[i]
+		g.visible = fast
+		if not fast:
+			g.global_position = global_position
+			continue
+		g.global_position = g.global_position.lerp(global_position, 0.5 - i * 0.1)
+		g.row = pic.row
+		g.show_frame(pic.frame)
+		g.set_instance_shader_parameter("tint", Color(0.25, 0.55, 1.0) * (0.8 - i * 0.18))

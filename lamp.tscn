@@ -1,0 +1,53 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://lamp.gd" id="1"]
+
+[sub_resource type="BoxMesh" id="1"]
+size = Vector3(0.22, 0.46, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="2"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.8, 0.45, 1)
+emission_enabled = true
+emission = Color(1, 0.78, 0.4, 1)
+
+[sub_resource type="BoxMesh" id="3"]
+size = Vector3(0.06, 1.6, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="4"]
+albedo_color = Color(0.03, 0.03, 0.06, 1)
+
+[sub_resource type="BoxMesh" id="5"]
+size = Vector3(0.3, 0.26, 0.3)
+
+[sub_resource type="BoxMesh" id="6"]
+size = Vector3(0.34, 0.06, 0.34)
+
+[node name="lamp" type="Node3D"]
+script = ExtResource("1")
+
+[node name="bulb" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("1")
+material_override = SubResource("2")
+
+[node name="wire" type="MeshInstance3D" parent="."]
+mesh = SubResource("3")
+material_override = SubResource("4")
+
+[node name="cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+mesh = SubResource("5")
+material_override = SubResource("4")
+
+[node name="foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+mesh = SubResource("6")
+material_override = SubResource("4")
+
+[node name="light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.35)
+light_color = Color(1, 0.56, 0.24, 1)
+light_energy = 2.6
+omni_range = 7.5
+omni_attenuation = 1.3

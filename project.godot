@@ -51,6 +51,15 @@ hit={
 "events": [Object(InputEventMouseButton,"button_index":1), Object(InputEventKey,"physical_keycode":74)]
 }
 
+spin={
+"deadzone": 0.2,
+"events": [Object(InputEventMouseButton,"button_index":2), Object(InputEventKey,"physical_keycode":75), Object(InputEventKey,"physical_keycode":4194325)]
+}
+pause={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194305)]
+}
+
 [layer_names]
 
 3d_physics/layer_1="world"

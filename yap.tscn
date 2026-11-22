@@ -1,44 +1,14 @@
-[gd_scene format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://yap.gd" id="1"]
-[ext_resource type="FontFile" path="res://fonts/name.ttf" id="2"]
-[ext_resource type="FontFile" path="res://fonts/talk.ttf" id="3"]
-[ext_resource type="FontFile" path="res://fonts/pixel.ttf" id="4"]
-[ext_resource type="PackedScene" path="res://people/slime.glb" id="5"]
-[ext_resource type="PackedScene" path="res://people/minion.glb" id="6"]
-[ext_resource type="PackedScene" path="res://people/warrior.glb" id="7"]
-[ext_resource type="PackedScene" path="res://people/helmet.glb" id="8"]
-
-[sub_resource type="StandardMaterial3D" id="Slime"]
-vertex_color_use_as_albedo = true
-diffuse_mode = 3
-specular_mode = 2
-
-[sub_resource type="StandardMaterial3D" id="Eyes"]
-shading_mode = 0
-albedo_color = Color(0.91, 0.98, 1, 1)
-
-[sub_resource type="ViewportTexture" id="Portrait"]
-viewport_path = NodePath("Ui/View")
-
-[sub_resource type="Gradient" id="Shade"]
-offsets = PackedFloat32Array(0, 0.32, 0.67, 1)
-colors = PackedColorArray(0.02, 0.024, 0.031, 0, 0.02, 0.024, 0.031, 0.16, 0.02, 0.024, 0.031, 0.87, 0.02, 0.024, 0.031, 1)
-
-[sub_resource type="GradientTexture2D" id="ShadeTex"]
-gradient = SubResource("Shade")
-width = 2
-height = 512
-fill_to = Vector2(0, 1)
-
-[sub_resource type="StyleBoxFlat" id="Window"]
-bg_color = Color(0.048, 0.083, 0.13, 0.98)
-border_width_top = 2
-border_color = Color(0.53, 0.76, 0.94, 1)
-content_margin_left = 22.0
-content_margin_top = 20.0
-content_margin_right = 22.0
-content_margin_bottom = 20.0
+[ext_resource type="Script" path="res://letters.gd" id="2"]
+[ext_resource type="Texture2D" path="res://ui/frame.png" id="3"]
+[ext_resource type="Texture2D" path="res://ui/tab.png" id="4"]
+[ext_resource type="Texture2D" path="res://ui/portrait.png" id="5"]
+[ext_resource type="Texture2D" path="res://ui/next.png" id="6"]
+[ext_resource type="Texture2D" path="res://ui/system.png" id="7"]
+[ext_resource type="FontFile" path="res://fonts/PixelifySans-Medium.ttf" id="8"]
+[ext_resource type="Texture2D" path="res://ui/helmet.png" id="9"]
 
 [node name="Talk" type="CanvasLayer"]
 process_mode = 3
@@ -52,248 +22,205 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-
-[node name="View" type="SubViewport" parent="Ui"]
-own_world_3d = true
-transparent_bg = true
-gui_disable_input = true
-msaa_3d = 2
-size = Vector2i(620, 620)
-
-[node name="Camera" type="Camera3D" parent="Ui/View"]
-position = Vector3(0, 1.54, 4)
-projection = 1
-current = true
-size = 1.93
-
-[node name="Key" type="DirectionalLight3D" parent="Ui/View"]
-rotation_degrees = Vector3(-28, 24, 0)
-light_color = Color(1, 0.88, 0.74, 1)
-light_energy = 1.32
-
-[node name="Rim" type="DirectionalLight3D" parent="Ui/View"]
-rotation_degrees = Vector3(-22, 151, 0)
-light_color = Color(0.6, 0.76, 1, 1)
-light_energy = 0.96
-
-[node name="Fill" type="DirectionalLight3D" parent="Ui/View"]
-rotation_degrees = Vector3(12, -47, 0)
-light_color = Color(0.78, 0.85, 1, 1)
-light_energy = 0.38
-
-[node name="Stage" type="Node3D" parent="Ui/View"]
-
-[node name="marl" parent="Ui/View/Stage" instance=ExtResource("5")]
-visible = false
-rotation_degrees = Vector3(0, -13, 0)
-
-[node name="body" parent="Ui/View/Stage/marl" index="0"]
-material_override = SubResource("Slime")
-
-[node name="face_flat" parent="Ui/View/Stage/marl" index="1"]
-material_override = SubResource("Slime")
-visible = false
-
-[node name="face_happy" parent="Ui/View/Stage/marl" index="2"]
-material_override = SubResource("Slime")
-visible = false
-
-[node name="face_ok" parent="Ui/View/Stage/marl" index="3"]
-material_override = SubResource("Slime")
-
-[node name="face_scared" parent="Ui/View/Stage/marl" index="4"]
-material_override = SubResource("Slime")
-visible = false
-
-[node name="face_shock" parent="Ui/View/Stage/marl" index="5"]
-material_override = SubResource("Slime")
-visible = false
-
-[node name="face_talk" parent="Ui/View/Stage/marl" index="6"]
-material_override = SubResource("Slime")
-visible = false
-
-[node name="ida" parent="Ui/View/Stage" instance=ExtResource("6")]
-visible = false
-rotation_degrees = Vector3(0, -16, 0)
-
-[node name="pike" parent="Ui/View/Stage" instance=ExtResource("7")]
-visible = false
-rotation_degrees = Vector3(0, -17, 0)
-
-[node name="helmet" parent="Ui/View/Stage" instance=ExtResource("8")]
-visible = false
-rotation_degrees = Vector3(0, 17, 0)
-
-[node name="eyes" parent="Ui/View/Stage/helmet" index="1"]
-material_override = SubResource("Eyes")
-
-[node name="Shot" type="Control" parent="Ui"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-mouse_filter = 2
-
-[node name="Port" type="TextureRect" parent="Ui/Shot"]
-offset_right = 620.0
-offset_bottom = 620.0
-mouse_filter = 2
-texture = SubResource("Portrait")
-expand_mode = 1
-
-[node name="Shade" type="TextureRect" parent="Ui"]
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -305.0
-mouse_filter = 2
-texture = SubResource("ShadeTex")
-expand_mode = 1
+texture_filter = 1
 
 [node name="Line" type="Control" parent="Ui"]
 visible = false
 anchor_left = 0.5
-anchor_top = 1.0
 anchor_right = 0.5
+anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = -374.0
-offset_right = 374.0
-offset_top = -172.0
+offset_left = -450.0
+offset_right = 450.0
+offset_top = -204.0
+offset_bottom = -30.0
+pivot_offset = Vector2(450, 153)
 mouse_filter = 2
+
+[node name="Frame" type="NinePatchRect" parent="Ui/Line"]
+offset_right = 300.0
+offset_bottom = 58.0
+scale = Vector2(3, 3)
+mouse_filter = 2
+texture = ExtResource("3")
+patch_margin_left = 12
+patch_margin_top = 10
+patch_margin_right = 12
+patch_margin_bottom = 10
+
+[node name="Flash" type="ColorRect" parent="Ui/Line"]
+visible = false
+offset_left = 15.0
+offset_right = 885.0
+offset_top = 18.0
+offset_bottom = 150.0
+mouse_filter = 2
+color = Color(0.5, 0.83, 1, 0.18)
+
+[node name="Tab" type="NinePatchRect" parent="Ui/Line"]
+offset_left = 186.0
+offset_top = -24.0
+offset_right = 240.0
+offset_bottom = -8.0
+scale = Vector2(3, 3)
+mouse_filter = 2
+texture = ExtResource("4")
+patch_margin_left = 8
+patch_margin_top = 7
+patch_margin_right = 8
+patch_margin_bottom = 7
 
 [node name="Name" type="Label" parent="Ui/Line"]
-offset_right = 280.0
-offset_bottom = 33.0
-theme_override_fonts/font = ExtResource("2")
+offset_left = 207.0
+offset_top = -19.0
+offset_right = 333.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.72, 1)
+theme_override_fonts/font = ExtResource("8")
 theme_override_font_sizes/font_size = 26
-
-[node name="Mark" type="Polygon2D" parent="Ui/Line"]
-position = Vector2(0, 37)
-polygon = PackedVector2Array(4, 0, 48, 0, 44, 3, 0, 3)
-antialiased = true
-
-[node name="Clip" type="Control" parent="Ui/Line"]
-clip_contents = true
-anchor_right = 1.0
-offset_top = 48.0
-offset_bottom = 126.0
-mouse_filter = 2
-
-[node name="Words" type="RichTextLabel" parent="Ui/Line/Clip"]
-clip_contents = false
-anchor_right = 1.0
-mouse_filter = 2
-theme_override_colors/default_color = Color(0.94, 0.94, 0.925, 1)
-theme_override_constants/line_separation = 2
-theme_override_fonts/normal_font = ExtResource("3")
-theme_override_fonts/mono_font = ExtResource("3")
-theme_override_font_sizes/normal_font_size = 25
-theme_override_font_sizes/bold_font_size = 25
-theme_override_font_sizes/italics_font_size = 25
-theme_override_font_sizes/bold_italics_font_size = 25
-theme_override_font_sizes/mono_font_size = 25
-bbcode_enabled = true
-fit_content = true
-scroll_active = false
-visible_characters_behavior = 1
-
-[node name="Arrow" type="Polygon2D" parent="Ui/Line"]
-visible = false
-position = Vector2(759, 116)
-color = Color(0.86, 0.88, 0.89, 1)
-polygon = PackedVector2Array(0, 0, 10, 0, 5, 6)
-antialiased = true
-
-[node name="Window" type="Control" parent="Ui"]
-visible = false
-anchor_left = 0.5
-anchor_top = 0.25
-anchor_right = 0.5
-anchor_bottom = 0.25
-offset_left = -330.0
-offset_right = 330.0
-offset_top = -36.0
-offset_bottom = -36.0
-mouse_filter = 2
-
-[node name="Pad" type="PanelContainer" parent="Ui/Window"]
-anchor_right = 1.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Window")
-
-[node name="Stack" type="VBoxContainer" parent="Ui/Window/Pad"]
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Title" type="Label" parent="Ui/Window/Pad/Stack"]
-theme_override_colors/font_color = Color(0.58, 0.8, 0.98, 1)
-theme_override_fonts/font = ExtResource("4")
-theme_override_font_sizes/font_size = 10
-text = "[ dungeon ]"
-
-[node name="Note" type="RichTextLabel" parent="Ui/Window/Pad/Stack"]
-mouse_filter = 2
-theme_override_colors/default_color = Color(0.91, 0.95, 0.99, 1)
-theme_override_constants/line_separation = 6
-theme_override_fonts/normal_font = ExtResource("4")
-theme_override_font_sizes/normal_font_size = 14
-bbcode_enabled = true
-fit_content = true
-scroll_active = false
-
-[node name="Choices" type="Control" parent="Ui"]
-anchor_left = 1.0
-anchor_top = 0.49
-anchor_right = 1.0
-anchor_bottom = 0.49
-offset_left = -394.0
-offset_right = -394.0
-mouse_filter = 2
-
-[node name="Strip" type="Control" parent="Ui/Choices"]
-visible = false
-offset_right = 346.0
-offset_bottom = 46.0
-mouse_filter = 2
-
-[node name="Ink" type="Polygon2D" parent="Ui/Choices/Strip"]
-color = Color(0.094, 0.11, 0.133, 0.93)
-polygon = PackedVector2Array(15, 0, 346, 0, 331, 46, 0, 46)
-antialiased = true
-
-[node name="Text" type="Label" parent="Ui/Choices/Strip"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 28.0
-offset_right = -27.0
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 18
 vertical_alignment = 1
-autowrap_mode = 3
-max_lines_visible = 2
 
-[node name="Top" type="Control" parent="Ui"]
-anchor_right = 1.0
+[node name="Portrait" type="Control" parent="Ui/Line"]
+offset_left = 24.0
+offset_top = 15.0
+offset_right = 168.0
+offset_bottom = 159.0
+pivot_offset = Vector2(72, 144)
 mouse_filter = 2
 
-[node name="Band" type="ColorRect" parent="Ui/Top"]
-anchor_right = 1.0
-offset_top = -24.0
+[node name="Frame" type="NinePatchRect" parent="Ui/Line/Portrait"]
+offset_right = 48.0
+offset_bottom = 48.0
+scale = Vector2(3, 3)
 mouse_filter = 2
-color = Color(0.012, 0.014, 0.018, 1)
+texture = ExtResource("5")
+patch_margin_left = 9
+patch_margin_top = 9
+patch_margin_right = 9
+patch_margin_bottom = 9
 
-[node name="Bottom" type="Control" parent="Ui"]
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="Face" type="Sprite2D" parent="Ui/Line/Portrait"]
+position = Vector2(72, 72)
+scale = Vector2(1.666667, 1.666667)
+hframes = 3
+
+[node name="Words" type="Control" parent="Ui/Line"]
+offset_left = 195.0
+offset_top = 24.0
+offset_right = 864.0
+offset_bottom = 150.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Next" type="Sprite2D" parent="Ui/Line"]
+visible = false
+position = Vector2(857, 138)
+scale = Vector2(3, 3)
+texture = ExtResource("6")
+hframes = 4
+
+[node name="Mash" type="Control" parent="Ui/Line"]
+visible = false
+position = Vector2(402, -28)
 mouse_filter = 2
 
-[node name="Band" type="ColorRect" parent="Ui/Bottom"]
-anchor_right = 1.0
+[node name="Prompt" type="Label" parent="Ui/Line/Mash"]
+offset_right = 158.0
 offset_bottom = 24.0
 mouse_filter = 2
-color = Color(0.012, 0.014, 0.018, 1)
+theme_override_colors/font_color = Color(0.5, 0.83, 1, 1)
+theme_override_fonts/font = ExtResource("8")
+theme_override_font_sizes/font_size = 19
+text = "mash space"
 
-[editable path="Ui/View/Stage/marl"]
-[editable path="Ui/View/Stage/helmet"]
+[node name="Bar" type="ColorRect" parent="Ui/Line/Mash"]
+offset_left = 147.0
+offset_top = 8.0
+offset_right = 477.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.15, 0.13, 0.27, 1)
+
+[node name="Fill" type="ColorRect" parent="Ui/Line/Mash/Bar"]
+offset_right = 330.0
+offset_bottom = 12.0
+mouse_filter = 2
+color = Color(0.21, 0.66, 0.93, 1)
+
+[node name="Drop" type="Sprite2D" parent="Ui/Line/Mash"]
+position = Vector2(0, 14)
+scale = Vector2(3, 3)
+texture = ExtResource("6")
+hframes = 4
+
+[node name="System" type="Control" parent="Ui"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -336.0
+offset_top = 36.0
+offset_right = 336.0
+offset_bottom = 222.0
+pivot_offset = Vector2(336, 18)
+mouse_filter = 2
+
+[node name="Frame" type="NinePatchRect" parent="Ui/System"]
+offset_right = 224.0
+offset_bottom = 62.0
+scale = Vector2(3, 3)
+mouse_filter = 2
+texture = ExtResource("7")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 10
+
+[node name="Name" type="Label" parent="Ui/System"]
+offset_left = 27.0
+offset_top = 16.0
+offset_right = 260.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5, 0.83, 1, 1)
+theme_override_fonts/font = ExtResource("8")
+theme_override_font_sizes/font_size = 23
+text = "dungeon"
+
+[node name="Words" type="Control" parent="Ui/System"]
+offset_left = 27.0
+offset_top = 44.0
+offset_right = 636.0
+offset_bottom = 164.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Next" type="Sprite2D" parent="Ui/System"]
+visible = false
+position = Vector2(633, 155)
+scale = Vector2(3, 3)
+texture = ExtResource("6")
+hframes = 4
+
+[node name="Choices" type="Control" parent="Ui/Line"]
+position = Vector2(402, -27)
+mouse_filter = 2
+
+[node name="Timer" type="ColorRect" parent="Ui/Line/Choices"]
+visible = false
+offset_right = 471.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(0.24, 0.25, 0.4, 1)
+
+[node name="Fill" type="ColorRect" parent="Ui/Line/Choices/Timer"]
+offset_right = 471.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(0.95, 0.65, 0.23, 1)
+
+[node name="Cursor" type="Sprite2D" parent="Ui/Line/Choices"]
+visible = false
+scale = Vector2(3, 3)
+texture = ExtResource("9")
+hframes = 3

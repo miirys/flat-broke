@@ -10,7 +10,7 @@ func _ready():
 	process_mode = PROCESS_MODE_ALWAYS
 	for f in DirAccess.get_files_at("res://sound"):
 		var n = f.replace(".import", "").replace(".remap", "")
-		if n.ends_with(".ogg"):
+		if n.ends_with(".ogg") or n.ends_with(".wav"):
 			bank[n.get_basename()] = load("res://sound/" + n)
 	for i in 14:
 		var p = AudioStreamPlayer.new()
