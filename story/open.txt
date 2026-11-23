@@ -1,9 +1,16 @@
-sys: exit depth restored.
-marl shock: it's wet
-marl shock: it's WET. look. it's on me
-ida: you're letting the cold in. pike, put me down, i can stand
-pike: is that the door
-ida: that's the door
-pike: you said soon
-ida: and it was
-marl happy: well go on. bounce
+sys: exit depth restored
+@cue hanne_unflat
+hanne mad: you charged them for a lift that wasn't there
+hanne huh: wait. how'd you get up here
+hanne tsun: i had some fight left. shoved it in you
+helmet ok: do you need it back
+@cue ears_up
+hanne shy: [p=0.4]i did say i'd come back
+? hop on > hop
+? i'll walk > walk
+# hop
+@cue helmet_on
+hanne happy: ow. fits though
+-> end
+# walk
+hanne tsun: fine. i'll walk slow the first bit

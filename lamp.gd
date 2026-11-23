@@ -2,7 +2,7 @@ extends Node3D
 
 @export var cable = 1.6
 @export var power = 2.6
-@export var far = 7.5
+@export var far = 6.4
 
 var t = randf() * 20.0
 var dying = 0.0

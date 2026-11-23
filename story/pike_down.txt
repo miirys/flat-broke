@@ -1,19 +1,9 @@
-pike hit: ...
-pike: there it is
-helmet: you alright
-pike: years i've been waiting on someone to put me down properly
-sys: champion defeated.
-sys: prize cell released. 41% remaining.
-marl flat: forty one
-? ida's still got your mug > a
-? come with us > b
-# a
-pike: course she has. i only lent it so she'd have to bring it back
--> c
-# b
-pike: got to fetch someone first. she's only got the one square
--> c
-# c
-pike: is the door open yet?
-marl happy: soon!
-pike: people keep saying that. go on. i'll catch you up
+sys: prize cell released
+pike ok: there's enough. i only bought the one corner
+rimmy ok: ida's still got your mug
+pike flat: ah
+helmet ok: what'd you do
+pike ok: told her the tea tasted like the tap
+helmet ok: did it
+pike flat: yeah. want another though
+pike ok: i'll fetch her. you get the door

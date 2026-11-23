@@ -1,3 +1,9 @@
-sys: lost property. item 4417.
-sys: one helmet. dented. nobody in it.
-sys: wake request approved. mind the drop.
+sys: lost property / 4417
+sys: one helmet, dented
+sys: [cold]no claimant on file[/cold]
+helmet ok: anybody there
+sys: one sound left inside
+sys: [wave]wait here i'll come back[/wave]
+helmet ok: here where
+sys: dispatch approved
+sys: [glitch]lowering gear unavailable[/glitch]

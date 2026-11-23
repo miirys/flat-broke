@@ -5,7 +5,7 @@ const ROOMS = ["shaft", "landing", "hall", "tower", "bear_house", "clicks", "are
 @onready var ball = $boing
 @onready var cam = $cam
 @onready var hud = $hud
-@onready var marl = $marl
+@onready var rimmy = $rimmy
 @onready var env = $env.environment
 @onready var sun = $sun
 
@@ -25,7 +25,7 @@ func _ready():
 		n.process_mode = PROCESS_MODE_PAUSABLE
 	cam.ball = ball
 	hud.start(self)
-	marl.hide()
+	rimmy.hide()
 	ball.died.connect($return_by_death.go)
 	ball.frozen = true
 	if OS.has_feature("web"):
@@ -39,10 +39,8 @@ func _ready():
 
 # draw everything once behind the black so it doesnt hitch later
 func warm():
-	for n in ROOMS:
-		hold.append(load("res://rooms/%s.tscn" % n))
 	var bits = []
-	for n in ["lil_guy", "maple", "wizard", "pike", "zap"]:
+	for n in ["leftover", "maple", "wizard", "wick", "zap"]:
 		var o = load("res://%s.tscn" % n).instantiate()
 		hold.append(load("res://%s.tscn" % n))
 		add_child(o)
@@ -83,18 +81,18 @@ func load_room(n):
 		Dim.show_k(0.0)
 	else:
 		Dim.show_k(1.0)
-	env.ambient_light_energy = room.dim_light * gloom()
+	env.ambient_light_energy = room.light * gloom()
 	hud.goal(room.goal)
 	hud.boss(null)
 	room.enter()
 	cam.snap()
-	if marl.follow:
-		marl.global_position = ball.global_position
+	if rimmy.follow:
+		rimmy.global_position = ball.global_position
 	if playing:
 		Snd.music(room.tune)
 
 func gloom():
-	return lerp(0.5, 0.8, clamp(mana / 31.0, 0.0, 1.0))
+	return lerp(0.55, 0.85, clamp(mana / 31.0, 0.0, 1.0))
 
 func next():
 	ball.frozen = true
@@ -144,8 +142,7 @@ func _process(dt):
 	if get_tree().paused != stop:
 		get_tree().paused = stop
 		$pause.visible = stop
-	sun.light_energy = lerp(0.35, 0.42, Dim.k)
-	env.ambient_light_color = Color("7a7fa6").lerp(Color("b9a9b8"), Dim.k)
+	sun.light_energy = 0.1
 
 func _physics_process(_dt):
 	if not get_tree().paused and playing and not ball.frozen and room and ball.global_position.y < room.dead_below:

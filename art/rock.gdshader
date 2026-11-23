@@ -48,16 +48,16 @@ void fragment() {
 	vec3 nn = normalize(t * n.x + b * n.y + wn * n.z);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
 	ALBEDO *= dark;
-	grain = fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453);
+	grain = fract(sin(dot(floor(p / 2.0), vec2(12.9898, 78.233))) * 43758.5453);
 }
 
 // lamps land in steps, one pixel of the texture at a time
 void light() {
 	float l = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
 	if (!LIGHT_IS_DIRECTIONAL) {
-		l = floor(l * 5.0 + grain * 0.9) / 5.0;
+		l = floor(l * 7.0 + 0.3 + grain * 0.55) / 7.0;
 		float v = max(dot(ALBEDO, vec3(0.3, 0.55, 0.15)), 0.004);
-		vec3 want = mix(ALBEDO, vec3(v) * 1.25, 0.8);
+		vec3 want = mix(ALBEDO, vec3(v) * 1.9, 0.85);
 		DIFFUSE_LIGHT += l * LIGHT_COLOR * want / max(ALBEDO, vec3(0.004));
 	} else {
 		DIFFUSE_LIGHT += l * LIGHT_COLOR;

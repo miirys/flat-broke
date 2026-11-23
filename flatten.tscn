@@ -7,7 +7,6 @@
 shader = ExtResource("2")
 shader_parameter/open = 0.0
 shader_parameter/from = Vector2(0.5, 0.5)
-shader_parameter/lines = 216.0
 
 [node name="Dim" type="CanvasLayer"]
 layer = 1

@@ -1,22 +1,15 @@
-ida: did the lift bell ring?
-marl ok: yeah, just now
-ida: there's no lift. that bell's been lying for years
-marl ok: this is ida. she ran it
-ida: till it dropped with me in it. the dungeon caught me, kept this one square of floor and that's my lot
-? want a hand > a
-? anyone know you're stuck > b
-# a
-ida: if you find one, check the thumb. i'm missing a left
--> c
-# b
-ida: pike does. rings me every night to ask if the door's open yet
-ida: i always tell him soon
--> c
-# c
-ida: you off to hit pike then
-helmet: that's the plan
-ida: hit him properly. he won't go down on a tap
-ida: and the rooms past here keep swapping on you. listen for the clicks
+ida flat: mind the chalk. that's my square
+helmet ok: you live on that?
+ida ok: i sit on it. standing would be work
+rimmy ok: ida ran the lift
+ida flat: they counted the fall as my lunch break
+helmet ok: how much of the floor did they leave you
+ida ok: i bought this bit with the pension
+ida flat: he wants it back. offered me triple
+helmet ok: why don't you take it
+ida happy: gonna see if he'll do four
+ida ok: lift's gone. take the shaft to pike
 @cue clicks
-ida: first click's the latch. second's your last chance to move
-ida: if you see him after, tell him i've still got his mug. the chipped one
+ida flat: hear that? move after the first click
+ida ok: by the second the room's already going
+ida flat: tell pike he can have his mug when he apologises

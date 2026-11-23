@@ -2,7 +2,7 @@ extends Area3D
 
 # walk in, something happens
 
-@export_enum("exit", "save", "flat", "deep", "talk", "hint", "mutter", "cue") var kind = "exit"
+@export_enum("exit", "save", "flat", "deep", "talk", "hint", "mutter", "cue", "stairs") var kind = "exit"
 @export var word = ""
 @export var lane = 0.0
 @export var again = false
@@ -14,8 +14,16 @@ var used = false
 
 func _ready():
 	body_entered.connect(in_it)
+	body_exited.connect(out_of_it)
+
+func out_of_it(o):
+	if kind == "stairs" and o.is_in_group("helmet"):
+		o.stairs -= 1
 
 func in_it(o):
+	if kind == "stairs" and o.is_in_group("helmet"):
+		o.stairs += 1
+		return
 	if used or not o.is_in_group("helmet") or o.hp <= 0:
 		return
 	used = not again and not kind in ["flat", "deep"]
@@ -41,6 +49,6 @@ func in_it(o):
 		"talk":
 			Talk.say(word)
 		"mutter":
-			room.game.marl.mutter(word)
+			room.game.rimmy.mutter(word)
 		"hint":
 			room.game.hud.hint(word)

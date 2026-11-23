@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://wick.gd" id="1"]
+[ext_resource type="Script" path="res://pic.gd" id="2"]
+[ext_resource type="SpriteFrames" path="res://sprites/wick.tres" id="3"]
+[ext_resource type="Shader" path="res://art/hpbar.gdshader" id="4"]
+
+[sub_resource type="CapsuleShape3D" id="1"]
+radius = 0.35
+height = 1.1
+
+[sub_resource type="QuadMesh" id="2"]
+size = Vector2(1.3, 0.14)
+
+[sub_resource type="ShaderMaterial" id="3"]
+shader = ExtResource("4")
+
+[node name="wick" type="CharacterBody3D" groups=["foes"]]
+collision_layer = 8
+collision_mask = 13
+script = ExtResource("1")
+title = "wick"
+hp = 1
+speed = 3.4
+tall = 0.6
+sight = 8.0
+
+[node name="shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("1")
+
+[node name="pic" type="AnimatedSprite3D" parent="."]
+offset = Vector2(0, 19)
+pixel_size = 0.0416667
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("3")
+animation = &"idle"
+autoplay = "idle"
+script = ExtResource("2")
+
+[node name="bar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.6, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("2")
+material_override = SubResource("3")

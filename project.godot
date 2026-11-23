@@ -12,9 +12,10 @@ boot_splash/show_image=false
 
 [autoload]
 
+Set="*res://settings.gd"
 Snd="*res://beeps.gd"
 Dim="*res://flatten.tscn"
-Fx="*res://juice.gd"
+Fx="*res://juice.tscn"
 Talk="*res://yap.tscn"
 
 [display]

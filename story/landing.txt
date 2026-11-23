@@ -1,45 +1,25 @@
-marl scared: [shake]WAITT!!!! DONT ATTACK ME ><[/shake]
-marl scared: im not a bad slime!! slurp
-marl flat: ...
-marl ok: ok you stopped. thank you. most people just go for it
+// rimmy hops in. click to attack is the only input
+// brake the helmet short of contact before the shout appears
+rimmy shock: [shake][big]WAIT WAIT DON'T HIT ME ><[/big][/shake]
+rimmy scared: i'm a good slime i swear
+rimmy scared: purupuru
+rimmy ok: [drip]slurrp[/drip]
+helmet ok: do i have to do the noise back
+rimmy flat: please don't
 @cue door
-sys: fall caught.
-sys: exit depth suspended.
-marl shock: oh
-marl flat: oh no. it spent the exit catching you
-? what do you mean spent > a
-? but the door's right there > b
-# a
-marl ok: the dungeon pays mana for every direction. up, across, in. it's broke so it dropped in
-marl flat: so now the door's a painting of a door
--> c
-# b
-helmet: it's open. i can see rain
-marl ok: yeah the latch works. there's just no mana left for the in part
-marl flat: you can't walk into a painting. i tried. left a smudge
--> c
-# c
-marl ok: so um. that's sort of on me. i asked it to wake something heavy
-marl happy: and it picked you! out of lost property! a helmet!
-sys: intake delivery complete.
-marl flat: i said lower him GENTLY
-? was i hit by a truck > d
-? heavy for what > e
-# d
-marl ok: what's a truck
-helmet: no idea. just felt right
-marl ok: well, heavy for hitting a guy
--> f
-# e
-marl ok: for hitting a guy
--> f
-# f
-marl ok: there's a champion at the bottom, pike. when he loses, the arena pays out a prize cell
-marl ok: whole cell of mana. put that in the door and the door goes back to being a door
-marl ok: i've only ever seen rain through that gap. i want to know if it's wet
-marl scared: only he hasn't lost in years. nobody's left to fight him
-sys: quest accepted.
-sys: beat pike. fix the door.
-marl shock: you didn't even say yes
-marl ok: ok so. hold space while you're falling and let go as you land. you come back up way higher
-marl happy: and click to hit things! not me
+sys: fall caught
+sys: [glitch]exit depth suspended[/glitch]
+helmet ok: did i just break outside
+rimmy ok: door went flat. spent the mana catching you
+rimmy ok: auditor takes whatever we can't pay for. people too
+rimmy ok: beat pike, win a cell, put it in the door
+? why'd you wake me > heavy
+? couldn't you fight him > soup
+# heavy
+rimmy smug: i asked for something heavy. sorry if that's personal
+-> bounce
+# soup
+rimmy flat: last time he got me off his boot with bread
+# bounce
+rimmy ok: hold space while you fall. let go on landing
+rimmy happy: get it right and you'll go up higher

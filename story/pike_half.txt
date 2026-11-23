@@ -1,5 +1,6 @@
-sys: match fund opened.
-sys: arena depth restored.
-marl shock: it's dipping into the prize for the FIGHT
-pike: ha. it remembers how this goes
-pike taunt: good. flat was boring me
+sys: match fund open
+sys: [gold]arena depth restored[/gold]
+rimmy shock: that's coming out of the prize
+pike taunt: you want me to turn it back off?
+helmet hot: leave it on
+pike ok: there you are

@@ -30,6 +30,6 @@ void fragment() {
 		}
 	}
 	float g = dot(c, vec3(0.3, 0.59, 0.11));
-	c = mix(vec3(g), c, 1.12);
+	c = mix(vec3(g), c, 1.02);
 	COLOR = vec4(c, 1.0);
 }

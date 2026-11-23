@@ -1,38 +1,62 @@
 extends Bones
 
-const BOLT = preload("res://zap.tscn")
+# bolts bounce off walls twice. blinks away when you get too close to him
+
+const ZAP = preload("res://zap.tscn")
+
+var blink_wait = 0.0
 
 func think(dt):
+	blink_wait -= dt
 	var d = to_ball()
+	turn(d)
 	match state:
-		STAND, CHASE:
-			turn(d, dt)
-			play("Idle_Combat")
-			if state == STAND and ready_to_fight():
+		STAND:
+			pic.go("idle")
+			if sees():
 				go(CHASE)
-			if state == CHASE and d.length() < 4.0 and not ball.frozen:
-				play("Walking_D_Skeletons", 0.2, 1.4)
-				return -d.normalized() * speed
-			if state == CHASE and t > 1.1 and d.length() < sight * 1.4 and not ball.frozen:
+		CHASE:
+			pic.go("idle")
+			if d.length() < 3.2 and blink_wait <= 0.0 and not ball.frozen:
+				blink()
+			elif t > 1.0 and d.length() < sight * 1.4 and not ball.frozen:
 				go(WINDUP)
-				play("Spellcast_Shoot", 0.1, 0.7)
+				pic.again("cast")
 		WINDUP:
-			turn(d, dt)
 			if t > windup:
 				go(REST)
 				shoot()
 		REST:
-			if t > 1.0:
+			if t > 0.9:
 				go(CHASE)
 	return Vector3.ZERO
 
-func shoot():
-	var b = BOLT.instantiate()
-	b.owner_foe = self
-	get_parent().add_child(b)
-	b.global_position = middle() + to_ball().normalized() * 0.9
-	var aim = ball.global_position - b.global_position
+func blink():
+	blink_wait = 3.0
+	Snd.play("blink")
+	Fx.bits(middle(), Color("b26eff"), 12, 5.0)
+	var away = -to_ball().normalized() * 5.0
 	if Dim.flat:
-		aim.z = 0
-	b.vel = aim.normalized() * 8.5
+		away.z = 0
+	var q = PhysicsRayQueryParameters3D.create(middle(), middle() + away, 1)
+	var hit = get_world_3d().direct_space_state.intersect_ray(q)
+	if hit:
+		# wall behind him so he hops over you
+		away = to_ball().normalized() * (to_ball().length() + 4.0)
+	global_position += away
+	Fx.bits(middle(), Color("b26eff"), 12, 5.0)
+
+func shoot():
+	for i in [-1, 1] if hp < full / 2 else [0]:
+		var z = ZAP.instantiate()
+		z.boss = self
+		get_parent().add_child(z)
+		z.global_position = middle() + to_ball().normalized() * 0.9
+		var aim = ball.global_position - z.global_position
+		if Dim.flat:
+			aim.z = 0
+			aim.y += i * 1.5
+		else:
+			aim = aim.rotated(Vector3.UP, i * 0.25)
+		z.vel = aim.normalized() * 8.5
 	Snd.play("bolt")

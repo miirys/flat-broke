@@ -1,0 +1,6 @@
+@cue floor_taken
+rimmy shock: the whole floor?
+helmet ok: his hat's still solid
+rimmy scared: it's falling too
+helmet ok: it'll be under me when i get there
+@cue brim_drop

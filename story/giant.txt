@@ -1,0 +1,8 @@
+auditor ok: one moment. i'll get someone bigger
+@cue hat_lift
+sys: [big]the giant[/big]
+helmet ok: how long's he been under there
+rimmy scared: that's the hand. look at the bent nail
+@cue giant_brace
+auditor ok: please stand on the floor while he removes it
+helmet ok: you get off it then

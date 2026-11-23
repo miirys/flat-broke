@@ -1,2 +1,7 @@
-marl ok: ok. there's a socket under the painting. you can see the dent
-marl happy: dive on it, the cell goes in, we go outside. easy
+rimmy ok: there's a socket under her frame
+helmet ok: can she fit through from that side
+rimmy ok: put the cell in and she gets a side
+rimmy ok: bounce off the brim. click to dive into the socket
+helmet ok: hang on. let her see us first
+@cue eyes_at_door
+helmet ok: hi. it's me again

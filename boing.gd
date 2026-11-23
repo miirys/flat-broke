@@ -55,23 +55,14 @@ var face = 0.6
 var flip = 0.0
 var blink = 2.0
 var look = Vector3.RIGHT
-var trail = []
 
 @onready var pic = $pic
 @onready var blob = $blob
 @onready var glow = $glow
+@onready var trail = $trail.get_children()
 
 func _ready():
 	add_to_group("helmet")
-	for i in 4:
-		var g = Pic.new()
-		g.sheet = "hat"
-		g.first = "a"
-		g.middle = true
-		g.top_level = true
-		add_child(g)
-		g.hide()
-		trail.append(g)
 
 func steer():
 	if frozen or held_by:
@@ -204,7 +195,7 @@ func fly(dt):
 	vel.y -= FALL * dt * (1.3 if held and vel.y < 0 else 1.0)
 	# slides down a wall slower if youre pushing at it
 	if wall_t < 0.06 and vel.y < -3.5 and s.dot(wall_n) < -0.5:
-		vel.y = lerp(vel.y, -3.5, min(1.0, 8 * dt))
+		vel.y = lerp(vel.y, -3.5, 8 * dt)
 	vel.y = max(vel.y, -26.0)
 
 func attack():
@@ -448,7 +439,7 @@ func hang(dt):
 	else:
 		global_position = stuck_to.global_position + stuck_at
 	ground = 0.0
-	squash = lerp(squash, 0.48, min(1.0, 24 * dt))
+	squash = lerp(squash, 0.48, 24 * dt)
 	squash_v = 0.0
 	if not held or stuck_t > 0.6:
 		stuck = false
@@ -512,10 +503,9 @@ func _process(dt):
 		squash = clamp(squash + squash_v * dt, -0.4, 0.55)
 	var tall = 1.0 - squash
 	var wide = 1.0 / sqrt(max(tall, 0.3))
+	pic.squish = Vector2(wide, tall)
 	if abs(squash_n.y) < 0.5:
-		pic.set_instance_shader_parameter("stretch", Vector2(tall, wide))
-	else:
-		pic.set_instance_shader_parameter("stretch", Vector2(wide, tall))
+		pic.squish = Vector2(tall, wide)
 	pic.position.y = -R * clamp(squash, 0.0, 1.0) * 0.8
 	draw_me(dt)
 	ghosts()
@@ -536,7 +526,7 @@ func draw_me(dt):
 	var a = atan2(want.x, want.z)
 	if Dim.flat:
 		a = 1.0 * sign(want.x + 0.001)
-	face = lerp_angle(face, a, min(1.0, 14 * dt))
+	face = lerp_angle(face, a, 14 * dt)
 	var cam = get_viewport().get_camera_3d()
 	var round_y = 0.0
 	if cam:
@@ -552,17 +542,17 @@ func draw_me(dt):
 		row = "squash" if squash > 0.3 else "hot"
 	if lunge > 0.0 or diving or spinning > 0.0:
 		row = "hot"
-	pic.row = row
-	pic.show_frame(way)
+	pic.animation = row
+	pic.frame = way
 	if spinning <= 0.0:
 		flip = move_toward(flip, 0.0, dt * 16.0)
-	var lean = clamp(-vel.x * 0.03, -0.3, 0.3) if Dim.flat else 0.0
-	var s = -1.0
-	if vel.x < 0:
-		s = 1.0
-	pic.set_instance_shader_parameter("spin", lean + flip * s)
+	pic.lean = flip
+	if vel.x > 0:
+		pic.lean = -flip
+	if Dim.flat:
+		pic.lean += clamp(-vel.x * 0.03, -0.3, 0.3)
 	pic.visible = ghost <= 0.0 or frozen or fmod(ghost, 0.14) > 0.05 or lunge > 0.0
-	glow.light_energy = lerp(glow.light_energy, 1.6 if row == "hot" else 0.7, min(1.0, 10 * dt))
+	glow.light_energy = lerp(glow.light_energy, 1.6 if row == "hot" else 0.7, 10 * dt)
 
 func ghosts():
 	var fast = lunge > 0.0 or diving or spinning > 0.0 or chain > 1
@@ -573,6 +563,6 @@ func ghosts():
 			g.global_position = global_position
 			continue
 		g.global_position = g.global_position.lerp(global_position, 0.5 - i * 0.1)
-		g.row = pic.row
-		g.show_frame(pic.frame)
-		g.set_instance_shader_parameter("tint", Color(0.25, 0.55, 1.0) * (0.8 - i * 0.18))
+		g.animation = pic.animation
+		g.frame = pic.frame
+		g.tint = Color(0.2, 0.5, 1.0, 0.7 - i * 0.15)

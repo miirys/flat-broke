@@ -1,0 +1,16 @@
+// behind the wall of paintings. keep her offscreen
+@cue wall_voice
+wall mad: can you stop doing that to my wall
+helmet ok: doing what
+wall mad: you bounced the nail in. it's in my hair
+? knock the frame sideways > again
+? ask where she is > where
+# again
+@cue wall_tap
+wall huh: wait that fixed it
+wall tsun: could use you on the other nail actually
+-> end
+# where
+wall ok: other side. can you see where it goes through
+helmet ok: how do we get round
+wall tsun: yeah i'd have done that bit myself if i knew

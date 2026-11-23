@@ -1,5 +1,7 @@
-sys: return paid.
-sys: minus 3% mana.
-marl shock: it bounced you back!!
-marl flat: did you hear that though. a light went off somewhere
-marl ok: it's fine. it just can't afford loads of those
+sys: [cold]4417 flattened[/cold]
+sys: return paid / 3% mana
+rimmy shock: oh sick you're back
+helmet ok: was that me making that noise
+rimmy flat: no that was me
+helmet ok: you can go a bit quieter next time
+rimmy ok: yeah probably won't though

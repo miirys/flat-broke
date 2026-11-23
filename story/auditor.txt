@@ -1,0 +1,15 @@
+auditor ok: hello again rimmy. i kept your place in the queue
+helmet ok: whose queue
+auditor ok: his request to speak to the lady in the frame
+auditor ok: her complaint about the lift is still on file
+rimmy flat: i don't need the queue anymore
+auditor ok: oh. i see the gap. i'll have that looked at
+@cue seam_shut
+auditor ok: 4417, would you like to read the collection notice?
+? move > move
+? read it > read !3
+# read
+auditor ok: of course. you may finish reading after collection
+-> end
+# move
+auditor ok: waived. thank you
