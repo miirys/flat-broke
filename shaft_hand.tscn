@@ -1,0 +1,50 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://shaft_hand.gd" id="1"]
+[ext_resource type="Script" path="res://pic.gd" id="2"]
+[ext_resource type="SpriteFrames" path="res://sprites/bighand.tres" id="3"]
+
+[sub_resource type="Animation" id="1"]
+resource_name = "reach"
+length = 2.2
+tracks/0/type = "value"
+tracks/0/path = NodePath("pic:position")
+tracks/0/interp = 2
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.35, 0.8, 2.2),
+"transitions": PackedFloat32Array(0.4, 1, 1, 1),
+"update": 0,
+"values": [Vector3(3, 0, 0), Vector3(-2.2, 0.4, 0), Vector3(-2.6, 0, 0), Vector3(4, -1, 0)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("pic:animation")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.35, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [&"slap", &"fist", &"fist"]
+}
+
+[sub_resource type="AnimationLibrary" id="2"]
+_data = {
+"reach": SubResource("1")
+}
+
+[node name="hand" type="Node3D"]
+visible = false
+script = ExtResource("1")
+
+[node name="pic" type="AnimatedSprite3D" parent="."]
+pixel_size = 0.05
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("3")
+animation = &"slap"
+
+[node name="anim" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("2")
+}
