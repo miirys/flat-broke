@@ -285,7 +285,7 @@ func pick(opts):
 		choices.add_child(row)
 		var text = Label.new()
 		text.text = title.trim_prefix("~").strip_edges()
-		text.position = Vector2(58, 0)
+		text.position = Vector2(19, 0)
 		text.size = Vector2(386, 54)
 		text.scale = Vector2.ONE / 3.0
 		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -294,8 +294,7 @@ func pick(opts):
 		text.add_theme_font_override("font", FONT)
 		text.add_theme_font_size_override("font_size", 24)
 		row.add_child(text)
-		text.position /= 3.0
-		rows.append({"row": row, "jump": jump, "odd": title.begins_with("~"), "dodged": false, "x": 0.0})
+		rows.append({"row": row, "jump": jump, "odd": title.begins_with("~"), "dodged": false, "x": 0.0, "slide": 0.0})
 	left = duration
 	choices.get_node("Timer").visible = duration > 0.0
 	choices.get_node("Timer/Fill").size.x = 471
@@ -317,6 +316,17 @@ func select(index, sound = true):
 	sel = index
 	for i in rows.size():
 		rows[i].row.texture = PICKED if i == sel else STRIP
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		dodge(rows[sel])
+
+func dodge(r):
+	if not r.odd or r.dodged or still():
+		return false
+	r.dodged = true
+	r.x = 33.0
+	r.slide = 33.0
+	r.row.position.x = 33
+	return true
 
 func choose(index):
 	Snd.play("pick")
@@ -337,10 +347,7 @@ func mouse_choice(e):
 		var r = rows[i]
 		if not r.row.get_global_rect().has_point(e.position):
 			continue
-		if r.odd and not r.dodged and not still():
-			r.dodged = true
-			r.x = 33.0
-			r.row.position.x = 33
+		if dodge(r):
 			Snd.play("move")
 			return
 		select(i)
@@ -407,7 +414,8 @@ func _process(dt):
 			var r = rows[i]
 			var x = r.x + (4.0 if i == sel else 0.0)
 			var jitter = (int(clock * 24.0) + i) % 3 - 1 if r.odd else 0
-			r.row.position.x = 0.0 if fixed else roundf(lerpf(r.row.position.x, x, minf(8 * dt, 1.0))) + jitter
+			r.slide = lerp(r.slide, x, minf(8 * dt, 1.0))
+			r.row.position.x = 0.0 if fixed else roundf(r.slide) + jitter
 		var cursor = choices.get_node("Cursor")
 		cursor.position = rows[sel].row.position + Vector2(27, 27)
 		cursor.frame = 0 if fixed else int(clock * 6.0) % 3

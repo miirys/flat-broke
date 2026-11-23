@@ -44,6 +44,7 @@ func change(key, value):
 	apply()
 	if key == "fullscreen":
 		apply_screen()
+	save()
 
 func save():
 	var cfg = ConfigFile.new()

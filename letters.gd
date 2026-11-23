@@ -191,6 +191,9 @@ func _draw():
 				at.y += roundf(sin(clock * 7.0 + i * 0.45) * 4.0)
 			if "cold" in tags:
 				tint.a = lerpf(0.35, 1.0, minf(age * 4.0, 1.0))
+				if age < 0.25:
+					draw_rect(Rect2(at.x + g.w - 2, at.y - 22, 2, 2), ICE)
+					draw_rect(Rect2(at.x - 2, at.y - 7, 2, 2), tint)
 			if "big" in tags:
 				stretch *= ease_out_pop(age)
 			if "slam" in tags:

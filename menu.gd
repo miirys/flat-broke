@@ -84,8 +84,10 @@ func dead(text):
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	$Ui/Death/Line.text = text
 	show_page("death")
+	var helmet = $Ui/Death/Helmet
+	helmet.position = Vector2(0, -60)
+	helmet.rotation = 0.0
 	if moving():
-		var helmet = $Ui/Death/Helmet
 		helmet.position = Vector2(-10, -73)
 		helmet.rotation = -0.2
 		var t = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -110,8 +112,6 @@ func moving():
 	return not settings or not settings.reduce_motion
 
 func show_page(which):
-	if page == "settings" and settings:
-		settings.save()
 	var old = page
 	page = which
 	is_open = true
@@ -362,6 +362,8 @@ func activate(index):
 func capture():
 	lost = 0.0
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if OS.has_feature("web") and settings and settings.fullscreen:
+		settings.apply_screen()
 
 func back():
 	match page:

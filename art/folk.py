@@ -18,6 +18,11 @@ CAPE = ramp("1a0612 3c0c1c 6e1626 a52832")
 GOLD = ramp("2c1714 63381d a86a28 e0a63f ffe08a")
 LINE = (6, 4, 16)
 
+def soft(a, n):
+    for _ in range(n):
+        a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
+    return a
+
 class Pic:
     def __init__(s, w, h):
         s.w, s.h = w, h; s.c = np.zeros((h, w, 4), np.uint8)
@@ -27,6 +32,8 @@ class Pic:
         on = d < 0
         if not on.any(): return
         deep = np.clip(-d / rnd, 0, 1); z = np.sqrt(np.clip(1 - (1 - deep) ** 2, 0, 1))
+        if rnd > 4.5:
+            z = soft(z, int(rnd * .55))
         gy, gx = np.gradient(z * rnd)
         l = gx * .62 + gy * .78
         v = .52 + l * .5 + (0 if flat else (deep - .5) * .12)
@@ -34,6 +41,12 @@ class Pic:
         i = np.clip(np.round(lo + (v + chk) * (hi - lo)), lo, hi).astype(int)
         s.c[on] = np.dstack([np.array(pal)[i], np.full(i.shape, 255)])[on]
     def ink(s, d, col): s.c[d < 0] = (*col, 255)
+    def lid(s, x, y, w, col, sag=1.2, r=.75, inside=None):
+        # a shut eye: dips in the middle, thins out, a lash at the outside
+        n = 8; pts = [(x - w + 2 * w * i / n, y - sag * .5 + math.sin(i / n * math.pi) * sag) for i in range(n + 1)]
+        for i in range(n):
+            d = s.bone(*pts[i], *pts[i + 1], max(.45, r * (.45 + .55 * math.sin((i + .5) / n * math.pi))))
+            s.ink(d if inside is None else np.maximum(d, inside), col)
     def oval(s, x, y, rx, ry, a=0):
         dx, dy = s.x - x, s.y - y; c, n = math.cos(a), math.sin(a); u, v = dx * c + dy * n, -dx * n + dy * c
         k = np.hypot(u / rx, v / ry); return (k - 1) * min(rx, ry)
@@ -111,6 +124,7 @@ def skel(k, kind="lil", W=72, H=64):
     if big: arm(k["ra"], k["rb"], True, weapon)
     else: back = arm(k["la"], k["lb"], True, None)
     leg(k["ll"], k["lk"], True)
+    if kind == "mage": leg(k["rl"], k["rk"], False)
     p.put(p.bone(hip[0], hip[1], neck[0], neck[1], 1.4 * s), BONE, 0, 3)
     if kind in ("lil",):
         for i in range(4):
@@ -127,7 +141,9 @@ def skel(k, kind="lil", W=72, H=64):
         p.ink(p.bone(sh[0], sh[1] + 1, (sh[0] + hip[0]) / 2, hip[1] - 2, .5), IRON[0]); p.put(p.oval(sh[0] - 4 * s, sh[1] + 4.5 * s, 3.4 * s, 2.6 * s), IRON, 1, 5, rnd=3); p.put(p.oval(sh[0] + 4 * s, sh[1] + 4.5 * s, 3.4 * s, 2.6 * s), IRON, 1, 5, rnd=3)
         p.put(p.bone(hip[0] - 5 * s, hip[1], hip[0] + 5 * s, hip[1], 1.6 * s), RUST, 0, 4)
         p.put(p.poly([(hip[0] - 5 * s, hip[1] + 1), (hip[0] + 5 * s, hip[1] + 1), (hip[0] + 3 * s, hip[1] + 8 * s), (hip[0], hip[1] + 6 * s), (hip[0] - 3 * s, hip[1] + 9 * s)]), CAPE if kind == "pike" else RAG, rnd=4)
-    leg(k["rl"], k["rk"], False)
+    if kind != "mage": leg(k["rl"], k["rk"], False)
+    raised = not big and (k["ra"] < -70 or k["ra"] > 120)
+    if raised: arm(k["ra"], k["rb"], False, weapon)
     skull(p, hd[0], hd[1], 6.3 * (s if not big else s * .92), k["jaw"], (255, 196, 92) if kind != "mage" else (190, 130, 255))
     if kind == "mage":
         p.put(p.poly([(hd[0] - 12, hd[1] - 2), (hd[0] + 11, hd[1] - 3.5), (hd[0] + 8, hd[1] - 6), (hd[0] + 3, hd[1] - 11), (hd[0] - 4, hd[1] - 17), (hd[0] - 9, hd[1] - 17.5), (hd[0] - 5, hd[1] - 13), (hd[0] - 7, hd[1] - 6)]), ROBE, 0, 4, rnd=4); p.put(p.bone(hd[0] - 7, hd[1] - 5, hd[0] + 7, hd[1] - 6, .9), GOLD, 2)
@@ -140,7 +156,7 @@ def skel(k, kind="lil", W=72, H=64):
     if big:
         for sg in (-1, 1): p.put(p.oval(sh[0] + sg * 7.6 * s, sh[1] + 1, 4 * s, 3.4 * s), IRON, 0, 5, rnd=5); p.put(p.bone(sh[0] + sg * 9 * s, sh[1] - 2 * s, sh[0] + sg * 11.5 * s, sh[1] - 5 * s, 1.2 * s, .4), BONE, 1, 5)
         back = arm(k["la"], k["lb"], False, None)
-    else: arm(k["ra"], k["rb"], False, weapon)
+    elif not raised: arm(k["ra"], k["rb"], False, weapon)
     if kind == "door":
         sx, sy = back[0] + 4 + k["wp"] * 0, back[1] - 1
         sx, sy = back[0] + 3, back[1] + 1
@@ -157,9 +173,9 @@ def burst(frame, n, W, H, seed):
     for f in range(n):
         o = np.zeros_like(src)
         for i in range(k):
-            m = (who == i) & (src[..., 3] > 0); yy, xx = np.nonzero(m)
-            c, s = math.cos(an[i]), math.sin(an[i]); dx, dy = xx - cx[i], yy - cy[i]
-            X = np.round(px[i] + dx * c - dy * s).astype(int); Y = np.round(py[i] + dx * s + dy * c).astype(int); ok = (X >= 0) & (X < W) & (Y >= 0) & (Y < H); o[Y[ok], X[ok]] = src[yy[ok], xx[ok]]
+            c, n_ = math.cos(-an[i]), math.sin(-an[i]); X, Y = np.mgrid[0:H, 0:W][1], np.mgrid[0:H, 0:W][0]
+            dx, dy = X - px[i], Y - py[i]; U = np.round(cx[i] + dx * c - dy * n_).astype(int); V = np.round(cy[i] + dx * n_ + dy * c).astype(int)
+            ok = (U >= 0) & (U < W) & (V >= 0) & (V < H); ok[ok] &= (who[V[ok], U[ok]] == i) & (src[V[ok], U[ok], 3] > 0); o[Y[ok], X[ok]] = src[V[ok], U[ok]]
         out.append(o); px += vx; py += vy; vy += 1.15; an += sp
         hit = py > H - 5; py[hit] = H - 5; vy[hit] *= -.3; vx[hit] *= .6; sp[hit] *= .5
     return out
@@ -183,10 +199,102 @@ def body(kind, W, H, extra=None, seed=1):
     if extra: a.update({n: mk(*v) for n, v in extra.items()})
     a["die"] = burst(skel(P(lean=-10), kind, W, H), 9, W, H, seed); return a
 L = body("lil", 72, 60); L["wake"] = L["die"][::-1]; sheet("leftover", L, 72, 60)
-sheet("doorman", body("door", 110, 84, dict(bash=([P(la=16), P(la=-10, lb=60, sx=-4, lean=-12), P(la=78, lb=8, sx=8, lean=24, ll=-26, rl=30), P(la=60, sx=5, lean=14)], 7), plant=([P(), P(la=40, lb=20, sy=4, ll=30, lk=-50, rl=-20, rk=-40, lean=8)], 4)), 5), 110, 84)
 sheet("intern", body("mage", 84, 72, dict(cast=([P(), P(ra=-120, rb=-20, wp=-170, lean=-8, la=-60, jaw=1), P(ra=-150, rb=-10, wp=-180, lean=-12, la=-90, jaw=2), P(ra=75, rb=10, wp=95, lean=14, sx=3)], 8)), 9), 84, 72)
-kn = P(lean=20, ll=70, lk=-95, rl=-5, rk=-85, sy=11, la=20, ra=10, wp=170, head=25)
-sheet("pike", body("pike", 210, 170, dict(rush=([P(lean=34, ll=40, lk=-20, rl=-40, rk=-30, ra=-100, wp=-120, la=40), P(lean=34, ll=-40, lk=-30, rl=40, rk=-20, ra=-104, wp=-124, la=48, sy=-2)], 6, True), spin=([P(lean=8, ra=95, rb=0, wp=95, la=-60), P(lean=8, ra=20, rb=0, wp=20, la=10), P(lean=8, ra=-95, rb=0, wp=-95, la=70), P(lean=8, ra=-180, rb=0, wp=-180, la=20)], 8, True), leap=([P(sy=6, ll=40, lk=-70, rl=-30, rk=-60, ra=-60), P(sy=-8, ll=30, lk=-50, rl=-10, rk=-60, ra=-170, wp=-190, lean=-8)], 4), kneel=([P(), kn, kn], 5), call=([P(), P(la=-165, lb=-10, jaw=3, lean=-10, ra=-30)], 4)), 3), 210, 170)
+
+def crease(p, pts, deep, lite, r=.75, inside=None):
+    # a fold: dark on one side, a bit lighter on the other, thins out at the ends
+    n = len(pts) - 1
+    for off, col, k in ((.95, lite, .62), (0, deep, 1.)):
+        for i in range(n):
+            t = (i + .5) / n; w = r * k * math.sin(math.pi * min(.93, max(.1, t)))
+            if off and (w < .52 or t > .8): continue
+            d = p.bone(pts[i][0], pts[i][1] + off, pts[i + 1][0], pts[i + 1][1] + off, max(w, .5))
+            p.ink(d if inside is None else np.maximum(d, inside + off), col)
+# the two in armour. feet and hands are put where they should be and the joints get worked out from that
+def bend(a, b, l1, l2, way):
+    dx, dy = b[0] - a[0], b[1] - a[1]; d = max(1e-3, math.hypot(dx, dy))
+    if d > l1 + l2 - .2: s = (l1 + l2 - .2) / d; b = (a[0] + dx * s, a[1] + dy * s); dx, dy = b[0] - a[0], b[1] - a[1]; d = math.hypot(dx, dy)
+    c = (d * d + l1 * l1 - l2 * l2) / (2 * d); h = math.sqrt(max(0, l1 * l1 - c * c)) * way
+    return (a[0] + dx / d * c - dy / d * h, a[1] + dy / d * c + dx / d * h), b
+KBASE = dict(x=0, y=0, lean=4, fl=-13, fr=13, ly=0, ry=0, ax=22, ay=-46, aa=20, grip=14, sx=24, sy=-40, sa=0, head=0, jaw=0, cape=0)
+def K(**k): return {**KBASE, **k}
+def knight(k, kind="pike", W=240, H=180, t=0.):
+    p = Pic(W, H); big = kind == "pike"; s = 1. if big else .62; gx, g = W * .46 + k["x"] * s, H - 4
+    U = lambda x, y: (gx + x * s, g + y * s)
+    ln = R(k["lean"]); hip = U(0, -48 + k["y"]); ch = (hip[0] + math.sin(ln) * 30 * s, hip[1] - math.cos(ln) * 30 * s); nk = (hip[0] + math.sin(ln) * 44 * s, hip[1] - math.cos(ln) * 44 * s)
+    shB, shF = (nk[0] - 15 * s, nk[1] + 10 * s), (nk[0] + 15 * s, nk[1] + 11 * s)
+    ST = IRON if big else ramp("120c1c 2c2032 54384a 8a5a5c bb8a70 ecc9a0")
+    def limb_(a, b, l1, l2, way, r0, r1, pal=ST):
+        m, b = bend(a, b, l1 * s, l2 * s, way); p.put(p.bone(*a, *m, r0 * s, r0 * .85 * s), pal, 0, 4, rnd=r0 * s); p.put(p.bone(*m, *b, r1 * s, r1 * .82 * s), pal, 0, 4, rnd=r1 * s); p.put(p.oval(*m, r0 * .92 * s, r0 * .88 * s), pal, 1, 5, rnd=r0 * s); return m, b
+    def leg(fx, fy, back):
+        a = (hip[0] + (-7 if back else 7) * s, hip[1] + 2 * s); f = U(fx, -6 - fy)
+        m, b = limb_(a, f, 22, 22, -1, 6.6, 5.6)
+        p.put(p.poly([(b[0] - 6 * s, b[1] - 1), (b[0] + 5 * s, b[1] - 3 * s), (b[0] + 12 * s, b[1] + 3 * s), (b[0] + 13 * s, b[1] + 6.5 * s), (b[0] - 6.5 * s, b[1] + 6.5 * s)]), ST, 0, 4, rnd=4 * s)
+        p.put(p.bone(b[0] - 5 * s, b[1] - 1 * s, b[0] + 5 * s, b[1] - 2 * s, 1.5 * s), RUST, 1, 4)
+    if big:
+        c = k["cape"]; w = math.sin(t * 6.283) * 2; hm = [(shB[0] - 4, shB[1] - 4), (shF[0] - 4, shB[1] - 2), (hip[0] + 8 - c * .3, hip[1] + 12), (hip[0] - 2 - c, g - 8 + w), (hip[0] - 9 - c, g - 14), (hip[0] - 15 - c, g - 4 - w), (hip[0] - 22 - c, g - 12), (hip[0] - 29 - c * 1.2, g - 3 + w), (hip[0] - 33 - c * 1.2, g - 18), (shB[0] - 12 - c * .5, shB[1] + 28)]
+        cp = p.poly(hm); p.put(cp, CAPE, 0, 3, rnd=12)
+        for i in range(3):
+            pts = [(shB[0] + i * 7 - z * (2.4 + c * .09 - i * .9), shB[1] + 14 + z * 9) for z in range(8)]
+            for z in range(7): p.ink(np.maximum(p.bone(*pts[z], *pts[z + 1], .4 + z * .16), cp + 1), CAPE[0])
+    ax, ay = U(k["ax"], k["ay"]); a = R(k["aa"]); dx, dy = math.sin(a), -math.cos(a)
+    L = 46 if big else 34; gr = k["grip"]
+    h1 = (ax, ay); h2 = (ax - dx * gr * s, ay - dy * gr * s)
+    def axe():
+        e = (ax + dx * L * s, ay + dy * L * s); b = (ax - dx * (gr + 12) * s, ay - dy * (gr + 12) * s)
+        p.put(p.bone(*b, *e, 2.1 * s), WOOD, 0, 4, rnd=2 * s); p.put(p.oval(*b, 3 * s, 3 * s), GOLD, 1, 4)
+        c_ = (ax + dx * (L - 9) * s, ay + dy * (L - 9) * s); nx, ny = -dy, dx
+        for sg in ((1, -1) if big else (1,)):
+            V = lambda u, v: (c_[0] + nx * sg * u * s + dx * v * s, c_[1] + ny * sg * u * s + dy * v * s)
+            p.put(p.poly([V(1, 4), V(8, 5), V(15, 12), V(20, 10), V(22, 0), V(20, -11), V(15, -13), V(8, -5), V(1, -4)]), IRON, 0, 5, rnd=6 * s); p.put(p.poly([V(18, 11), V(21, 10), V(23, 0), V(21, -11), V(18, -12), V(19.6, 0)]), IRON, 3, 5, rnd=2 * s)
+        p.put(p.bone(c_[0] - dx * 6 * s, c_[1] - dy * 6 * s, c_[0] + dx * 6 * s, c_[1] + dy * 6 * s, 3 * s), RUST, 0, 4, rnd=2.4 * s)
+        if big: p.put(p.poly([(e[0] + nx * 3, e[1] + ny * 3), (e[0] - nx * 3, e[1] - ny * 3), (e[0] + dx * 10, e[1] + dy * 10)]), IRON, 2, 5)
+    behind = (k["ay"] < -60 and k["aa"] < 48) or k["aa"] > 225
+    if behind or not big: axe()
+    limb_(shB, h2 if big else h1, 19, 19, 1, 5.4, 4.8)
+    if not big: p.put(p.oval(*h1, 4.6 * s, 4.2 * s), ST, 1, 5)
+    leg(k["fl"], k["ly"], True); leg(k["fr"], k["ry"], False)
+    # tassets, belly, chest, all overlapping
+    for i, ox in enumerate((-12, 12, 0)): p.put(p.poly([(hip[0] + (ox - 8) * s, hip[1] - 5 * s), (hip[0] + (ox + 8) * s, hip[1] - 5 * s), (hip[0] + (ox * 1.15 + 7) * s, hip[1] + 13 * s), (hip[0] + ox * 1.15 * s, hip[1] + 18 * s), (hip[0] + (ox * 1.15 - 7) * s, hip[1] + 13 * s)]), ST, 0, 4, rnd=5 * s)
+    p.put(p.bone(*hip, *ch, 13 * s, 15 * s), ST, 0, 3, rnd=8 * s); p.put(p.bone(hip[0] - 13 * s, hip[1] - 5 * s, hip[0] + 13 * s, hip[1] - 5 * s, 3.4 * s), RUST, 0, 4, rnd=3 * s); p.put(p.oval(hip[0] + 2 * s, hip[1] - 5 * s, 4.4 * s, 4 * s), GOLD, 1, 4)
+    p.put(p.poly([(nk[0] - 18 * s, nk[1] + 6 * s), (nk[0] - 8 * s, nk[1]), (nk[0] + 9 * s, nk[1]), (nk[0] + 19 * s, nk[1] + 7 * s), (ch[0] + 18 * s, ch[1] + 4 * s), (ch[0] + 12 * s, ch[1] + 16 * s), (ch[0], ch[1] + 20 * s), (ch[0] - 12 * s, ch[1] + 16 * s), (ch[0] - 18 * s, ch[1] + 3 * s)]), ST, 0, 5, rnd=13 * s)
+    crease(p, [(nk[0] + 1 + (ch[0] - nk[0]) * z / 8, nk[1] + 5 * s + z * 4 * s) for z in range(9)], ST[0], ST[4], 1.3 * s)
+    for sg in (-1, 1): crease(p, [(ch[0] + sg * (4 + z * 1.5) * s, ch[1] + (6 - math.sin(z / 8 * 3) * -5) * s) for z in range(9)], ST[1], ST[4], 1.1 * s)
+    # neck and head
+    hx, hy = nk[0] + 4 * s + math.sin(R(k["head"])) * 6, nk[1] - 12 * s
+    if big: p.put(p.poly([(nk[0] - 16 * s, nk[1] + 8 * s), (nk[0] - 13 * s, nk[1] - 4 * s), (nk[0], nk[1] + 1 * s), (nk[0] + 15 * s, nk[1] - 3 * s), (nk[0] + 17 * s, nk[1] + 8 * s), (nk[0], nk[1] + 13 * s)]), CAPE, 0, 3, rnd=6 * s)
+    r = 12.5 * s; skull(p, hx, hy, r, k["jaw"] * s, (255, 196, 92))
+    p.put(p.poly([(hx - r * 1.16, hy + r * .5), (hx - r * 1.14, hy - r * .4), (hx - r * .7, hy - r * 1.05), (hx, hy - r * 1.28), (hx + r * .7, hy - r * 1.08), (hx + r * 1.16, hy - r * .3), (hx + r * .66, hy - r * .2), (hx + r * .24, hy - r * .06), (hx + r * .14, hy + r * .56), (hx - r * .02, hy - r * .06), (hx - r * .55, hy - r * .1), (hx - r * .78, hy + r * .5)]), ST, 0, 5, rnd=r * .75)
+    if big:
+        for sg in (-1, 1):
+            q = [(hx + sg * r * .85, hy - r * .75), (hx + sg * r * 1.5, hy - r * .95), (hx + sg * r * 1.95, hy - r * 1.5), (hx + sg * r * 2.0, hy - r * 2.2), (hx + sg * r * 1.75, hy - r * 2.7)]
+            for (m, n), w in zip(zip(q, q[1:]), (4.6, 3.9, 2.9, 1.7)): p.put(p.bone(*m, *n, w * s, w * .8 * s), BONE, 0, 5, rnd=3.4 * s)
+        p.put(p.bone(hx, hy - r * 1.22, hx + r * .5, hy - r * .5, 1.6 * s), GOLD, 1, 4)
+    else: p.put(p.bone(hx - r * .9, hy - r * 1.0, hx + r * .9, hy - r * 1.0, 1.7 * s), RUST, 1, 4)
+    for q, sg in ((shB, -1), (shF, 1)):
+        p.put(p.oval(q[0] + sg * 2 * s, q[1] + 3 * s, 11 * s, 9.5 * s, sg * .3), ST, 0, 4, rnd=8 * s); p.put(p.oval(q[0] + sg * 2 * s, q[1] - 2 * s, 11.6 * s, 8 * s, sg * .35), ST, 1, 5, rnd=7 * s)
+        if big: p.put(p.bone(q[0] + sg * 7 * s, q[1] - 5 * s, q[0] + sg * 14 * s, q[1] - 13 * s, 2.8 * s, .6), BONE, 1, 5, rnd=2.4)
+    if big and not behind: axe()
+    if big:
+        limb_(shF, h1, 19, 19, 1 if k["ay"] > -70 else -1, 5.6, 5); p.put(p.oval(shF[0] + 2 * s, shF[1] - 1 * s, 11 * s, 8 * s, .35), ST, 1, 5, rnd=7 * s)
+        for q in (h2, h1): p.put(p.oval(*q, 4.8 * s, 4.4 * s), ST, 1, 5, rnd=4 * s)
+    else:
+        sx, sy = U(k["sx"], k["sy"]); limb_(shF, (sx - 2, sy), 19, 19, 1, 5.4, 4.8); z = R(k["sa"]); V = lambda u, v: (sx + (u * math.cos(z) - v * math.sin(z)) * s * .95, sy + (u * math.sin(z) + v * math.cos(z)) * s * .95)
+        p.put(p.poly([V(-13, -22), V(0, -26), V(13, -22), V(14, 2), V(9, 18), V(0, 27), V(-9, 18), V(-14, 2)]), RUST, 0, 3, rnd=5); sh_ = p.poly([V(-10.5, -19), V(0, -22.5), V(10.5, -19), V(11.5, 1), V(7, 15), V(0, 22.5), V(-7, 15), V(-11.5, 1)]); p.put(sh_, WOOD, 0, 4, rnd=6)
+        for u in (-5, 4): crease(p, [V(u + math.sin(i) * .4, -18 + i * 4.4) for i in range(9)], WOOD[0], WOOD[3], .8, sh_)
+        p.put(p.oval(*V(0, -3), 6 * s, 6 * s), IRON, 1, 5, rnd=4); p.put(p.oval(*V(0, -3), 2.6 * s, 2.6 * s), GOLD, 1, 4)
+        for q in ((-9, -17), (9, -17), (-9, 10), (9, 10)): p.ink(p.oval(*V(*q), .8, .8), IRON[5])
+    return p.line()
+def krun(kind, keys, n, loop=False, W=240, H=180):
+    return [knight(k, kind, W, H, i / n) for i, k in enumerate(run(keys, n, loop))]
+KW = [K(fl=-20, fr=18, ly=0, ry=0, y=1, lean=8, cape=6), K(fl=-6, fr=6, ly=7, y=-2, lean=8, cape=8), K(fl=20, fr=-18, y=1, lean=8, cape=6), K(fl=4, fr=-6, ry=7, y=-2, lean=8, cape=8)]
+KU = [K(), K(ax=8, ay=-74, aa=-20, lean=-6, fl=-16), K(ax=-4, ay=-90, aa=-38, lean=-14, fl=-20, fr=16, jaw=2)]
+KC = [K(ax=-4, ay=-90, aa=-38, lean=-14, fl=-20, fr=16), K(ax=24, ay=-80, aa=60, lean=14, fl=-22, fr=22, jaw=4, cape=10), K(ax=38, ay=-44, aa=112, lean=28, fl=-24, fr=26, y=6, cape=16), K(ax=36, ay=-40, aa=116, lean=26, fl=-22, fr=25, y=6, cape=10)]
+sheet("pike", dict(idle=krun("pike", [K(), K(y=1.6, ay=-44, jaw=.6)], 6, True), walk=krun("pike", KW, 8, True), up=krun("pike", KU, 5), cut=krun("pike", KC, 6), ouch=krun("pike", [K(lean=-20, head=-24, ax=10, ay=-40, aa=40, fl=-18, jaw=4), K(lean=-8)], 3), rush=krun("pike", [K(lean=34, fl=-26, fr=20, ax=28, ay=-40, aa=78, y=4, cape=22), K(lean=34, fl=12, fr=-20, ry=8, ax=28, ay=-42, aa=74, y=1, cape=24)], 6, True), spin=krun("pike", [K(ax=30, ay=-52, aa=92, lean=4, cape=14), K(ax=10, ay=-56, aa=140, lean=2, cape=6), K(ax=-20, ay=-52, aa=268, lean=-4, cape=-8), K(ax=8, ay=-60, aa=330, lean=2, cape=6)], 8, True), leap=krun("pike", [K(y=12, fl=-18, fr=18, lean=14, ay=-34), K(y=-14, fl=-14, fr=16, ly=18, ry=26, ax=-2, ay=-96, aa=-34, lean=-6, jaw=4, cape=-6)], 4), kneel=krun("pike", [K(), K(y=14, fl=-22, fr=14, lean=14, ax=26, ay=-30, aa=4), K(y=17, fl=-26, fr=14, lean=22, ax=27, ay=-26, aa=2, head=20)], 5), call=krun("pike", [K(), K(ax=30, ay=-66, aa=6, lean=-8, jaw=6, head=-10)], 4), die=burst(knight(K(lean=-10), "pike"), 9, 240, 180, 3)), 240, 180)
+DW, DH = 130, 110
+D = lambda **k: K(**{**dict(ax=-24, ay=-44, aa=-34, lean=2, sx=30), **k})
+sheet("doorman", dict(idle=krun("door", [D(), D(y=1.4, sy=-38)], 6, True, DW, DH), walk=krun("door", [{**D(), **{q: v for q, v in w.items() if q in ("fl", "fr", "ly", "ry", "y")}} for w in KW], 8, True, DW, DH), up=krun("door", [D(), D(ax=-26, ay=-74, aa=-20, lean=-8), D(ax=-28, ay=-84, aa=-30, lean=-12, jaw=2)], 5, False, DW, DH), cut=krun("door", [D(ax=-28, ay=-84, aa=-30, lean=-12), D(ax=14, ay=-84, aa=50, lean=10, jaw=3), D(ax=34, ay=-46, aa=104, lean=24, fl=-22, fr=24, sx=10, sy=-38), D(ax=30, ay=-42, aa=108, lean=18, fl=-20, fr=22, sx=12)], 5, False, DW, DH), ouch=krun("door", [D(lean=-18, sx=20, sy=-50, sa=-20, head=-20), D(lean=-6)], 3, False, DW, DH), bash=krun("door", [D(sx=14, lean=-8), D(sx=10, lean=-14, fl=-18), D(sx=40, sy=-46, lean=24, fl=-24, fr=26, jaw=3), D(sx=34, lean=14)], 7, False, DW, DH), plant=krun("door", [D(), D(y=7, sx=24, sy=-28, lean=8, fl=-18, fr=14)], 4, False, DW, DH), die=burst(knight(D(lean=-10), "door", DW, DH), 9, DW, DH, 5)), DW, DH)
+
 
 # candle guy
 def wick(t, fuse=0, squash=0, W=40, H=44):
@@ -212,7 +320,7 @@ def grab(t, reach=0, open_=1, W=56, H=64):
     for i, a in enumerate((-58, -26, 4, 34, 62)):
         a2 = R(a * (.45 + .55 * open_) + sw); k = pt((w[0], w[1] + 5), a2, 5.4); q = pt(k, a2 * (.3 if open_ < .5 else .75), 5.2 - abs(i - 2) * .6)
         p.put(p.bone(w[0] + (i - 2) * 1.6, w[1] + 5, *k, 1.5), PALE, 0, 4); p.put(p.bone(*k, *q, 1.3, .7), PALE, 1, 4)
-    p.ink(p.oval(w[0], w[1] + 3, 2.4, 1.4 + open_ * .9), (30, 8, 20)); p.ink(p.oval(w[0], w[1] + 3, 1.2, 1.2), (255, 90, 70)); return p.line()
+    p.ink(p.oval(w[0], w[1] + 3, 3.2, 1.2 + open_ * 1.5), (30, 8, 20)); p.ink(p.oval(w[0], w[1] + 3, 1.9, .6 + open_ * 1.1), (200, 50, 54)); p.ink(p.oval(w[0] + .3, w[1] + 2.6, .7, .8), (255, 190, 160)); return p.line()
 sheet("ceiling", dict(idle=[grab(i / 8, 0, .5 + .3 * math.sin(i)) for i in range(8)], up=[grab(0, -.2 * (i % 2), .2) for i in range(4)], drop=[grab(0, i / 4, 1) for i in range(5)], shut=[grab(0, 1, .1) for i in range(2)]), 56, 64)
 
 # slime
@@ -228,7 +336,7 @@ def slime(sq=0, look=0, face="ok", W=44, H=36, lean=0):
         if face == "ok": p.ink(p.bone(x - s_ * 2.2, ey + 1.2, x + s_ * 2.2, ey - .8, .75), e)
         if face == "scared": p.ink(p.bone(x + s_ * 2, ey - 2, x - s_ * 1.4, ey, .7), e); p.ink(p.bone(x - s_ * 1.4, ey, x + s_ * 2, ey + 2, .7), e)
         if face == "happy": p.ink(p.bone(x - 2, ey + 1, x, ey - 1.2, .7), e); p.ink(p.bone(x, ey - 1.2, x + 2, ey + 1, .7), e)
-        if face == "flat": p.ink(p.bone(x - 2, ey, x + 2, ey, .7), e)
+        if face == "flat": p.lid(x, ey, 2.3, e, -1.2, .8)
     if face == "scared": p.ink(p.oval(cx + w * .8, top + 3, 1.2, 2), SLIME[5])
     return p.line((8, 20, 60))
 sheet("slime", dict(idle=[slime(.06 + .06 * math.sin(i / 6 * 6.283)) for i in range(6)], hop=[slime(q, .4, lean=l) for q, l in ((.22, 0), (.3, 0), (-.1, 2), (-.22, 2), (-.12, 1), (0, 0), (.2, 0), (.1, 0))], scared=[slime(.12 * (i % 2) - .03, 0, "scared") for i in range(4)], happy=[slime(.2 * abs(math.sin(i / 6 * 3.14)) - .1, 0, "happy") for i in range(6)], flat=[slime(.1, 0, "flat") for i in range(2)]), 44, 36)
@@ -288,7 +396,7 @@ def hat(yaw, wave=0., sq=0., mood="ok", hot=0., W=64, H=64):
         for sg in (-1, 1):
             x = fx + sg * gap + s * 1.2; y = fy - .4; w = max(1.2, 2.9 * f); h = 4.1
             def eye(d, col): p.ink(np.maximum(np.maximum(d, dark + .4), clip), col)
-            if mood == "blink": eye(p.bone(x - w, y + 1, x + w, y + 1, .7), EYE[0])
+            if mood == "blink": p.lid(x, y + 1.2, w + .3, EYE[0], 2.2, .9, np.maximum(dark + .4, clip))
             elif mood == "ouch": eye(p.bone(x + sg * w, y - 2.4, x - sg * w * .7, y, .85), EYE[1]); eye(p.bone(x - sg * w * .7, y, x + sg * w, y + 2.4, .85), EYE[1])
             elif mood == "happy": eye(p.bone(x - w, y + 1.4, x, y - 1.6, .9), EYE[1]); eye(p.bone(x, y - 1.6, x + w, y + 1.4, .9), EYE[1])
             else:
@@ -316,71 +424,133 @@ sheet("hat", dict(a=[hat(y, 0) for y in Y], b=[hat(y, .33) for y in Y], c=[hat(y
 # the hand that owns the tower
 def palm(t, curl=0., spread=1., eye=1., W=150, H=150):
     p = Pic(W, H); cx, cy = 75, 92; b = math.sin(t * 6.283) * 2
-    p.put(p.poly([(cx - 20, cy + 14), (cx + 22, cy + 14), (cx + 18, H), (cx - 16, H)]), PALE, 0, 3, rnd=12)
-    for yy in range(4): p.ink(p.bone(cx - 16, cy + 24 + yy * 9, cx + 17, cy + 22 + yy * 9, .6), PALE[0])
-    base = [(-27, 8, -70), (-19, -20, -24), (-5, -26, -6), (10, -24, 10), (24, -14, 28)]
+    p.put(p.bone(cx + 1, cy + 10, cx - 1, H + 16, 21, 17), PALE, 0, 3, rnd=15)
+    for yy in range(3):
+        y = cy + 28 + yy * 9; crease(p, [(cx - 12 + yy * 3 + i * 2.6, y + math.sin(i * .36) * 3.4) for i in range(10 - yy)], PALE[0], PALE[2], 1.)
+    base = [(-25, 10, -62), (-19, -20, -24), (-5, -26, -6), (10, -24, 10), (24, -14, 28)]
     for i, (dx, dy, a0) in enumerate(base):
-        a = R(180 + a0 * spread); L = [17, 24, 27, 24, 18][i] * (1 - curl * .3); q = (cx + dx, cy + dy + b)
+        a = R(180 + a0 * spread); L = [27, 25, 28, 25, 20][i] * (1 - curl * .3); q = (cx + dx, cy + dy + b)
         k1 = (q[0] - math.sin(a) * -L * .5 * -1, q[1] + math.cos(a) * L * .5); cv = curl * 1.9 * (1 if i else -1) * (1 if a0 <= 0 else -1) + math.sin(t * 6.283 + i) * .08
         k2 = (k1[0] + math.sin(a + cv) * -1 * L * -.45, k1[1] + math.cos(a + cv) * L * .45); k3 = (k2[0] + math.sin(a + cv * 1.8) * L * .34, k2[1] + math.cos(a + cv * 1.8) * L * .34)
         w = [7, 6, 6.2, 5.8, 5][i]
         p.put(p.bone(*q, *k1, w), PALE, 0, 4, rnd=5); p.put(p.bone(*k1, *k2, w * .85), PALE, 0, 4, rnd=4); p.put(p.bone(*k2, *k3, w * .75, w * .35), PALE, 0, 4, rnd=3)
         p.put(p.oval(*k1, w * .95, w * .8), PALE, 1, 4, rnd=3); p.ink(p.oval(k3[0], k3[1], w * .34, w * .4), (44, 16, 34))
     p.put(p.oval(cx, cy + b, 30, 26), PALE, 0, 4, rnd=16)
-    for x0, y0, x1, y1 in ((-20, -4, -4, 12), (4, -12, 20, 4), (-12, 14, 12, 18)): p.ink(p.bone(cx + x0, cy + y0 + b, cx + x1, cy + y1 + b, .6), PALE[1])
-    p.ink(p.oval(cx, cy + b, 13, 9.5 * max(.08, eye)), (26, 6, 18)); 
+    for x0, y0, x1, y1, w in ((-24, -8, -15, 14, 4), (14, -16, 25, 4, -4), (-14, 17, 14, 18, 4)): crease(p, [(cx + x0 + (x1 - x0) * z / 8, cy + y0 + (y1 - y0) * z / 8 + math.sin(z / 8 * 3.14) * w + b) for z in range(9)], PALE[1], PALE[3], 1.1)
+    if eye <= .2:
+        p.lid(cx, cy + b, 13, (26, 6, 18), 7, 1.8)
+        for i in range(-2, 3): p.ink(p.bone(cx + i * 4.6, cy + 2.6 + b - abs(i), cx + i * 6, cy + 6.4 + b - abs(i), .5), PALE[0])
+    else: p.ink(p.oval(cx, cy + b, 13, 9.5 * eye), (26, 6, 18))
     if eye > .2:
         p.put(p.oval(cx, cy + b, 11.5, 8.2 * eye), ramp("5a1420 a52832 e2555a f7d0b8"), 1, 3, rnd=6); p.ink(p.oval(cx + math.sin(t * 6.283) * 3, cy + b, 4, 6 * eye), (20, 4, 14)); p.ink(p.oval(cx + 2, cy - 3 + b, 1.6, 1.6), (255, 240, 220))
     return p.line()
-sheet("bighand", dict(idle=[palm(i / 8) for i in range(8)], fist=[palm(0, c, .6, 1 - c) for c in (0, .3, .6, .85, .85)], slap=[palm(0, c, 1.25, .6) for c in (.1, -.1, -.15, 0)], hurt=[palm(0, .35, .8, .06 + .1 * (i % 2)) for i in range(4)], point=[palm(0, .75 if i > 1 else .4 * i, .7, 1) for i in range(4)]), 150, 150)
+sheet("bighand", dict(idle=[palm(i / 8) for i in range(8)], fist=[palm(0, c, .6, 1 - c) for c in (0, .3, .6, .85, .85)], slap=[palm(0, c, q, .7) for c, q in ((.15, .7), (0, 1.2), (-.12, 1.5), (-.05, 1.3))], hurt=[palm(0, .35, .8, .06 + .1 * (i % 2)) for i in range(4)], point=[palm(0, .75 if i > 1 else .4 * i, .7, 1) for i in range(4)]), 150, 150)
 
-# the auditor. too tall, no face under the hat
-def suit(t, la=20, ra=-20, lb=30, rb=-30, lean=0, head=0, stamp=True, W=150, H=150, eye=0):
-    p = Pic(W, H); cx, g = 70, 146; BLK = ramp("05030f 0d0a1e 191536 2d2856 4a4580"); PAP = ramp("6d5a58 a58f7c d8c6a4 f6ead0"); b = math.sin(t * 6.283) * 1.5
-    ln = R(lean); hp = (cx, g - 56); nk = (cx + math.sin(ln) * 46, g - 102 + b)
-    p.put(p.poly([(hp[0] - 8, hp[1]), (hp[0] + 9, hp[1]), (hp[0] + 12, g - 4), (hp[0] + 4, g), (hp[0] + 2, g - 30), (hp[0] - 2, g), (hp[0] - 11, g - 2)]), BLK, 0, 3, rnd=6)
-    def arm(a, e, back):
-        s0 = (nk[0] + (-9 if back else 9), nk[1] + 6); k1 = pt(s0, R(a), 30); k2 = pt(k1, R(a + e), 30)
-        p.put(p.bone(*s0, *k1, 4.2, 3.4), BLK, 0, 4, rnd=3); p.put(p.bone(*k1, *k2, 3.4, 2.6), BLK, 0, 4, rnd=3); p.put(p.bone(k2[0], k2[1], *pt(k2, R(a + e), 4), 2.8), PAP, 1)
-        h = pt(k2, R(a + e), 8)
-        for f in range(4): p.put(p.bone(*h, *pt(h, R(a + e + (f - 1.5) * 22), 9), 1.1, .6), PALE, 0, 4)
-        p.put(p.oval(*h, 3.4, 3.2), PALE, 0, 4); return h
-    lh = arm(la, lb, True)
-    p.put(p.poly([(nk[0] - 13, nk[1] + 2), (nk[0] + 13, nk[1] + 2), (hp[0] + 12, hp[1] + 6), (hp[0] + 18, hp[1] + 26), (hp[0] + 3, hp[1] + 12), (hp[0] - 4, hp[1] + 30), (hp[0] - 14, hp[1] + 8)]), BLK, 0, 4, rnd=9)
-    p.put(p.poly([(nk[0] - 4, nk[1] + 2), (nk[0] + 5, nk[1] + 2), (nk[0] + 1, nk[1] + 22)]), PAP, 1, 3); p.put(p.poly([(nk[0] - 1, nk[1] + 3), (nk[0] + 2, nk[1] + 3), (nk[0] + 3, nk[1] + 18), (nk[0], nk[1] + 23), (nk[0] - 2, nk[1] + 18)]), CAPE, 1, 3)
-    hx, hy = nk[0] + math.sin(R(head)) * 14, nk[1] - 14
-    p.put(p.bone(nk[0], nk[1] + 2, hx, hy + 8, 3), PALE, 0, 2)
-    p.put(p.poly([(hx - 8, hy - 8), (hx + 8, hy - 8), (hx + 7, hy + 9), (hx + 1, hy + 14), (hx - 5, hy + 10)]), PAP, 0, 3, rnd=5)
-    for i in range(6): p.ink(p.bone(hx - 5, hy - 4 + i * 2.6, hx + 3 + (i * 7 % 4), hy - 4 + i * 2.6, .4), (90, 70, 74))
-    if eye: p.ink(p.oval(hx + 1, hy, 5, 3.6), (30, 6, 18)); p.ink(p.oval(hx + 1, hy, 2.4, 2.6), (226, 60, 60)); p.ink(p.oval(hx + 1, hy, .9, 1.4), (30, 4, 10))
-    p.put(p.bone(hx - 13, hy - 8, hx + 13, hy - 9, 1.8), BLK, 1, 4); p.put(p.poly([(hx - 8, hy - 9), (hx + 8, hy - 10), (hx + 7, hy - 30), (hx - 6, hy - 30)]), BLK, 0, 4, rnd=6); p.put(p.bone(hx - 8, hy - 12, hx + 8, hy - 13, 1.2), CAPE, 1, 3)
-    rh = arm(ra, rb, False)
-    if stamp: d = R(ra + rb); e = pt(rh, d, 5); p.put(p.bone(*rh, *pt(rh, d, 12), 2.2), WOOD, 1); q = pt(rh, d, 15); p.put(p.bone(q[0] - 7 * math.cos(d), q[1] + 7 * math.sin(d), q[0] + 7 * math.cos(d), q[1] - 7 * math.sin(d), 3.4), RUST, 1)
+# the auditor
+PAP = ramp("2c2030 54414a 86705f b7a080 dcc9a2 f5ebcf")
+COAT = ramp("04030c 0c0920 18143a 2a2459 453d85 6f66b5")
+RED = ramp("24060f 58101f 9c2532 d8484a")
+def paperhead(p, x, y, k, eye=0., op=0., tilt=0., look=0.):
+    # k is size. crumpled, no face, one side in shadow
+    R_ = lambda u, v: (x + (u * math.cos(tilt) - v * math.sin(tilt)) * k, y + (u * math.sin(tilt) + v * math.cos(tilt)) * k)
+    L = [R_(*q) for q in ((-9, -10), (-10.5, -2), (-8.6, 5), (-6, 10), (-2.6, 14.5), (.5, 16), (.5, -11))]
+    RR = [R_(*q) for q in ((.5, -11), (9, -9.5), (9.6, -1), (8, 6), (5.4, 11), (3, 14.8), (.5, 16))]
+    p.put(p.poly(L), PAP, 1, 5, rnd=5 * k, dith=.2); p.put(p.poly(RR), PAP, 0, 4, rnd=6 * k, dith=.2)
+    face_ = p.poly(L[:-1] + RR[-1:] + RR[1:-1][::-1] + [RR[0]]) + .6
+    for pts, w in ((((-8, -7), (-4.5, -4.6), (-3.6, -1), (-1, 1.2)), .8), (((8, -6), (5, -2.4), (5.8, 1.6), (3.2, 4.4)), .8), (((-8.6, 3.4), (-5.4, 5), (-3.4, 8.6)), .7), (((-1, 1.2), (1.6, 5), (.4, 9.5), (1.4, 13.5)), .7), (((3.2, 4.4), (5.6, 7.6)), .6), (((-4.5, -4.6), (-.4, -7.4), (4.4, -7)), .6)):
+        q = [R_(*z) for z in pts]; fine = []
+        for a, b in zip(q, q[1:]):
+            for z in range(4): fine.append((a[0] + (b[0] - a[0]) * z / 4, a[1] + (b[1] - a[1]) * z / 4))
+        crease(p, fine + [q[-1]], PAP[1], PAP[4], w * max(.7, k * .62), face_)
+    # shadow off the brim
+    p.ink(np.maximum(p.poly([R_(*q) for q in ((-11, -12), (11, -12), (10.5, -6.6), (3, -8), (-5, -6.2), (-11, -7))]), face_), PAP[0])
+    for sx, ln in ((-3.6, 9), (4.2, 6)):
+        a, b = R_(sx, -1.4), R_(sx + .5, -1.4 + ln)
+        p.ink(np.maximum(p.oval(*a, 2.1 * k, 1.35 * k, tilt), face_), PAP[0]); p.ink(np.maximum(p.bone(*a, *b, .75 * k, .3 * k), face_), (20, 12, 26))
+    if eye > .05:
+        a = R_(.4, -.6); p.ink(np.maximum(p.oval(*a, 7.2 * k, 5 * k * eye, tilt), face_), (20, 4, 14)); p.put(np.maximum(p.oval(*a, 6.2 * k, 4.1 * k * eye, tilt), face_), RED, 0, 3, rnd=3 * k); c_ = R_(.4 + look * 2, -.6); p.ink(np.maximum(p.oval(*c_, 1.4 * k, 3.2 * k * eye, tilt), face_), (10, 2, 8)); c_ = R_(1.6 + look, -2); p.ink(np.maximum(p.oval(*c_, .8 * k, .7 * k), face_), (255, 220, 210))
+    if op:
+        m = [R_(*q) for q in ((-4.5, 8.6), (-2, 7.6), (.6, 8.8), (3, 7.6), (5, 8.4), (3.6, 10.2 + op * 1.6), (.8, 9.8 + op * 2.4), (-2.4, 10.4 + op * 1.8))]
+        p.ink(np.maximum(p.poly(m), face_), (16, 6, 18))
+def tophat(p, x, y, k, tilt=0.):
+    R_ = lambda u, v: (x + (u * math.cos(tilt) - v * math.sin(tilt)) * k, y + (u * math.sin(tilt) + v * math.cos(tilt)) * k)
+    p.put(p.poly([R_(*q) for q in ((-8.6, -10), (-9.8, -19), (-8.4, -30), (-3, -33), (2, -31.6), (8.6, -34), (9.6, -24), (8.4, -10))]), COAT, 0, 4, rnd=6 * k, dith=.25)
+    p.put(p.poly([R_(*q) for q in ((-8.9, -11), (-9.4, -15.8), (-5, -14.2), (0, -13.6), (5, -14.2), (9.1, -16), (8.7, -11), (5, -9.5), (0, -8.8), (-5, -9.4))]), RED, 0, 3, rnd=2.4 * k)
+    p.put(p.poly([R_(*q) for q in ((-17, -11.6), (-14.4, -13.2), (-10, -12), (-5, -10.2), (0, -9.5), (5, -10.2), (10, -12), (14.6, -13.8), (17.4, -12), (14, -9.4), (8, -6.8), (0, -5.6), (-8, -6.6), (-13.6, -8.8))]), COAT, 1, 5, rnd=2.6 * k)
+    p.ink(p.poly([R_(*q) for q in ((4, -26), (6.6, -25), (5.6, -21.6), (3.4, -22.6))]), COAT[1])
+def glove(p, x, y, a, k=1., curl=0., flipx=1, stamp=False):
+    # a loose hand, wrist just ends
+    d = R(a)
+    if stamp:
+        q = (x + math.sin(d) * 16 * k, y + math.cos(d) * 16 * k); nx, ny = math.cos(d), -math.sin(d)
+        p.put(p.bone(x, y, *q, 2 * k), WOOD, 1, 4); p.put(p.bone(q[0] - nx * 6 * k, q[1] - ny * 6 * k, q[0] + nx * 6 * k, q[1] + ny * 6 * k, 3.6 * k), RUST, 0, 4, rnd=3); p.put(p.bone(q[0] - nx * 5 * k + math.sin(d) * 4, q[1] - ny * 5 * k + math.cos(d) * 4, q[0] + nx * 5 * k + math.sin(d) * 4, q[1] + ny * 5 * k + math.cos(d) * 4, 1.5 * k), RED, 0, 3)
+    for i in range(3): p.put(p.oval(x - math.sin(d) * (7 + i * 3.4) * k + (i % 2) * 1.4, y - math.cos(d) * (7 + i * 3.4) * k, (2.4 - i * .6) * k, (2 - i * .5) * k), COAT, 1, 4)
+    p.put(p.oval(x - math.sin(d) * 4 * k, y - math.cos(d) * 4 * k, 4.2 * k, 2.6 * k, -d), RED, 0, 3, rnd=2)
+    for f in range(5):
+        u = f - 2; fa = d + u * .34 * (1 - curl * .6) ; j = pt((x + math.cos(d) * u * 1.5 * k, y - math.sin(d) * u * 1.5 * k), fa, (6.4 - abs(u) * .5) * k); q = pt(j, fa + curl * 1.5 * flipx, (6.4 - abs(u) * 1.1) * k * (1 - curl * .3)); e = pt(q, fa + curl * 2.6 * flipx, (4 - abs(u) * .5) * k * (1 - curl * .3))
+        p.put(p.bone(x, y, *j, 2.1 * k, 1.7 * k), PALE, 0, 4, rnd=2); p.put(p.bone(*j, *q, 1.6 * k, 1.3 * k), PALE, 1, 4, rnd=1.6); p.put(p.bone(*q, *e, 1.2 * k, .5), PALE, 1, 4, rnd=1.4)
+    p.put(p.oval(x, y, 4.4 * k, 3.9 * k, -d), PALE, 1, 4, rnd=3.4)
+def suit(t, l=(-38, 8, -20), r=(40, 6, 20), head=0, eye=0., op=0., curl=(.1, .1), stamp=True, sq=0., W=200, H=160, spread=1.):
+    p = Pic(W, H); k = t * 6.283; b = math.sin(k) * 2.2; cx = 100; top = 62 + b + sq * 8; hem = 150
+    edge = []; n = 11
+    for i in range(n):
+        u = i / (n - 1) * 2 - 1; x = cx + u * 33 * spread + math.sin(k + i * 1.4) * 1.6; edge.append((x - 2.6, hem - 7 - (1 - u * u) * 5 + math.sin(k + i) * 1.5)); edge.append((x + 2.4, hem - 18 - (i * 7 % 6)))
+    # pages slipping out from under it
+    for i in range(5):
+        u = (i - 2) / 2; x = cx + u * 24; y = hem - 12; s_ = math.sin(k + i * 1.9) * 3
+        p.put(p.poly([(x - 4, y - 12), (x + 4, y - 11), (x + 5 + s_, y + 8 + (i % 2) * 4), (x - 1 + s_, y + 5 + (i % 2) * 3), (x - 5 + s_, y + 9)]), PAP, 0, 3, rnd=4, dith=.15)
+    shape = [(cx - 5, top - 2), (cx - 15, top + 4), (cx - 21, top + 14), (cx - 24, top + 34), (cx - 28 * spread, hem - 26)] + edge + [(cx + 28 * spread, hem - 26), (cx + 24, top + 34), (cx + 21, top + 14), (cx + 15, top + 4), (cx + 5, top - 2)]
+    body = p.poly(shape); p.put(body, COAT, 0, 4, rnd=17, dith=.25)
+    # long soft folds, they widen towards the hem
+    for x0, x1, w in ((-9, -17, 2.2), (8, 15, 2.4), (-1, -4, 1.7), (15, 25, 1.6), (-16, -25, 1.4)):
+        pts = [(cx + x0 + (x1 - x0) * (z / 8) ** 1.4 + math.sin(k + z * .5) * .5, top + 24 + z * 8) for z in range(9)]
+        for i in range(8):
+            v = i / 8; p.ink(np.maximum(p.bone(*pts[i], *pts[i + 1], .4 + w * v), body + 1.5), COAT[0 if x0 > -5 else 1]); 
+        for i in range(2, 8): p.ink(np.maximum(p.bone(pts[i][0] - .8 - w * i / 8, pts[i][1], pts[i + 1][0] - .8 - w * (i + 1) / 8, pts[i + 1][1], .45 + i * .04), body + 1.5), COAT[3])
+    # ledger on a chain
+    bx, by = cx - 11 + math.sin(k) * 1.2, top + 47
+    for i in range(6): p.put(p.oval(cx - 2 - i * 1.6, top + 22 + i * 3.6 + math.sin(i) * .6, 1.4, 1.1), GOLD, 1, 4)
+    p.put(p.poly([(bx - 8, by - 8), (bx + 7, by - 9.4), (bx + 8.4, by + 8), (bx - 7, by + 9.6)]), RED, 0, 3, rnd=3); p.put(p.poly([(bx + 6.4, by - 8), (bx + 9, by - 7), (bx + 10, by + 7), (bx + 7.8, by + 8)]), PAP, 1, 4); p.put(p.oval(bx - .5, by, 2.6, 2.6), GOLD, 1, 4)
+    # collar stands up behind the face
+    hx, hy = cx + math.sin(R(head)) * 6, top - 13 + sq * 4
+    p.put(p.poly([(cx - 20, top + 15), (cx - 19, top - 4), (cx - 21, top - 20), (cx - 12, top - 10), (cx - 4, top + 8), (cx, top + 16)]), COAT, 0, 4, rnd=6); p.put(p.poly([(cx + 20, top + 15), (cx + 19, top - 4), (cx + 21, top - 20), (cx + 12, top - 10), (cx + 4, top + 8), (cx, top + 16)]), COAT, 1, 5, rnd=6)
+    paperhead(p, hx, hy, 1.35, eye, op, R(head) * .5); tophat(p, hx, hy, 1.35, R(head) * .5 - .04)
+    p.put(p.poly([(cx - 5, top + 9), (cx, top + 12), (cx + 5, top + 9), (cx + 2.4, top + 14), (cx + 4, top + 27), (cx, top + 33), (cx - 4, top + 27), (cx - 2.4, top + 14)]), RED, 0, 3, rnd=3)
+    glove(p, cx + l[0], top + 34 + l[1] + math.sin(k + 1) * 2.4, l[2], 1.15, curl[0], -1); glove(p, cx + r[0], top + 34 + r[1] + math.sin(k + 2.4) * 2.4, r[2], 1.15, .95 if stamp else curl[1], 1, stamp)
     return p.line()
-sheet("auditor", dict(idle=[suit(i / 6) for i in range(6)], up=[suit(0, 20, a, 30, -20, -6) for a in (-30, -90, -140, -160)], stamp=[suit(0, 20, a, 30, b, l) for a, b, l in ((-150, -20, -8), (40, 10, 24), (30, 0, 26), (10, -10, 14))], call=[suit(0, a, -a, 20, -20, 0, 0, True, eye=1) for a in (-60, -110, -140, -150)], hurt=[suit(0, 60, -70, 40, -40, -18, -20, True, eye=i % 2) for i in range(4)], point=[suit(0, 20, a, 30, 0, 6) for a in (-20, 60, 88, 90)]), 150, 150)
+sheet("auditor", dict(idle=[suit(i / 6, (-42, 14, -16), (44, 12, 16)) for i in range(6)], up=[suit(.1, (-44, 14, -20), (46 + i * 2, 4 - i * 18, 20 + i * 48), head=-i * 3, curl=(.1, .3)) for i in range(4)], stamp=[suit(.2, (-46, 10, -30), q, head=h, curl=(.2, .3), sq=z) for q, h, z in (((50, -46, 150), -8, 0), ((56, -6, 60), 10, .3), ((52, 22, 6), 14, .8), ((50, 20, 8), 8, .4))], call=[suit(.3, (-46 - i * 5, 6 - i * 17, -60 - i * 34), (46 + i * 5, 6 - i * 17, 60 + i * 34), eye=i / 3, op=i / 3, curl=(0, 0), stamp=False, spread=1 + i * .06) for i in range(4)], hurt=[suit(i / 4, (-58, -18, -110), (60, -10, 100), head=-16 + i * 3, eye=.5 + .3 * (i % 2), op=1, stamp=False, sq=.3) for i in range(4)], point=[suit(.4, (-42, 16, -14), (40 + i * 11, 6 - i * 4, 30 + i * 20), head=i * 2, curl=(.1, .2 * i), stamp=False) for i in range(4)], clap=[suit(.5, (-58 + i * 18, 4, 60), (58 - i * 18, 4, -60), eye=.2 * i, curl=(0, 0), stamp=False) for i in range(4)]), 200, 160)
+
 
 # whats under the hat. all of him doesnt fit on screen
 def giant(t, mouth=.2, eye=1., look=0., W=300, H=230):
-    p = Pic(W, H); cx = 150; b = math.sin(t * 6.283) * 2; BLK = ramp("05030f 0d0a1e 191536 2d2856 4a4580"); PAP = ramp("3a2a38 6d5a58 a58f7c d8c6a4 f6ead0"); RD = ramp("2a0612 5a1420 a52832 e2555a")
-    p.put(p.poly([(10, H), (24, 196 + b), (80, 176 + b), (220, 176 + b), (276, 196 + b), (290, H)]), BLK, 0, 4, rnd=26)
-    p.put(p.poly([(118, 178), (182, 178), (166, 206), (150, 196), (134, 206)]), PAP, 1, 4, rnd=6); p.put(p.poly([(143, 190), (157, 190), (162, H), (138, H)]), RD, 0, 3, rnd=6)
-    p.put(p.poly([(92, 70 + b), (208, 70 + b), (212, 130 + b), (196, 170 + b), (168, 192 + b + mouth * 10), (132, 192 + b + mouth * 10), (104, 170 + b), (88, 130 + b)]), PAP, 0, 4, rnd=26)
-    for i in range(13):
-        y = 78 + i * 8 + b; x0 = 100 + (i * 37 % 13); p.ink(p.bone(x0, y, x0 + 60 + (i * 53 % 38), y, .5), PAP[1])
-    for x0, y0, x1, y1 in ((98, 96, 122, 112), (122, 112, 112, 132), (200, 84, 184, 100), (184, 100, 190, 118)): p.ink(p.bone(x0, y0 + b, x1, y1 + b, .8), PAP[0])
-    m = 10 + mouth * 26; my = 158 + b
-    p.ink(p.oval(cx, my, 40, m * .5), (18, 4, 14))
-    for i in range(9):
-        x = 116 + i * 8.6; h = m * .3 + (i * 5 % 4)
-        p.put(p.poly([(x - 3.6, my - m * .48), (x + 3.6, my - m * .48), (x + 2, my - m * .48 + h), (x - 2, my - m * .48 + h)]), BONE, 1, 5); p.put(p.poly([(x - 3.6, my + m * .46), (x + 3.6, my + m * .46), (x + 2, my + m * .46 - h), (x - 2, my + m * .46 - h)]), BONE, 0, 4)
-    p.ink(p.oval(cx, 112 + b, 34, 24 * max(.1, eye)), (26, 6, 18))
+    p = Pic(W, H); cx = 150; k = t * 6.283; b = math.sin(k) * 2
+    # shoulders are a pile of coat, loose pages sticking out
+    for i in range(7):
+        u = i / 6; x = 14 + u * 272; y = 226 - math.sin(u * 3.14) * 34 + math.sin(k + i * 2) * 1.5
+        p.put(p.poly([(x - 10, y + 20), (x - 6, y - 14 - (i * 13 % 9)), (x + 6, y - 10 - (i * 7 % 8)), (x + 11, y + 18)]), PAP, 0, 3, rnd=6)
+    for x, y, rx, ry in ((40, 232, 56, 34), (260, 232, 56, 36), (96, 222, 52, 32), (204, 222, 54, 32), (150, 226, 60, 30)): p.put(p.oval(x, y + b * .5, rx, ry), COAT, 0, 4, rnd=20, dith=.25)
+    p.put(p.poly([(74, 230), (84, 170 + b), (97, 138 + b), (116, 178 + b), (122, 230)]), COAT, 0, 4, rnd=12); p.put(p.poly([(226, 230), (218, 168 + b), (203, 136 + b), (184, 178 + b), (178, 230)]), COAT, 1, 5, rnd=12)
+    q = 5.6; y0 = 106 + b
+    paperhead(p, cx, y0, q, 0, 0, .02, 0)
+    ey = y0 - 2
+    if eye <= .2:
+        lid = [(cx - 37 + i * 7.4, ey + 2 + math.sin(i / 10 * 3.14) * 11) for i in range(11)]; crease(p, lid, (22, 5, 16), PAP[4], 2.6)
+        for i in range(2, 9): p.ink(p.bone(lid[i][0], lid[i][1], lid[i][0] + (i - 5) * 1.4, lid[i][1] + 6, .6), PAP[0])
+    else: p.ink(p.oval(cx, ey, 38, 27 * eye), (22, 5, 16))
     if eye > .2:
-        p.put(p.oval(cx, 112 + b, 31, 21 * eye), ramp("7a3a44 c98a7c f0d8c0 fff6e6"), 0, 3, rnd=16)
-        for i in range(8): a = i * .785 + .3; p.ink(p.bone(cx + math.cos(a) * 29, 112 + b + math.sin(a) * 19 * eye, cx + math.cos(a + .2) * 17, 112 + b + math.sin(a + .2) * 11 * eye, .5), RD[2])
-        p.put(p.oval(cx + look * 12, 112 + b, 14, 15 * eye), RD, 0, 3, rnd=8); p.ink(p.oval(cx + look * 13, 112 + b, 5, 11 * eye), (12, 2, 10)); p.ink(p.oval(cx + look * 12 + 6, 105 + b, 2.6, 2.6), (255, 255, 255))
-    p.put(p.poly([(56, 78 + b), (60, 68 + b), (240, 64 + b), (246, 74 + b), (200, 82 + b), (104, 84 + b)]), BLK, 0, 4, rnd=7)
-    p.put(p.poly([(96, 68 + b), (90, -10), (212, -10), (204, 66 + b)]), BLK, 0, 4, rnd=24); p.put(p.poly([(96, 68 + b), (95, 54 + b), (205, 51 + b), (204, 65 + b)]), RD, 0, 3, rnd=6)
-    return p.line()
+        p.put(p.oval(cx, ey, 34, 23 * eye), ramp("5a2430 a8605c d8a894 f2d8c4 fff4e8"), 0, 4, rnd=16)
+        for i in range(11):
+            a = i * .571 + .2; pts = [(cx + math.cos(a + z * .07 * (1 if i % 2 else -1)) * (33 - z * 3.1), ey + math.sin(a + z * .07 * (1 if i % 2 else -1)) * (22 - z * 2.1) * eye) for z in range(5)]
+            for m, n in zip(pts, pts[1:]): p.ink(p.bone(*m, *n, .5), RED[2])
+        p.put(p.oval(cx + look * 12, ey, 15, 16 * eye), RED, 0, 3, rnd=8); p.ink(p.oval(cx + look * 13, ey, 4.6, 12 * eye), (10, 2, 8)); p.ink(p.oval(cx + look * 12 + 6, ey - 7, 2.8, 2.8), (255, 255, 255))
+    m = 7 + mouth * 30; my = y0 + 49
+    gum = p.poly([(cx - 36, my - 2), (cx - 20, my - m * .46), (cx, my - m * .4), (cx + 20, my - m * .48), (cx + 37, my - 1), (cx + 22, my + m * .5), (cx, my + m * .6), (cx - 22, my + m * .48)])
+    p.ink(gum - 2, PAP[0]); p.ink(gum, (14, 4, 12))
+    for i in range(10):
+        u = i / 9 * 2 - 1; x = cx + u * 30; L = (5 + (i * 5 % 4)) * (.45 + mouth * .7); arch = (1 - u * u)
+        p.put(np.maximum(p.poly([(x - 3.4, my - m * .46 * arch - 2), (x + 3.4, my - m * .46 * arch - 2), (x + .8, my - m * .46 * arch + L), (x - .8, my - m * .46 * arch + L)]), gum - 1), BONE, 1, 5, rnd=2); p.put(np.maximum(p.poly([(x - 3.2, my + m * .56 * arch + 2), (x + 3.2, my + m * .56 * arch + 2), (x + .8, my + m * .56 * arch - L * .85), (x - .8, my + m * .56 * arch - L * .85)]), gum - 1), BONE, 0, 4, rnd=2)
+    p.put(p.poly([(138, 196 + b), (162, 196 + b), (156, 208 + b), (166, 240), (134, 240), (144, 208 + b)]), RED, 0, 3, rnd=7)
+    tophat(p, cx, y0, q, -.03); return p.line()
 sheet("giant", dict(idle=[giant(i / 6, .15 + .06 * math.sin(i), 1, math.sin(i / 6 * 6.283)) for i in range(6)], roar=[giant(0, m, 1.1) for m in (.4, .8, 1.1, 1.0)], shut=[giant(0, .05, e) for e in (.5, .08, .08, .08)], hurt=[giant(0, .8, .3 + .3 * (i % 2), (i % 2) * 2 - 1) for i in range(4)]), 300, 230)
 
 # faces for the talking box. rows are moods, 3 across: shut, open, blink
@@ -396,19 +566,19 @@ def rimmy(m, op, bl):
     e = (5, 14, 44); y = g - h * .42
     for s in (-1, 1):
         x = cx + s * 13
-        if bl and m in ("ok", "smug", "shock"): p.ink(p.bone(x - 5, y, x + 5, y, 1), e); continue
+        if bl and m in ("ok", "smug", "shock"): p.lid(x, y + 1, 5.4, e, 4, 1.4); continue
         if m == "ok": p.ink(p.bone(x - s * 5.5, y + 2.6, x + s * 5, y - 1.6, 1.7), e); p.ink(p.oval(x + s * 1, y + 1.2, 2.6, 2.4), e); p.ink(p.oval(x + s * 1 - 1, y + .4, .9, .9), SLIME[5])
-        if m == "smug": p.ink(p.bone(x - 5, y, x + 5, y, 1.4), e); p.ink(p.oval(x + 2, y + 1.8, 2.4, 2), e)
+        if m == "smug": p.ink(p.poly([(x - 6, y + (1 if s < 0 else -1.6)), (x, y - 2), (x + 6, y + (-1.6 if s < 0 else 1)), (x + 4, y + 1.2), (x - 4, y + 1.2)]), e); p.ink(p.oval(x + 2, y + 1.6, 2.5, 2.1), e); p.ink(p.oval(x + 1.4, y + .9, .7, .7), SLIME[5])
         if m == "scared": p.ink(p.bone(x + s * 5, y - 5, x - s * 4, y, 1.5), e); p.ink(p.bone(x - s * 4, y, x + s * 5, y + 5, 1.5), e)
         if m == "happy": p.ink(p.bone(x - 5, y + 2, x, y - 3, 1.5), e); p.ink(p.bone(x, y - 3, x + 5, y + 2, 1.5), e)
-        if m == "flat": p.ink(p.bone(x - 5, y, x + 5, y, 1.5), e)
+        if m == "flat": p.ink(p.poly([(x - 6, y - 1.4), (x, y - 2.4), (x + 6, y - 1.4), (x + 4, y + .6), (x - 4, y + .6)]), e); p.ink(p.oval(x + 1.4, y + .8, 2.5, 1.9), e); p.ink(p.oval(x + .7, y + .3, .7, .6), SLIME[5])
         if m == "shock": p.ink(p.oval(x, y, 5.5, 6.2), (240, 250, 255)); p.ink(p.oval(x, y, 1.8, 2), e)
     my = y + 11
     if op or m == "shock": p.ink(p.oval(cx, my, 5 if op else 3, 3.6 if op else 3), (70, 14, 50)); p.ink(p.oval(cx, my + 1.6, 2.8, 1.3), (226, 110, 140))
     elif m in ("happy", "smug"): p.ink(p.bone(cx - 4, my - 1, cx, my + 1.4, .9), e); p.ink(p.bone(cx, my + 1.4, cx + 5, my - 1.6, .9), e)
     elif m == "scared":
         for i in range(4): p.ink(p.bone(cx - 6 + i * 3, my + (i % 2) * 2, cx - 3 + i * 3, my + ((i + 1) % 2) * 2, .8), e)
-    elif m == "flat": p.ink(p.bone(cx - 4, my, cx + 4, my, .8), e)
+    elif m == "flat": p.lid(cx, my + 1, 3.6, e, -1.6, .8)
     if m in ("scared", "flat"): p.ink(p.oval(cx + w * .84, t + 12, 2.4, 4.4), SLIME[5])
     if m == "happy":
         for s in (-1, 1): p.ink(p.oval(cx + s * 22, y + 7, 4, 1.8), (120, 150, 240))
@@ -426,9 +596,11 @@ def bust(m, op, bl, who):
     p.put(p.poly([(cx - 13, cy + 11), (cx + 16, cy + 11), (cx + 13, cy + 25 + j), (cx - 8, cy + 24 + j)]), BONE, 0, 4, rnd=6)
     for dx, rx in ((-6, 5.6), (10, 5.2)):
         p.ink(p.oval(cx + dx, cy + 4, rx, 6.4), (14, 7, 22))
-        ry = .6 if bl else {"flat": 1., "sad": 1.4, "mad": 2.}.get(m, 2.6)
+        ry = {"flat": 1.6, "sad": 1.7, "mad": 2.}.get(m, 2.6)
         gl = (255, 196, 92) if who == "pike" else (150, 235, 190)
-        p.ink(p.oval(cx + dx + 1, cy + 4.5, 2.5, ry), gl); p.ink(p.oval(cx + dx + 1, cy + 4.5, 1, min(1, ry)), (255, 250, 220))
+        if bl: p.lid(cx + dx + .6, cy + 5, 3, gl, 2.4, .9)
+        else: p.ink(p.oval(cx + dx + 1, cy + 4.8, 2.5, ry), gl); p.ink(p.oval(cx + dx + 1, cy + 4.6, 1, min(1, ry)), (255, 250, 220))
+        if m == "flat" and not bl: p.put(p.poly([(cx + dx - 6, cy - 2), (cx + dx + 6, cy - 2), (cx + dx + 4.6, cy + 3.2), (cx + dx, cy + 4), (cx + dx - 4.6, cy + 3.2)]), BONE, 0, 3, rnd=2.5)
         if m in ("mad", "taunt"): p.put(p.poly([(cx + dx - 6.5, cy - 4 + (dx < 0) * -1), (cx + dx + 6.5, cy - 3 + (dx < 0) * 3), (cx + dx + 5, cy + .5 + (dx < 0) * 2), (cx + dx - 6, cy - 1)]), BONE, 1, 3)
         if m == "sad": p.put(p.poly([(cx + dx - 6.5, cy - 2 + (dx > 0) * -3), (cx + dx + 6.5, cy - 5 + (dx > 0) * 5), (cx + dx + 6, cy - 1 + (dx > 0) * 2), (cx + dx - 6, cy + 1 - (dx > 0) * 2)]), BONE, 1, 3)
     p.ink(p.poly([(cx + 1, cy + 9), (cx + 4, cy + 9), (cx + 3, cy + 13)]), (30, 16, 34))
@@ -449,27 +621,58 @@ def me(m, op, bl):
 face("helmet", ["ok", "hot", "ouch", "sad", "happy"], me)
 
 # more faces
+# hanne, one pixel at a time. (row, where it starts, pixels). shown doubled
+HANNE = [(1, 15, "rrrrr"), (2, 13, "rrbYyybrr"), (3, 11, "rbYYyyyyyybr"), (4, 10, "rbYYyyyyyyyybr"), (5, 9, "rbYYyyyybyyyyybr"), (6, 9, "bYYyyyyyybyyyyybr"),
+(7, 8, "rbYYyyWWyybyyWyybbr"), (8, 8, "rYYyWWWyyybyWWyyybr"), (9, 8, "rYYyyyyyyyrbyyyybYbr"), (10, 8, "rYyyyyyyyyrbyybyybYr"), (11, 7, "rbYyybyyyyyrbybyybYyr"),
+(12, 7, "rbYybryyyyrsrbyrrbYyr"), (13, 7, "rbYyrsryybrSsrrSsbYyr"), (14, 7, "rbYyrSSryrSSSSSSsbYyr"), (15, 7, "rbYyrSSSrSSSDDDDrbYyr"), (16, 7, "rbYyrDDDSSSSoDeSrbYyr"),
+(17, 7, "rbYyroDeSSSSSssSrbYyr"), (18, 7, "rbYyrcsSLSSSSSccrbYyr"), (19, 7, "rbYyrSSSSSSSSSSsrbYyr"), (20, 7, "rbYyrrSSSmSSSSSsrbYyr"), (21, 7, "rbYyyrrSSSSSSSsrrbYyr"),
+(22, 7, "rbYyyPrrsSSSSsrPrbYyr"), (23, 6, "rbYYyyPPPPksskPPPrbYyyr"), (24, 6, "rbYyyrPrPPPkssPPPrrbYyr"), (25, 5, "rbYYyrPPzzsssSzzPPrrbYYr"), (26, 5, "rbYyrPgGzzssszzGGgPrbYyr"),
+(27, 4, "rbYyrPgGHGzzszzGGGGgPrbYyr"), (28, 4, "rbYyrPgGHHGzzzGGGGGgPrbYyr"), (29, 3, "rbYYyrPgGHHGGzGGGgGGGgPrbYYyr"), (30, 3, "rbYyrPgGHHGGeHeGGgGGGGgPrbYyr"), (31, 3, "rbYyrPgGHGGGGeGGGGgGGGgPrbYyr"),
+(32, 4, "rbYyrPgGHGGgGgGGGgGGGgPrbYr"), (33, 4, "rrYyrPgGGGGgGGgGGGgGGgPrbYr"), (34, 5, "rbYrPggGGGgGGgGGGggGgPrYr"), (35, 5, "rryrPggGGggGGgGGgGGgPPrr"),
+# hair that wont sit flat, all of it grows out of something
+(0, 18, "bb"), (1, 20, "b"), (18, 6, "b"), (19, 5, "rb"), (20, 4, "r"), (19, 28, "b"), (20, 28, "bb"), (21, 29, "r"), (25, 30, "b"), (26, 30, "bb"), (27, 31, "br"), (28, 32, "b"), (27, 3, "b"), (28, 2, "rb"), (29, 2, "r"), (10, 7, "b"), (9, 6, "r"),
+# leaf
+(4, 25, "HG"), (5, 24, "HGg"), (6, 24, "GGg"), (7, 24, "Gg"), (7, 27, "G"), (6, 27, "g")]
 def hanne(m, op, bl):
-    p = Pic(F, F); SK = ramp("6a3b3a a8654e d8966c f0c090 ffe0b8"); HR = ramp("2a1420 4d2230 7c3a3a b0604a"); CL = ramp("141c33 243358 3b5388 6a88bc"); cx, cy = 37, 34
-    p.put(p.oval(cx, cy + 2, 25, 25), HR, 0, 3, rnd=12); p.put(p.poly([(cx - 24, cy), (cx - 26, cy + 26), (cx - 14, cy + 22), (cx + 14, cy + 22), (cx + 25, cy + 24), (cx + 24, cy)]), HR, 0, 3, rnd=9)
-    p.put(p.poly([(6, 72), (13, 58), (28, 53), (46, 53), (61, 58), (68, 72)]), CL, 0, 3, rnd=9); p.put(p.poly([(26, 52), (48, 52), (44, 60), (37, 64), (30, 60)]), CAPE, 1, 3)
-    p.put(p.oval(cx, cy + 4, 18, 18.5), SK, 1, 4, rnd=14, dith=.2)
-    p.put(p.poly([(cx - 20, cy - 2), (cx - 16, cy - 17), (cx, cy - 22), (cx + 16, cy - 17), (cx + 20, cy - 1), (cx + 13, cy - 7), (cx + 8, cy - 2), (cx + 3, cy - 8), (cx - 5, cy - 1), (cx - 9, cy - 8), (cx - 15, cy + 2)]), HR, 1, 3, rnd=5)
-    e = (32, 14, 30)
-    for sg in (-1, 1):
-        x, y = cx + sg * 8, cy + 6
-        if bl or m == "happy": p.ink(p.bone(x - 4, y + 1, x, y - 1.5 if m == "happy" else y + 1, .9), e); p.ink(p.bone(x, y - 1.5 if m == "happy" else y + 1, x + 4, y + 1, .9), e)
-        else: p.ink(p.oval(x, y, 3.2, 4.2 if m != "sad" else 3.4), e); p.ink(p.oval(x, y + 1.2, 2.1, 2.2), (150, 92, 50)); p.ink(p.oval(x + 1, y - 1.6, 1.1, 1.2), (255, 255, 255))
-        d = -2 if m == "sad" else 0; p.ink(p.bone(x - 4, y - 7 + (d if sg > 0 else -d * .0), x + 4, y - 7 + (0 if sg > 0 else d), .8), HR[0])
-    my = cy + 15
-    if op: p.ink(p.oval(cx, my, 3.4, 2.4), (90, 24, 40))
-    else: p.ink(p.bone(cx - 3, my, cx + 3, my - (1.2 if m == "happy" else 0) + (1 if m == "sad" else 0), .7), (130, 60, 60))
-    p.ink(p.bone(cx + 11, cy + 10, cx + 15, cy + 13, .5), (190, 100, 90)); return p.line()
-face("hanne", ["ok", "sad", "happy"], hanne)
+    COL = dict(P=(62, 22, 44), r=(140, 70, 64), b=(198, 138, 88), y=(240, 196, 132), Y=(252, 218, 164), W=(255, 242, 206), S=(252, 218, 206), s=(240, 178, 176), L=(255, 244, 236), k=(196, 92, 108), c=(248, 176, 172), m=(206, 122, 122), D=(34, 16, 32), e=(64, 150, 112), o=(240, 222, 232), G=(34, 138, 100), g=(16, 84, 76), H=(96, 196, 138), z=(246, 206, 124))
+    g = np.zeros((36, 36, 4), np.uint8)
+    def lay(y, x, t):
+        for i, ch in enumerate(t):
+            if ch in COL and 0 <= x + i < 36: g[y, x + i] = (*COL[ch], 255)
+    for q in HANNE: lay(*q)
+    # wipe the eyes and mouth, then put the mood in
+    NEAR = {"ok": ["SSSS", "DDDD", "oDeS", "SssS"], "smug": ["SSSS", "SSSS", "DDDD", "SDeS"], "happy": ["SSSS", "SDDS", "DSSD", "SSSS"], "sad": ["SDSS", "SDDS", "oDeD", "SssS"], "mad": ["SSSD", "SDDD", "DDeS", "SssS"], "huh": ["DDDS", "oooS", "oDoS", "oooS"], "shock": ["SDDD", "DoDo", "SoDe", "SooS"], "tsun": ["SSSS", "SDDD", "SSDe", "SccS"], "shy": ["SSSS", "DDDS", "DeoS", "cccc"]}
+    FAR = {"ok": ["SSS", "DDD", "oDe", "SsS"], "smug": ["SSS", "SSS", "DDD", "SDe"], "happy": ["SSS", "SDS", "DSD", "SSS"], "sad": ["SSD", "SDD", "DeD", "SsS"], "mad": ["DSS", "DDS", "oDD", "SsS"], "huh": ["DDD", "ooo", "oDo", "ooo"], "shock": ["DDS", "oDo", "oDe", "SoS"], "tsun": ["SSS", "DDD", "SDe", "ccS"], "shy": ["SSS", "DDD", "Deo", "ccc"]}
+    SHUT = (["SSSS", "SSSS", "DSSD", "SDDS"], ["SSS", "SSS", "DSD", "SDS"])
+    n, f = (SHUT if bl and m != "happy" else (NEAR[m], FAR[m]))
+    for j in range(4): lay(14 + j, 19, n[j]); lay(15 + j, 12, f[j])
+    lay(20, 14, "SSSSSS"); lay(19, 14, "SSSSSS"); lay(21, 14, "SSSSS")
+    if op: lay(20, 16, "kk"); lay(21, 16, "cc") if m in ("mad", "happy") else None
+    elif m == "happy": lay(19, 15, "m"); lay(20, 16, "mm"); lay(19, 18, "m")
+    elif m == "smug": lay(20, 16, "mm"); lay(19, 18, "m")
+    elif m in ("sad", "mad"): lay(20, 16, "mm"); lay(21, 15, "m"); lay(21, 18, "m")
+    elif m == "huh": lay(20, 16, "kk"); lay(21, 16, "kk")
+    elif m == "shock": lay(20, 16, "k"); lay(21, 16, "k")
+    elif m == "tsun": lay(20, 17, "mm"); lay(21, 16, "m")
+    elif m == "shy": lay(20, 15, "m"); lay(21, 16, "m"); lay(20, 17, "m")
+    else: lay(20, 16, "mm")
+    if m in ("happy", "mad", "smug"): lay(18, 21, "cc"); lay(19, 12, "c")
+    if m == "sad": g[19, 12] = g[20, 13] = (160, 214, 250, 255)
+    if m in ("tsun", "shy"): lay(18, 20, "ccc"); lay(19, 20, "cc"); lay(19, 12, "cc")
+    if m == "shy": lay(18, 15, "ccc"); lay(18, 12, "ccc")
+    # ears. they give her away every time
+    EAR = {"up": [(12, 30, "kk"), (13, 28, "sSSk"), (14, 27, "sSSk"), (15, 26, "kSsk"), (16, 27, "k")], "mid": [(13, 30, "kk"), (14, 27, "sSSSk"), (15, 26, "kSssk"), (16, 27, "kk")], "down": [(14, 27, "sSSk"), (15, 26, "kSSSsk"), (16, 28, "kssk"), (17, 31, "k")]}
+    for e in EAR[{"mad": "up", "shock": "up", "huh": "up", "sad": "down", "shy": "down"}.get(m, "mid")]: lay(*e)
+    lay(15, 5, "ks") if m not in ("sad", "shy") else lay(16, 5, "ks"); lay(16, 5, "ks") if m not in ("sad", "shy") else lay(17, 5, "kk")
+    q = Pic(F, F); q.c[:] = np.repeat(np.repeat(g, 2, 0), 2, 1); return q
+face("hanne", ["ok", "smug", "happy", "sad", "mad", "shock", "huh", "tsun", "shy"], hanne)
 def aud(m, op, bl):
-    b = suit(0, eye=1 if m == "mad" else 0, head=0 if m != "flat" else -10); p = Pic(F, F); z = np.repeat(np.repeat(b.c[0:48, 46:100], 2, 0), 2, 1); p.c[:] = z[8:8 + F, 8:8 + F] if z.shape[0] >= 80 else 0
-    if op: p.ink(p.bone(28, 54, 46, 55, 1.2), (60, 20, 30))
-    return p
+    p = Pic(F, F); t = -.14 if m == "flat" else .04
+    p.put(p.poly([(0, 72), (6, 58), (22, 50), (52, 50), (66, 57), (72, 72)]), COAT, 0, 4, rnd=10, dith=.2)
+    p.put(p.poly([(6, 72), (10, 52), (17, 36), (27, 54), (29, 72)]), COAT, 0, 4, rnd=6)
+    paperhead(p, 36, 37, 1.62, {"mad": .9}.get(m, 0) * (.1 if bl else 1), op, t)
+    p.put(p.poly([(66, 72), (63, 52), (57, 37), (48, 56), (45, 72)]), COAT, 1, 5, rnd=6); p.put(p.poly([(32, 63), (41, 63), (40, 68), (43, 72), (30, 72), (34, 68)]), RED, 0, 3, rnd=3)
+    tophat(p, 36, 37, 1.62, t - .04); return p.line()
 face("auditor", ["ok", "flat", "mad"], aud)
 import json
 json.dump(SIZES, open(os.path.join(OUT, "sizes.json"), "w"))
