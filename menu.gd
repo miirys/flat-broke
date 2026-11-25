@@ -17,6 +17,7 @@ var sel = 0
 var rows = []
 var paint = {}
 var lost = 0.0
+var had = false
 var ember = 1.0
 var paused_here = false
 var bound = null
@@ -266,6 +267,7 @@ func activate(b):
 
 func capture():
 	lost = 0.0
+	had = false
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		if OS.has_feature("web") and settings.fullscreen:
@@ -323,9 +325,14 @@ func _input(e):
 func _process(dt):
 	if not is_open:
 		if playing and DisplayServer.get_name() != "headless":
-			lost = 0.0 if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else lost + dt
-			if lost > 0.28:
-				pause()
+			# browsers refuse the lock for a sec after esc, thats not a pause
+			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+				had = true
+				lost = 0.0
+			elif had:
+				lost += dt
+				if lost > 0.28:
+					pause()
 		return
 	$Ui/Shade.color.a = 1.0 if settings.reduce_transparency else 0.745
 	shaft.still = not moving()
