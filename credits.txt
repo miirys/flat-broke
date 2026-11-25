@@ -1,21 +1,21 @@
-models and animations
-kaykit dungeon remastered, kaykit skeletons, kaykit adventurers (one mug) by kay lousberg, cc0
-helmet, slime and cell are made by art/blender_stuff.py
+flat broke
 
 music, all from opengameart.org
-snowfall by kistol, cc0 (calm)
+cave theme by brandon75689, cc0 (title and the drop)
 spooky dungeon by memoraphile / you're perfect studio, cc0 (halls)
 sylvan waltz by otto halmen, cc-by 3.0, made quieter (tower)
-spooky waltz, from 4 music box tracks by aureolus_omicron, cc0 (rest)
-skeleton waltz theme by wolfgang_, cc-by 4.0, made quieter (march)
-boss fight, from 4 chiptunes (adventure) by juhani junkala, cc0 (pike2)
-epic boss battle by juhani junkala, cc0 (pike3)
-jrpg piano by joth, cc0 (out)
-
-sounds are made by art/beeps.py
+spooky waltz, from 4 music box tracks by aureolus_omicron, cc0 (idas office)
+skeleton waltz theme by wolfgang_, cc-by 4.0, made quieter (switchyard)
+boss fight, from 4 chiptunes (adventure) by juhani junkala, cc0
+epic boss battle by juhani junkala, cc0
+jrpg piano by joth, cc0 (outside)
 
 fonts
 m plus rounded 1c, sil ofl
 press start 2p by codeman38, sil ofl
+pixelify sans by stefie justprince, sil ofl
 
+death sound by maddie
+
+art, rooms and the rest of the sounds were made for this
 made in godot 4.7

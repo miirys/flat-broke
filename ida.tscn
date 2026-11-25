@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="SpriteFrames" path="res://sprites/ida.tres" id="1"]
+[ext_resource type="Script" path="res://pic.gd" id="2"]
+
+[node name="ida" type="AnimatedSprite3D"]
+offset = Vector2(0, 28)
+pixel_size = 0.0416667
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("1")
+animation = &"idle"
+autoplay = "idle"
+script = ExtResource("2")

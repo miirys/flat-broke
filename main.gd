@@ -1,23 +1,27 @@
 extends Node3D
 
-const ROOMS = ["shaft", "landing", "hall", "tower", "bear_house", "clicks", "arena", "way_out"]
+const ROOMS = ["shaft", "landing", "hall", "below", "tower", "bear_house", "clicks", "arena", "counting", "way_out"]
+
+# anything that shows up mid fight, loaded while its still black
+const SOON = [
+	preload("res://leftover.tscn"), preload("res://maple.tscn"), preload("res://wizard.tscn"),
+	preload("res://wick.tscn"), preload("res://ceiling.tscn"), preload("res://zap.tscn"),
+	preload("res://fx/slash.tscn"), preload("res://fx/star.tscn"), preload("res://fx/ring.tscn"),
+	preload("res://fx/bits.tscn"), preload("res://fx/number.tscn"),
+]
 
 @onready var ball = $boing
 @onready var cam = $cam
 @onready var hud = $hud
 @onready var rimmy = $rimmy
 @onready var env = $env.environment
-@onready var sun = $sun
 
 var room
 var at = 0
 var mana = 31
 var playing = false
 var pike = null
-var mine = false
-var away = 0.0
 var clock = 0.0
-var hold = []
 
 func _ready():
 	process_mode = PROCESS_MODE_ALWAYS
@@ -28,38 +32,35 @@ func _ready():
 	rimmy.hide()
 	ball.died.connect($return_by_death.go)
 	ball.frozen = true
-	if OS.has_feature("web"):
-		mine = true
 	load_room(0)
-	warm()
-	$title.show()
+	await warm()
 	Snd.music("calm", 3.0)
-	await get_tree().create_timer(0.8).timeout
 	hud.fade(0.0, 1.4)
 
-# draw everything once behind the black so it doesnt hitch later
+# draw everything once so nothing hitches the first time you hit something
 func warm():
-	var bits = []
-	for n in ["leftover", "maple", "wizard", "wick", "zap"]:
-		var o = load("res://%s.tscn" % n).instantiate()
-		hold.append(load("res://%s.tscn" % n))
-		add_child(o)
+	var old = []
+	for s in SOON:
+		var o = s.instantiate()
 		o.process_mode = PROCESS_MODE_DISABLED
-		o.remove_from_group("foes")
-		o.global_position = cam.global_position + Vector3(bits.size() - 2, -6, 0)
-		bits.append(o)
+		if o.is_in_group("foes"):
+			o.remove_from_group("foes")
+		room.add_child(o)
+		o.global_position = cam.global_position - cam.global_basis.z * 8.0 + cam.global_basis.x * (old.size() - 5)
+		old.append(o)
 	Dim.show_k(0.02)
 	await get_tree().create_timer(0.5).timeout
-	for o in bits:
-		o.queue_free()
+	for o in old:
+		if is_instance_valid(o):
+			o.queue_free()
 	if not Dim.flat:
 		Dim.show_k(0.0)
 
 func load_room(n):
 	at = n
 	if room:
-		room.queue_free()
 		room.remove_from_group("room")
+		room.queue_free()
 	room = load("res://rooms/%s.tscn" % ROOMS[n]).instantiate()
 	room.game = self
 	room.ball = ball
@@ -74,13 +75,10 @@ func load_room(n):
 	cam.yaw = room.face
 	cam.pitch = -0.3
 	cam.shot = null
+	cam.fall = 0.0
 	ball.hp = 100
 	ball.target = null
 	Dim.set_flat(room.flat, room.lane, 0.0)
-	if not room.flat:
-		Dim.show_k(0.0)
-	else:
-		Dim.show_k(1.0)
 	env.ambient_light_energy = room.light * gloom()
 	hud.goal(room.goal)
 	hud.boss(null)
@@ -104,48 +102,19 @@ func next():
 	if not Talk.open and not room.hold_player:
 		ball.frozen = false
 
-func _input(e):
-	if $end.visible and e is InputEventKey and e.pressed and e.physical_keycode == KEY_R:
-		get_viewport().set_input_as_handled()
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		Snd.cut()
-		get_tree().reload_current_scene()
-		return
-	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
-		if get_tree().paused and e is InputEventMouseButton and e.pressed:
-			if e.button_index == MOUSE_BUTTON_WHEEL_UP:
-				cam.sens = min(cam.sens * 1.1, 0.01)
-			if e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				cam.sens = max(cam.sens / 1.1, 0.0005)
-		return
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		return
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	get_viewport().set_input_as_handled()
-	if not playing and $title.visible:
-		begin()
-
 func begin():
 	playing = true
-	Snd.play("pick")
-	var t = create_tween()
-	t.tween_property($title/all, "modulate:a", 0.0, 0.5)
-	t.tween_callback($title.hide)
+	hud.menu.hide_title()
 	room.begin()
 
 func _process(dt):
-	if playing:
+	if playing and not get_tree().paused:
 		clock += dt
-	var lost = mine and playing and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
-	away = away + dt if lost else 0.0
-	var stop = away > 0.25
-	if get_tree().paused != stop:
-		get_tree().paused = stop
-		$pause.visible = stop
-	sun.light_energy = 0.1
 
 func _physics_process(_dt):
-	if not get_tree().paused and playing and not ball.frozen and room and ball.global_position.y < room.dead_below:
+	if get_tree().paused or not playing or ball.frozen:
+		return
+	if ball.global_position.y < room.dead_below:
 		ball.ghost = 0.0
 		ball.hurt(25, ball.global_position + Vector3.RIGHT)
 		if ball.hp > 0:
@@ -153,5 +122,4 @@ func _physics_process(_dt):
 
 func the_end():
 	playing = false
-	$end/all/time.text = "%d:%02d     bounced back %d times     dungeon mp %d%%" % [int(clock) / 60, int(clock) % 60, $return_by_death.deaths, mana]
-	$end.show()
+	$end.start(clock, $return_by_death.deaths, mana)

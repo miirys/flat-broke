@@ -1,0 +1,30 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://top/bailiff.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="a0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="a1"]
+atlas = ExtResource("sheet")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="a2"]
+atlas = ExtResource("sheet")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="a3"]
+atlas = ExtResource("sheet")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="a4"]
+atlas = ExtResource("sheet")
+region = Rect2(128, 0, 32, 32)
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("a0")}], "loop": true, "name": &"shut", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("a1")}], "loop": true, "name": &"ajar", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("a2")}], "loop": true, "name": &"gape", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("a3")}], "loop": true, "name": &"open", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("a4")}], "loop": true, "name": &"snap", "speed": 8.0}]

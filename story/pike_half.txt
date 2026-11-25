@@ -1,6 +1,6 @@
 sys: match fund open
 sys: [gold]arena depth restored[/gold]
-rimmy shock: that's coming out of the prize
-pike taunt: you want me to turn it back off?
+rimmy shock: wait thats coming out of the prize??
+pike taunt: want me to turn it back off
 helmet hot: leave it on
 pike ok: there you are

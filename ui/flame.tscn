@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://ui/flame.png" id="Fire"]
+
+[sub_resource type="Animation" id="Still"]
+resource_name = "still"
+length = 0.05
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:offset")
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"values": [Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Shake"]
+resource_name = "shiver"
+length = 0.57
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:offset")
+tracks/0/interp = 0
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.21, 0.26, 0.29, 0.37, 0.57),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"values": [Vector2(0, 0), Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0, 0), Vector2(0.5, 0.5), Vector2(0, 0), Vector2(0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anims"]
+_data = {&"still": SubResource("Still"), &"shiver": SubResource("Shake")}
+
+[node name="Flame" type="Sprite2D"]
+texture = ExtResource("Fire")
+
+[node name="Motion" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("Anims")}

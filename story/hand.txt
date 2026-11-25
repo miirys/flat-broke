@@ -1,8 +1,8 @@
 @cue hand_at_window
-helmet ok: someone's fingers are coming through
+helmet ok: someones fingers are coming through
 rimmy scared: [small]get off the wall[/small]
 sys: [cold]collecting / up[/cold]
 @cue sidefall
-helmet hot: [shake]that's the floor now?[/shake]
-rimmy shock: move move move
-rimmy scared: wait for the slap. the nails get stuck
+helmet hot: [shake]thats the floor now?[/shake]
+rimmy shock: MOVE MOVE MOVE
+rimmy scared: wait for the slap the nails get stuck

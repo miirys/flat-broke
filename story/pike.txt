@@ -1,10 +1,10 @@
 @cue broom_away
-pike ok: mark's here. i swept it for you
-pike ok: oh. thought i heard her helmet
+pike ok: marks here been sweepin it for ya
+pike ok: oh thought i heard her helmet
 helmet ok: you did
-pike flat: she said rematch. i asked if she'd be long
-pike ok: didn't answer that bit
-rimmy ok: we're here for the prize cell
-pike taunt: you can have it. start on the mark
-helmet ok: why's there a dent in it
-pike ok: she threw you at it. good arm on her
+pike flat: she said rematch and i asked if shed be long
+pike ok: didnt answer that bit
+rimmy ok: were here for the prize cell
+pike taunt: can have it start on the mark
+helmet ok: whys there a dent in it
+pike ok: threw you at it good arm on her

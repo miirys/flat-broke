@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/shaft.gd" id="script"]
+[ext_resource type="Texture2D" path="res://ui/shaft_wall.png" id="wall"]
+[ext_resource type="Texture2D" path="res://ui/shaft_wall_n.png" id="normal"]
+[ext_resource type="Texture2D" path="res://ui/lamp_light.png" id="light"]
+[ext_resource type="Texture2D" path="res://ui/lamp_cage.png" id="cage"]
+[ext_resource type="Texture2D" path="res://ui/hanne_frame.png" id="elf"]
+[ext_resource type="Texture2D" path="res://sprites/slime.png" id="slime"]
+[ext_resource type="Texture2D" path="res://sprites/ceiling.png" id="hand"]
+[ext_resource type="Shader" path="res://ui/lamplit.gdshader" id="lamplit"]
+[ext_resource type="Texture2D" path="res://ui/eyes.png" id="eyes"]
+
+[sub_resource type="ShaderMaterial" id="Lit"]
+shader = ExtResource("lamplit")
+
+[sub_resource type="Animation" id="blink"]
+resource_name = "blink"
+length = 11.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Eyes:visible")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 5.2, 9.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Eyes:frame")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 5.2, 5.28, 5.36, 7.1, 7.16, 7.24, 7.32, 9.2, 9.28),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [2, 2, 1, 0, 1, 2, 1, 0, 1, 2]
+}
+
+[sub_resource type="AnimationLibrary" id="Eyelids"]
+_data = {
+"blink": SubResource("blink")
+}
+
+[sub_resource type="CanvasTexture" id="Stone"]
+diffuse_texture = ExtResource("wall")
+normal_texture = ExtResource("normal")
+specular_color = Color(0.2745, 0.2392, 0.3255, 1.0)
+
+[sub_resource type="CanvasItemMaterial" id="Unlit"]
+light_mode = 1
+
+[sub_resource type="Animation" id="sleep"]
+resource_name = "sleep"
+length = 1.7
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Rimmy:frame")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.85, 1.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [32, 33, 32]
+}
+
+[sub_resource type="Animation" id="blink"]
+resource_name = "blink"
+length = 2.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Rimmy:frame")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.84, 1.0, 1.8, 2.24, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0, 1, 2, 3, 4, 0]
+}
+
+[sub_resource type="Animation" id="hide"]
+resource_name = "hide"
+length = 0.32
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/path = NodePath("Rimmy:position")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.32),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(1020, 579), Vector2(1026, 583), Vector2(1095, 594)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Rimmy:scale")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.32),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(2, 2), Vector2(2.28, 1.65), Vector2(1.4, 0.56)]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Rimmy:modulate")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.32),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 0.0)]
+}
+
+[sub_resource type="Animation" id="purupuru"]
+resource_name = "purupuru"
+length = 0.46
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/path = NodePath("Rimmy:frame")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.12, 0.2, 0.27, 0.35, 0.46),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [8, 9, 10, 11, 12, 13, 0]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Rimmy:scale")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.19, 0.31, 0.4, 0.46),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(2, 2), Vector2(2.25, 1.65), Vector2(1.76, 2.28), Vector2(2.16, 1.89), Vector2(1.93, 2.03), Vector2(2, 2)]
+}
+
+[sub_resource type="Animation" id="hand"]
+resource_name = "hand"
+length = 0.34
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/path = NodePath("Hand:position")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.07, 0.34),
+"transitions": PackedFloat32Array(1, 2, 1),
+"update": 0,
+"values": [Vector2(626, 113), Vector2(625, 121), Vector2(626, -75)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Hand:frame")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.18, 0.26),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0, 8, 9, 10]
+}
+
+[sub_resource type="AnimationLibrary" id="Anims"]
+_data = {&"sleep": SubResource("sleep"), &"blink": SubResource("blink"), &"hide": SubResource("hide"), &"purupuru": SubResource("purupuru"), &"hand": SubResource("hand")}
+
+
+[node name="Shaft" type="Node2D"]
+texture_filter = 1
+script = ExtResource("script")
+
+[node name="Dark" type="CanvasModulate" parent="."]
+color = Color(0.2353, 0.2118, 0.3333, 1.0)
+
+[node name="Stone" type="Sprite2D" parent="."]
+centered = false
+texture = SubResource("Stone")
+material = SubResource("Lit")
+scale = Vector2(2, 2)
+
+[node name="Eyes" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(806, 418)
+texture = ExtResource("eyes")
+hframes = 3
+material = SubResource("Unlit")
+scale = Vector2(2, 2)
+
+[node name="Hanne" type="Sprite2D" parent="."]
+position = Vector2(1042, 331)
+texture = ExtResource("elf")
+hframes = 3
+scale = Vector2(2, 2)
+modulate = Color(0.5059, 0.4667, 0.5176, 0.0)
+
+[node name="Hand" type="Sprite2D" parent="."]
+position = Vector2(626, 113)
+texture = ExtResource("hand")
+hframes = 8
+vframes = 4
+scale = Vector2(2, 2)
+modulate = Color(0.6667, 0.6275, 0.6902, 0.0)
+
+[node name="Rimmy" type="Sprite2D" parent="."]
+position = Vector2(1020, 579)
+texture = ExtResource("slime")
+hframes = 8
+vframes = 5
+frame = 32
+scale = Vector2(2, 2)
+modulate = Color(1.0, 1.0, 1.0, 0.0)
+
+[node name="Cable" type="Line2D" parent="."]
+points = PackedVector2Array(592, -16, 465, 326)
+width = 3.0
+default_color = Color(0.5412, 0.4667, 0.4235, 1.0)
+
+[node name="Lamp" type="Node2D" parent="."]
+position = Vector2(465, 326)
+
+[node name="Light" type="PointLight2D" parent="Lamp"]
+texture = ExtResource("light")
+texture_filter = 2
+texture_scale = 7.6
+energy = 2.6
+color = Color(1.0, 0.56, 0.24, 1.0)
+height = 61.0
+range_layer_min = -512
+range_layer_max = 512
+range_item_cull_mask = 1
+
+[node name="Cage" type="Sprite2D" parent="Lamp"]
+texture = ExtResource("cage")
+material = SubResource("Unlit")
+scale = Vector2(2, 2)
+position = Vector2(0, 1)
+
+[node name="Lids" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Eyelids")
+}
+autoplay = "blink"
+
+[node name="Slime" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("Anims")}
+autoplay = "sleep"
+
+[node name="Fingers" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("Anims")}
+

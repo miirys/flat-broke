@@ -17,9 +17,13 @@ func begin():
 	Fx.bump(0.4)
 	await wait(0.7)
 	Snd.play("gate", 0.8)
-	var t = create_tween()
-	t.tween_property($stone/tray, "position:y", -9.0, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	await wait(0.3)
+	for n in ["tray", "tray_side", "tray_side2"]:
+		var p = $stone.get_node(n)
+		p.get_node("shape").disabled = true
+		var t = create_tween()
+		t.tween_property(p, "position:y", -30.0, 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		t.tween_callback(p.queue_free)
+	await wait(0.15)
 	falling = true
 	ball.set_physics_process(true)
 	ball.frozen = false

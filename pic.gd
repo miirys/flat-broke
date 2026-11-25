@@ -13,7 +13,11 @@ var tint = Color.WHITE
 func _process(dt):
 	var cam = get_viewport().get_camera_3d()
 	if cam:
-		global_rotation = Vector3(0, cam.global_rotation.y, 0)
+		var up = cam.global_rotation
+		# stands up unless youre looking straight down at him
+		if up.x > -0.9:
+			up.x = 0.0
+		global_rotation = Vector3(up.x, up.y, 0)
 		rotate_object_local(Vector3.BACK, lean)
 		scale = Vector3(squish.x, squish.y, 1)
 	hit = move_toward(hit, 0.0, dt * 5)

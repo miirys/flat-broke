@@ -1,22 +1,30 @@
 extends Node
 
+signal changed(key)
+
 const PATH = "user://settings.cfg"
 const DEFAULTS = {
-	"music": 1.0, "sfx": 1.0, "mouse": 1.0, "shake": true,
-	"text_speed": 1.0, "reduce_motion": false, "fullscreen": false
+	"master": 1.0, "music": 1.0, "sfx": 1.0, "mouse": 1.0, "shake": true,
+	"text_speed": 1.0, "reduce_motion": false, "reduce_transparency": false, "fullscreen": false
 }
 
+var master = 1.0
 var music = 1.0
 var sfx = 1.0
 var mouse = 1.0
 var shake = true
 var text_speed = 1.0
 var reduce_motion = false
+var reduce_transparency = false
 var fullscreen = false
 var filter_tween
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("ui_settings")
+	get_tree().process_frame.connect(settle_shake)
+	Snd.child_entered_tree.connect(route_music.call_deferred)
+	route_music(null)
 	var cfg = ConfigFile.new()
 	if cfg.load(PATH) == OK:
 		for key in DEFAULTS:
@@ -45,6 +53,7 @@ func change(key, value):
 	if key == "fullscreen":
 		apply_screen()
 	save()
+	changed.emit(key)
 
 func save():
 	var cfg = ConfigFile.new()
@@ -54,7 +63,7 @@ func save():
 		push_warning("couldn't save settings")
 
 func apply():
-	for pair in [["Music", music], ["Sfx", sfx]]:
+	for pair in [["Master", master], ["Music", music], ["Sfx", sfx]]:
 		var bus = AudioServer.get_bus_index(pair[0])
 		if bus >= 0:
 			AudioServer.set_bus_mute(bus, pair[1] <= 0.0)
@@ -80,3 +89,13 @@ func muffle(on):
 	filter_tween.tween_property(low, "cutoff_hz", 540.0 if on else 20000.0, 0.22)
 	if not on:
 		filter_tween.tween_callback(AudioServer.set_bus_effect_enabled.bind(bus, 0, false))
+
+func route_music(_node):
+	for p in Snd.voices:
+		p.bus = &"Sfx"
+	for p in Snd.tunes.values():
+		p.bus = &"Music"
+
+func settle_shake():
+	if not shake or reduce_motion:
+		Fx.shake = 0.0

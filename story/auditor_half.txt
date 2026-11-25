@@ -1,6 +1,6 @@
 @cue auditor_shift
-auditor ok: side view is fine. i can stamp you from there
+auditor ok: Side view is fine. I can stamp you from there.
 @cue stamp_return
-rimmy shock: hit the next one too. it goes back at him
-auditor flat: please use the reverse side if you're returning those
-helmet hot: turn the room again. go on
+rimmy shock: hit the next one too it goes right back at him
+auditor flat: Please use the reverse side if you are returning those.
+helmet hot: turn the room again go on

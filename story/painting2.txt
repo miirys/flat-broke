@@ -1,8 +1,8 @@
 sys: lift queue / please have your fare ready
-helmet ok: this one's got the queue painted in
+helmet ok: this ones got the queue painted in
 rimmy flat: they were still in it when the lift shut
 helmet ok: is that a sandwich in his hand
-rimmy ok: yeah. he used to give me the crusts
+rimmy ok: yeah he used to give me the crusts
 helmet ok: can they all see us
-rimmy flat: only if they're facing this way
+rimmy flat: only if theyre facing this way
 @cue eyes_follow

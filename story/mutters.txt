@@ -1,51 +1,51 @@
 // pick an unused line under the current room
 # landing
-rimmy ok: walk me through how you were gonna eat me
-rimmy smug: i was gonna dodge by the way
-rimmy flat: door mat's fine. still says welcome
-rimmy ok: you can land on me if it's an emergency
+rimmy ok: walk me through how u were gonna eat me
+rimmy smug: i was gonna dodge btw
+rimmy flat: door mats fine still says welcome
+rimmy ok: u can land on me if its an emergency
 # hall
-rimmy ok: the frame's got my fingerprints all down it
+rimmy ok: frames got my fingerprints all down it
 rimmy scared: some of these have the glass on backwards
 rimmy flat: i keep wanting to make room when i pass
-rimmy ok: wonder if he'd mind if we took his sandwich
+rimmy ok: wonder if hed mind if we took his sandwich
 # cellar
-rimmy smug: from up here i look like quite a big puddle
-rimmy flat: that's my good pixel you stepped on
+rimmy smug: from up here i look like a pretty big puddle
+rimmy flat: thats my good pixel u stepped on
 rimmy ok: cellar used to have a cheese room
-rimmy scared: that barrel said empty on it. why's it breathing
+rimmy scared: that barrel said empty whys it breathing
 # bailiff
-rimmy scared: if it asks if you're a dependent say yes
-rimmy ok: i think it's got my saucer
-rimmy flat: ever been bit by furniture. feels disrespectful
-rimmy happy: oh hey that spoon's mine
+rimmy scared: if it asks if ur a dependent say yes
+rimmy ok: think its got my saucer
+rimmy flat: ever been bit by furniture feels disrespectful ngl
+rimmy happy: oh hey that spoons mine
 # tower
-rimmy ok: was gonna warn you about that beam
-rimmy happy: you could get one more bounce off that ledge
-rimmy flat: i used to hand my rent in through that window
-rimmy scared: something's feeling around for the latch
+rimmy ok: was gonna warn u about that beam
+rimmy happy: u could get one more bounce off that ledge
+rimmy flat: used to hand my rent in through that window
+rimmy scared: smths feeling around for the latch
 # bear_house
 rimmy ok: she let me sit on the square once
-rimmy flat: don't call it a tile. you'll be here all day
-rimmy happy: she lets you put the bag back in yourself
+rimmy flat: dont call it a tile ull be here all day
+rimmy happy: she lets u put the bag back in urself
 rimmy smug: i can fit on there without touching the chalk
 # clicks
-rimmy scared: can't tell if i'm hearing the first or the second
-rimmy ok: that wall's been in three different places today
+rimmy scared: cant tell if im hearing the first or the second
+rimmy ok: that walls been in three different places today
 rimmy scared: [small]if i get cut in half take the blue bit[/small]
-rimmy flat: i miss when doors were where you left them
+rimmy flat: miss when doors were where u left them
 # arena
-rimmy ok: don't tell him i was the one with muddy boots
-rimmy smug: borrowed boots. stayed in each for about a minute
-rimmy scared: you'll know when he's mad. he stops counting
+rimmy ok: dont tell him i was the one with muddy boots
+rimmy smug: borrowed boots stayed in each for like a minute
+rimmy scared: ull know when hes mad he stops counting
 rimmy flat: he bought that broom himself
 # auditor
 rimmy scared: my name looks bad in his handwriting
-rimmy ok: i brought my own pen. he always uses his
-rimmy flat: he returned my last form for being damp
-rimmy scared: i can't do his customer voice anymore
+rimmy ok: brought my own pen he always uses his
+rimmy flat: he returned my last form bc it was damp
+rimmy scared: i cant do his customer voice anymore
 # way_out
 rimmy ok: do they have little puddles up there
-rimmy happy: you can see the drops in front of the door
+rimmy happy: u can see the drops in front of the door
 rimmy smug: bet i can get under first
-rimmy ok: can you hang on till i get there too
+rimmy ok: can u hang on till i get there too

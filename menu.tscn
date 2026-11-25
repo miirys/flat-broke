@@ -1,106 +1,970 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://menu.gd" id="1"]
-[ext_resource type="Texture2D" path="res://ui/frame.png" id="2"]
-[ext_resource type="Texture2D" path="res://ui/logo.png" id="3"]
-[ext_resource type="Texture2D" path="res://ui/logo_lit.png" id="4"]
-[ext_resource type="Texture2D" path="res://ui/helmet.png" id="5"]
-[ext_resource type="Texture2D" path="res://ui/cracked.png" id="6"]
-[ext_resource type="FontFile" path="res://fonts/PixelifySans-Medium.ttf" id="7"]
+[ext_resource type="Script" path="res://menu.gd" id="script"]
+[ext_resource type="Theme" path="res://ui/stone.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://ui/shaft.tscn" id="shaft"]
+[ext_resource type="PackedScene" path="res://ui/corners.tscn" id="corners"]
+[ext_resource type="Texture2D" path="res://ui/plate.png" id="plate"]
+[ext_resource type="Texture2D" path="res://ui/cracked.png" id="cracked"]
+[ext_resource type="PackedScene" path="res://ui/loading.tscn" id="loading"]
+[ext_resource type="Texture2D" path="res://ui/logo_lit.png" id="logo_lit"]
+
+[sub_resource type="CanvasItemMaterial" id="Unlit"]
+light_mode = 1
+
+[sub_resource type="Animation" id="open"]
+resource_name = "open"
+length = 0.24
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/path = NodePath("Ui/Stage/Panel:position")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.24),
+"transitions": PackedFloat32Array(0.45, 1, 1),
+"update": 0,
+"values": [Vector2(59, 76), Vector2(78, 76), Vector2(76, 76)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Ui/Stage/Panel:modulate")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.14),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1.0, 1.0, 1.0, 0.1255), Color(1.0, 1.0, 1.0, 1.0)]
+}
+
+[sub_resource type="Animation" id="death"]
+resource_name = "death"
+length = 0.41
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/path = NodePath("Ui/Stage/Panel:modulate")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.18),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1.0, 1.0, 1.0, 0.3137), Color(1.0, 1.0, 1.0, 1.0)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Ui/Stage/Panel/death/Helmet:rotation")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.28, 0.41),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [-0.29, 0.13, -0.05, 0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Ui/Stage/Panel/death/Helmet:position")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.17, 0.28, 0.41),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(473, 94), Vector2(489, 124), Vector2(490, 117), Vector2(490, 124)]
+}
+
+[sub_resource type="Animation" id="spark"]
+resource_name = "spark"
+length = 0.21
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:ember")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.035, 0.071, 0.105, 0.21),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.65, 1.0, 0.77, 1.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="Anims"]
+_data = {&"open": SubResource("open"), &"death": SubResource("death"), &"spark": SubResource("spark")}
+
 
 [node name="Menu" type="CanvasLayer"]
-process_mode = 3
 layer = 30
-script = ExtResource("1")
+process_mode = 3
+script = ExtResource("script")
+
+[node name="Loading" parent="." instance=ExtResource("loading")]
+visible = false
 
 [node name="Ui" type="Control" parent="."]
-visible = false
+mouse_filter = 2
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
+visible = false
+theme = ExtResource("theme")
 texture_filter = 1
 
-[node name="Dim" type="ColorRect" parent="Ui"]
+[node name="Back" type="ColorRect" parent="Ui"]
+mouse_filter = 2
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.02, 0.012, 0.059, 0.55)
+color = Color(0.0196, 0.0118, 0.0588, 1.0)
+material = SubResource("Unlit")
 
-[node name="Title" type="Control" parent="Ui"]
-anchor_top = 1.0
+[node name="Stage" type="Control" parent="Ui"]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+
+[node name="Shaft" parent="Ui/Stage" instance=ExtResource("shaft")]
+
+[node name="Title" type="Control" parent="Ui/Stage"]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+
+[node name="Name" type="TextureRect" parent="Ui/Stage/Title"]
+texture_filter = 1
+offset_left = 100.0
+offset_top = 84.0
+offset_right = 600.0
+offset_bottom = 308.0
+mouse_filter = 2
+texture = ExtResource("logo_lit")
+expand_mode = 1
+stretch_mode = 0
+material = SubResource("Unlit")
+
+[node name="Line" type="Label" parent="Ui/Stage/Title"]
+offset_left = 108
+offset_top = 318
+offset_right = 670
+offset_bottom = 350
+mouse_filter = 2
+text = "i woke up as a helmet and the dungeon can't afford 3d"
+theme_override_font_sizes/font_size = 21
+material = SubResource("Unlit")
+theme_override_colors/font_outline_color = Color(0.0431, 0.0275, 0.0863, 1.0)
+theme_override_constants/outline_size = 4
+theme_override_colors/font_color = Color(0.8078, 0.6784, 0.5922, 1.0)
+
+[node name="start" type="Button" parent="Ui/Stage/Title"]
+theme_override_colors/font_outline_color = Color(0.065, 0.035, 0.077, 1)
+theme_override_constants/outline_size = 5
+offset_left = 96
+offset_top = 363
+offset_right = 360
+offset_bottom = 409
+mouse_filter = 0
+text = "fall in"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "start"
+
+[node name="settings" type="Button" parent="Ui/Stage/Title"]
+theme_override_colors/font_outline_color = Color(0.065, 0.035, 0.077, 1)
+theme_override_constants/outline_size = 5
+offset_left = 96
+offset_top = 417
+offset_right = 360
+offset_bottom = 463
+mouse_filter = 0
+text = "settings"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "settings"
+
+[node name="credits" type="Button" parent="Ui/Stage/Title"]
+theme_override_colors/font_outline_color = Color(0.065, 0.035, 0.077, 1)
+theme_override_constants/outline_size = 5
+offset_left = 96
+offset_top = 471
+offset_right = 360
+offset_bottom = 517
+mouse_filter = 0
+text = "credits"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "credits"
+
+[node name="quit" type="Button" parent="Ui/Stage/Title"]
+theme_override_colors/font_outline_color = Color(0.065, 0.035, 0.077, 1)
+theme_override_constants/outline_size = 5
+offset_left = 96
+offset_top = 525
+offset_right = 360
+offset_bottom = 571
+mouse_filter = 0
+text = "quit"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "quit"
+
+[node name="Shade" type="ColorRect" parent="Ui"]
+z_index = 1
+mouse_filter = 2
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 60.0
-offset_top = -352.0
+color = Color(0.0196, 0.0118, 0.0588, 0.7451)
+material = SubResource("Unlit")
+
+[node name="Panel" type="Control" parent="Ui/Stage"]
+z_index = 2
+offset_left = 76
+offset_top = 76
+offset_right = 636
+offset_bottom = 644
 mouse_filter = 2
+material = SubResource("Unlit")
 
-[node name="Logo" type="Sprite2D" parent="Ui/Title"]
-scale = Vector2(3, 3)
-texture = ExtResource("3")
-centered = false
-
-[node name="Lit" type="Sprite2D" parent="Ui/Title/Logo"]
-texture = ExtResource("4")
-centered = false
-
-[node name="Card" type="Control" parent="Ui"]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = -264.0
-offset_right = 264.0
-offset_top = -261.0
-offset_bottom = 261.0
+[node name="Plate" type="NinePatchRect" parent="Ui/Stage/Panel"]
+offset_left = 0
+offset_top = 0
+offset_right = 560
+offset_bottom = 568
 mouse_filter = 2
-
-[node name="Frame" type="NinePatchRect" parent="Ui/Card"]
-offset_right = 176.0
-offset_bottom = 174.0
-scale = Vector2(3, 3)
-mouse_filter = 2
-texture = ExtResource("2")
-patch_margin_left = 12
+texture = ExtResource("plate")
+draw_center = true
+patch_margin_left = 10
 patch_margin_top = 10
-patch_margin_right = 12
+patch_margin_right = 10
 patch_margin_bottom = 10
+material = SubResource("Unlit")
 
-[node name="Rows" type="Control" parent="Ui"]
+[node name="Rim" parent="Ui/Stage/Panel" instance=ExtResource("corners")]
+offset_right = 560.0
+offset_bottom = 568.0
+modulate = Color(0.6078, 0.5333, 0.6157, 1.0)
+material = SubResource("Unlit")
+
+[node name="pause" type="Control" parent="Ui/Stage/Panel"]
+offset_left = 0
+offset_top = 0
+offset_right = 560
+offset_bottom = 568
 mouse_filter = 2
+visible = false
 
-[node name="Cursor" type="Sprite2D" parent="Ui/Rows"]
-scale = Vector2(3, 3)
-texture = ExtResource("5")
-hframes = 3
-
-[node name="Death" type="Control" parent="Ui"]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 0.5
-anchor_bottom = 0.5
+[node name="Heading" type="Label" parent="Ui/Stage/Panel/pause"]
+offset_left = 35
+offset_top = 33
+offset_right = 520
+offset_bottom = 101
 mouse_filter = 2
+text = "paused"
+theme_override_font_sizes/font_size = 55
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.902, 0.8235, 0.7059, 1.0)
 
-[node name="Helmet" type="Sprite2D" parent="Ui/Death"]
-position = Vector2(0, -60)
-scale = Vector2(3, 3)
-texture = ExtResource("6")
+[node name="Row0" type="Button" parent="Ui/Stage/Panel/pause"]
+offset_left = 18
+offset_top = 124
+offset_right = 510
+offset_bottom = 178
+mouse_filter = 0
+text = "resume"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "resume"
 
-[node name="Line" type="Label" parent="Ui/Death"]
-offset_left = -500.0
-offset_top = -18.0
-offset_right = 500.0
-offset_bottom = 26.0
-theme_override_fonts/font = ExtResource("7")
-theme_override_font_sizes/font_size = 32
-horizontal_alignment = 1
+[node name="Row1" type="Button" parent="Ui/Stage/Panel/pause"]
+offset_left = 18
+offset_top = 191
+offset_right = 510
+offset_bottom = 245
+mouse_filter = 0
+text = "restart at checkpoint"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "restart_room"
+
+[node name="Row2" type="Button" parent="Ui/Stage/Panel/pause"]
+offset_left = 18
+offset_top = 258
+offset_right = 510
+offset_bottom = 312
+mouse_filter = 0
+text = "settings"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "settings"
+
+[node name="Row3" type="Button" parent="Ui/Stage/Panel/pause"]
+offset_left = 18
+offset_top = 325
+offset_right = 510
+offset_bottom = 379
+mouse_filter = 0
+text = "controls"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "controls"
+
+[node name="Row4" type="Button" parent="Ui/Stage/Panel/pause"]
+offset_left = 18
+offset_top = 392
+offset_right = 510
+offset_bottom = 446
+mouse_filter = 0
+text = "quit to title"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "to_title"
+
+[node name="settings" type="Control" parent="Ui/Stage/Panel"]
+offset_left = 0
+offset_top = 0
+offset_right = 560
+offset_bottom = 568
+mouse_filter = 2
+visible = false
+
+[node name="Heading" type="Label" parent="Ui/Stage/Panel/settings"]
+offset_left = 35
+offset_top = 33
+offset_right = 520
+offset_bottom = 101
+mouse_filter = 2
+text = "settings"
+theme_override_font_sizes/font_size = 55
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.902, 0.8235, 0.7059, 1.0)
+
+[node name="master" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 111
+offset_right = 509
+offset_bottom = 151
+mouse_filter = 0
+text = "master volume"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "master"
+
+[node name="Value" type="HSlider" parent="Ui/Stage/Panel/settings/master"]
+offset_left = 276
+offset_top = 7
+offset_right = 424
+offset_bottom = 35
+mouse_filter = 0
+min_value = 0
+max_value = 1
+step = 0.05
+focus_mode = 0
+scrollable = false
+material = SubResource("Unlit")
+
+[node name="Readout" type="Label" parent="Ui/Stage/Panel/settings/master"]
+offset_left = 427
+offset_top = 0
+offset_right = 480
+offset_bottom = 42
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 2
 vertical_alignment = 1
-text_overrun_behavior = 3
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.7412, 0.6902, 0.7608, 1.0)
 
-[node name="Hint" type="Label" parent="Ui/Death"]
-offset_left = -180.0
-offset_top = 42.0
-offset_right = 180.0
-theme_override_colors/font_color = Color(0.949, 0.651, 0.231, 1)
-theme_override_fonts/font = ExtResource("7")
+[node name="music" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 155
+offset_right = 509
+offset_bottom = 195
+mouse_filter = 0
+text = "music"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "music"
+
+[node name="Value" type="HSlider" parent="Ui/Stage/Panel/settings/music"]
+offset_left = 276
+offset_top = 7
+offset_right = 424
+offset_bottom = 35
+mouse_filter = 0
+min_value = 0
+max_value = 1
+step = 0.05
+focus_mode = 0
+scrollable = false
+material = SubResource("Unlit")
+
+[node name="Readout" type="Label" parent="Ui/Stage/Panel/settings/music"]
+offset_left = 427
+offset_top = 0
+offset_right = 480
+offset_bottom = 42
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 2
+vertical_alignment = 1
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.7412, 0.6902, 0.7608, 1.0)
+
+[node name="sfx" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 199
+offset_right = 509
+offset_bottom = 239
+mouse_filter = 0
+text = "sound"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "sfx"
+
+[node name="Value" type="HSlider" parent="Ui/Stage/Panel/settings/sfx"]
+offset_left = 276
+offset_top = 7
+offset_right = 424
+offset_bottom = 35
+mouse_filter = 0
+min_value = 0
+max_value = 1
+step = 0.05
+focus_mode = 0
+scrollable = false
+material = SubResource("Unlit")
+
+[node name="Readout" type="Label" parent="Ui/Stage/Panel/settings/sfx"]
+offset_left = 427
+offset_top = 0
+offset_right = 480
+offset_bottom = 42
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 2
+vertical_alignment = 1
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.7412, 0.6902, 0.7608, 1.0)
+
+[node name="mouse" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 243
+offset_right = 509
+offset_bottom = 283
+mouse_filter = 0
+text = "mouse sensitivity"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "mouse"
+
+[node name="Value" type="HSlider" parent="Ui/Stage/Panel/settings/mouse"]
+offset_left = 276
+offset_top = 7
+offset_right = 424
+offset_bottom = 35
+mouse_filter = 0
+min_value = 0.5
+max_value = 2
+step = 0.05
+focus_mode = 0
+scrollable = false
+material = SubResource("Unlit")
+
+[node name="Readout" type="Label" parent="Ui/Stage/Panel/settings/mouse"]
+offset_left = 427
+offset_top = 0
+offset_right = 480
+offset_bottom = 42
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 2
+vertical_alignment = 1
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.7412, 0.6902, 0.7608, 1.0)
+
+[node name="text_speed" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 287
+offset_right = 509
+offset_bottom = 327
+mouse_filter = 0
+text = "text speed"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "text_speed"
+
+[node name="Value" type="HSlider" parent="Ui/Stage/Panel/settings/text_speed"]
+offset_left = 276
+offset_top = 7
+offset_right = 424
+offset_bottom = 35
+mouse_filter = 0
+min_value = 0.5
+max_value = 2
+step = 0.05
+focus_mode = 0
+scrollable = false
+material = SubResource("Unlit")
+
+[node name="Readout" type="Label" parent="Ui/Stage/Panel/settings/text_speed"]
+offset_left = 427
+offset_top = 0
+offset_right = 480
+offset_bottom = 42
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 2
+vertical_alignment = 1
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.7412, 0.6902, 0.7608, 1.0)
+
+[node name="shake" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 331
+offset_right = 509
+offset_bottom = 371
+mouse_filter = 0
+text = "screen shake"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "shake"
+
+[node name="Value" type="CheckBox" parent="Ui/Stage/Panel/settings/shake"]
+offset_left = 442
+offset_top = 0
+offset_right = 481
+offset_bottom = 42
+mouse_filter = 0
+scale = Vector2(1.6, 1.6)
+pivot_offset = Vector2(19, 21)
+focus_mode = 0
+material = SubResource("Unlit")
+
+[node name="reduce_motion" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 375
+offset_right = 509
+offset_bottom = 415
+mouse_filter = 0
+text = "reduce motion"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "reduce_motion"
+
+[node name="Value" type="CheckBox" parent="Ui/Stage/Panel/settings/reduce_motion"]
+offset_left = 442
+offset_top = 0
+offset_right = 481
+offset_bottom = 42
+mouse_filter = 0
+scale = Vector2(1.6, 1.6)
+pivot_offset = Vector2(19, 21)
+focus_mode = 0
+material = SubResource("Unlit")
+
+[node name="reduce_transparency" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 419
+offset_right = 509
+offset_bottom = 459
+mouse_filter = 0
+text = "reduce transparency"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "reduce_transparency"
+
+[node name="Value" type="CheckBox" parent="Ui/Stage/Panel/settings/reduce_transparency"]
+offset_left = 442
+offset_top = 0
+offset_right = 481
+offset_bottom = 42
+mouse_filter = 0
+scale = Vector2(1.6, 1.6)
+pivot_offset = Vector2(19, 21)
+focus_mode = 0
+material = SubResource("Unlit")
+
+[node name="fullscreen" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 463
+offset_right = 509
+offset_bottom = 503
+mouse_filter = 0
+text = "fullscreen"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+material = SubResource("Unlit")
+metadata/action = "fullscreen"
+
+[node name="Value" type="CheckBox" parent="Ui/Stage/Panel/settings/fullscreen"]
+offset_left = 442
+offset_top = 0
+offset_right = 481
+offset_bottom = 42
+mouse_filter = 0
+scale = Vector2(1.6, 1.6)
+pivot_offset = Vector2(19, 21)
+focus_mode = 0
+material = SubResource("Unlit")
+
+[node name="Back" type="Button" parent="Ui/Stage/Panel/settings"]
+offset_left = 18
+offset_top = 516
+offset_right = 509
+offset_bottom = 554
+mouse_filter = 0
+text = "back"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/action = "back"
+
+[node name="controls" type="Control" parent="Ui/Stage/Panel"]
+offset_left = 0
+offset_top = 0
+offset_right = 560
+offset_bottom = 568
+mouse_filter = 2
+visible = false
+
+[node name="Heading" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 35
+offset_top = 33
+offset_right = 520
+offset_bottom = 101
+mouse_filter = 2
+text = "controls"
+theme_override_font_sizes/font_size = 55
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.902, 0.8235, 0.7059, 1.0)
+
+[node name="Action0" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 36
+offset_top = 127
+offset_right = 245
+offset_bottom = 169
+mouse_filter = 2
+text = "move"
+theme_override_font_sizes/font_size = 28
+material = SubResource("Unlit")
+
+[node name="Keys0" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 252
+offset_top = 127
+offset_right = 510
+offset_bottom = 169
+mouse_filter = 2
+text = "W A S D / arrows"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
+material = SubResource("Unlit")
+
+[node name="Action1" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 36
+offset_top = 183
+offset_right = 245
+offset_bottom = 225
+mouse_filter = 2
+text = "jump / drop"
+theme_override_font_sizes/font_size = 28
+material = SubResource("Unlit")
+
+[node name="Keys1" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 252
+offset_top = 183
+offset_right = 510
+offset_bottom = 225
+mouse_filter = 2
+text = "Space"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
+material = SubResource("Unlit")
+
+[node name="Action2" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 36
+offset_top = 239
+offset_right = 245
+offset_bottom = 281
+mouse_filter = 2
+text = "hit"
+theme_override_font_sizes/font_size = 28
+material = SubResource("Unlit")
+
+[node name="Keys2" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 252
+offset_top = 239
+offset_right = 510
+offset_bottom = 281
+mouse_filter = 2
+text = "Click / J"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
+material = SubResource("Unlit")
+
+[node name="Action3" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 36
+offset_top = 295
+offset_right = 245
+offset_bottom = 337
+mouse_filter = 2
+text = "spin"
+theme_override_font_sizes/font_size = 28
+material = SubResource("Unlit")
+
+[node name="Keys3" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 252
+offset_top = 295
+offset_right = 510
+offset_bottom = 337
+mouse_filter = 2
+text = "Right click / K"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
+material = SubResource("Unlit")
+
+[node name="Action4" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 36
+offset_top = 351
+offset_right = 245
+offset_bottom = 393
+mouse_filter = 2
+text = "pause"
+theme_override_font_sizes/font_size = 28
+material = SubResource("Unlit")
+
+[node name="Keys4" type="Label" parent="Ui/Stage/Panel/controls"]
+offset_left = 252
+offset_top = 351
+offset_right = 510
+offset_bottom = 393
+mouse_filter = 2
+text = "Esc"
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
+material = SubResource("Unlit")
+
+[node name="Back" type="Button" parent="Ui/Stage/Panel/controls"]
+offset_left = 18
+offset_top = 501
+offset_right = 509
+offset_bottom = 548
+mouse_filter = 0
+text = "back"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/action = "back"
+
+[node name="credits" type="Control" parent="Ui/Stage/Panel"]
+offset_left = 0
+offset_top = 0
+offset_right = 560
+offset_bottom = 568
+mouse_filter = 2
+visible = false
+
+[node name="Heading" type="Label" parent="Ui/Stage/Panel/credits"]
+offset_left = 35
+offset_top = 33
+offset_right = 520
+offset_bottom = 101
+mouse_filter = 2
+text = "credits"
+theme_override_font_sizes/font_size = 55
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.902, 0.8235, 0.7059, 1.0)
+
+[node name="Credit0" type="Label" parent="Ui/Stage/Panel/credits"]
+offset_left = 36
+offset_top = 121
+offset_right = 510
+offset_bottom = 149
+mouse_filter = 2
+text = "death sound"
 theme_override_font_sizes/font_size = 24
-text = "space to get up"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
+material = SubResource("Unlit")
+
+[node name="By0" type="Label" parent="Ui/Stage/Panel/credits"]
+offset_left = 36
+offset_top = 151
+offset_right = 513
+offset_bottom = 222
+mouse_filter = 2
+text = "maddie"
+theme_override_font_sizes/font_size = 21
+vertical_alignment = 0
+material = SubResource("Unlit")
+
+[node name="Credit1" type="Label" parent="Ui/Stage/Panel/credits"]
+offset_left = 36
+offset_top = 222
+offset_right = 510
+offset_bottom = 250
+mouse_filter = 2
+text = "music"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
+material = SubResource("Unlit")
+
+[node name="By1" type="Label" parent="Ui/Stage/Panel/credits"]
+offset_left = 36
+offset_top = 252
+offset_right = 513
+offset_bottom = 323
+mouse_filter = 2
+text = "juhani junkala, brandon75689, otto halmen
+wolfgang_, memoraphile, aureolus_omicron, joth
+full list in credits.txt"
+theme_override_font_sizes/font_size = 21
+vertical_alignment = 0
+material = SubResource("Unlit")
+
+[node name="Credit2" type="Label" parent="Ui/Stage/Panel/credits"]
+offset_left = 36
+offset_top = 355
+offset_right = 510
+offset_bottom = 383
+mouse_filter = 2
+text = "type"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
+material = SubResource("Unlit")
+
+[node name="By2" type="Label" parent="Ui/Stage/Panel/credits"]
+offset_left = 36
+offset_top = 385
+offset_right = 513
+offset_bottom = 456
+mouse_filter = 2
+text = "pixelify sans, m plus rounded 1c, press start 2p (ofl)"
+theme_override_font_sizes/font_size = 21
+vertical_alignment = 0
+material = SubResource("Unlit")
+
+[node name="Back" type="Button" parent="Ui/Stage/Panel/credits"]
+offset_left = 18
+offset_top = 501
+offset_right = 509
+offset_bottom = 548
+mouse_filter = 0
+text = "back"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/action = "back"
+
+[node name="death" type="Control" parent="Ui/Stage/Panel"]
+offset_left = 0
+offset_top = 0
+offset_right = 560
+offset_bottom = 568
+mouse_filter = 2
+visible = false
+
+[node name="Heading" type="Label" parent="Ui/Stage/Panel/death"]
+offset_left = 35
+offset_top = 33
+offset_right = 520
+offset_bottom = 101
+mouse_filter = 2
+text = "helmet down"
+theme_override_font_sizes/font_size = 55
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.902, 0.8235, 0.7059, 1.0)
+
+[node name="Helmet" type="Sprite2D" parent="Ui/Stage/Panel/death"]
+position = Vector2(490, 124)
+scale = Vector2(3, 3)
+texture = ExtResource("cracked")
+material = SubResource("Unlit")
+
+[node name="Line" type="Label" parent="Ui/Stage/Panel/death"]
+offset_left = 36
+offset_top = 164
+offset_right = 511
+offset_bottom = 253
+mouse_filter = 2
+text = ""
+theme_override_font_sizes/font_size = 32
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.8235, 0.7059, 1.0)
+material = SubResource("Unlit")
+
+[node name="Cost" type="Label" parent="Ui/Stage/Panel/death"]
+offset_left = 36
+offset_top = 251
+offset_right = 511
+offset_bottom = 297
+mouse_filter = 2
+text = "return costs 3% dungeon mana"
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.6627, 0.6118, 0.6941, 1.0)
+material = SubResource("Unlit")
+
+[node name="Retry" type="Button" parent="Ui/Stage/Panel/death"]
+offset_left = 18
+offset_top = 342
+offset_right = 510
+offset_bottom = 406
+mouse_filter = 0
+text = "get up"
+alignment = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/action = "get_up"
+
+[node name="Key" type="Label" parent="Ui/Stage/Panel/death"]
+offset_left = 36
+offset_top = 426
+offset_right = 511
+offset_bottom = 468
+mouse_filter = 2
+text = "space / r"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.6667, 0.6314, 0.702, 1.0)
+material = SubResource("Unlit")
+
+[node name="Pick" parent="Ui/Stage" instance=ExtResource("corners")]
+z_index = 3
+visible = false
+
+[node name="Spark" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("Anims")}
+
+[node name="Motion" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("Anims")}
+

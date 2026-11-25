@@ -16,6 +16,8 @@ func start():
 	while ball.global_position.y > -0.8:
 		await get_tree().physics_frame
 	$anim.play("thud")
+	var t = create_tween()
+	t.tween_property(cam, "fall", 0.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	Fx.bits(ball.global_position, Color("3f4167"), 24, 8.0)
 	await wait(1.1)
 	cam.shot = $look

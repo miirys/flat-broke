@@ -6,27 +6,8 @@ signal restart_room
 signal to_title
 signal got_up
 
-const FONT = preload("res://fonts/PixelifySans-Medium.ttf")
-const PICKED = preload("res://ui/picked.png")
-const KEYCAP = preload("res://ui/key.png")
-const TRACK = preload("res://ui/track.png")
-const KNOB = preload("res://ui/knob.png")
-const OFF = preload("res://ui/tick.png")
-const ON = preload("res://ui/ticked.png")
-const PAPER = Color("f4ebdf")
-const AMBER = Color("f2a63b")
-const CREDITS = """Models
-Kay Lousberg · KayKit (CC0)
-Helmet, slime and cell · low mana
-
-Music
-Kistol, Memoraphile, Aureolus_Omicron
-Skeletor, Johnny S. (CC0)
-Otto Halmen (CC BY 3.0) · Wolfgang_ (CC BY 4.0)
-Juhani Junkala (CC0) · Joth (CC0)
-
-Type
-Pixelify Sans, M PLUS Rounded 1c, Press Start 2P (OFL)"""
+const PAPER = Color("e8dcc8")
+const AMBER = Color("ffd18a")
 
 var is_open = false
 var playing = false
@@ -34,341 +15,266 @@ var page = ""
 var home = "title"
 var sel = 0
 var rows = []
-var items = []
-var drift = 0.0
-var slide
-var nudge
+var paint = {}
 var lost = 0.0
-var clock = 0.0
+var ember = 1.0
 var paused_here = false
+var bound = null
+var can_restart = true
 
 @onready var ui = $Ui
-@onready var card = $Ui/Card
-@onready var list = $Ui/Rows
-@onready var cursor = $Ui/Rows/Cursor
-@onready var settings = get_node_or_null("/root/Set")
+@onready var stage = $Ui/Stage
+@onready var panel = $Ui/Stage/Panel
+@onready var title_ui = $Ui/Stage/Title
+@onready var shaft = $Ui/Stage/Shaft
+@onready var corners = $Ui/Stage/Pick
+var settings = Set
 
 func _ready():
 	ui.resized.connect(place)
+	title_ui.get_node("quit").visible = not OS.has_feature("web")
+	for branch in [title_ui, panel.get_node("pause"), panel.get_node("settings"), panel.get_node("controls"), panel.get_node("credits"), panel.get_node("death")]:
+		for b in branch.get_children():
+			if not b is Button:
+				continue
+			b.mouse_entered.connect(hover.bind(b))
+			b.button_down.connect(push.bind(b))
+			b.button_up.connect(release)
+			b.pressed.connect(activate.bind(b))
+			var value = b.get_node_or_null("Value")
+			if value is HSlider:
+				value.set_value_no_signal(settings.get(b.get_meta("action")))
+				readout(b, value.value)
+				value.value_changed.connect(change.bind(b))
+				value.drag_started.connect(push.bind(b))
+				value.drag_ended.connect(func(_changed): release())
+			elif value is CheckBox:
+				value.set_pressed_no_signal(settings.get(b.get_meta("action")))
+				value.toggled.connect(change.bind(b))
+				value.button_down.connect(push.bind(b))
+				value.button_up.connect(release)
+			if value:
+				value.mouse_entered.connect(hover.bind(b))
+	place()
+
+func place():
+	var fit = minf(ui.size.x / 1280.0, ui.size.y / 720.0)
+	stage.scale = Vector2.ONE * maxf(0.01, fit)
+	stage.position = ((ui.size - Vector2(1280, 720) * fit) * 0.5).round()
+	if is_open:
+		move_pick(false)
 
 func title():
 	playing = false
 	thaw()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	shaft.park()
 	show_page("title")
 
 func hide_title():
 	close()
 	playing = true
-	lost = 0.0
 
 func pause():
-	if is_open:
+	if is_open or not playing:
 		return
-	playing = true
-	paused_here = not get_tree().paused
-	get_tree().paused = true
-	if settings:
-		settings.muffle(true)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	pause_tree()
+	settings.muffle(true)
 	Snd.play("window")
 	show_page("pause")
 
-func dead(text):
-	if page == "death" and is_open:
-		await got_up
-		return
-	if not get_tree().paused:
-		paused_here = true
+func pause_tree():
+	paused_here = paused_here or not get_tree().paused
+	if bound:
+		bound.set_process(false)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	$Ui/Death/Line.text = text
+
+func dead(words):
+	pause_tree()
+	panel.get_node("death/Line").text = words
+	Snd.play("window")
 	show_page("death")
-	var helmet = $Ui/Death/Helmet
-	helmet.position = Vector2(0, -60)
-	helmet.rotation = 0.0
-	if moving():
-		helmet.position = Vector2(-10, -73)
-		helmet.rotation = -0.2
-		var t = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.tween_property(helmet, "position", Vector2(0, -60), 0.22)
-		t.tween_property(helmet, "rotation", 0.0, 0.22)
 	await got_up
 
 func thaw():
 	if paused_here:
 		get_tree().paused = false
 		paused_here = false
-	if settings:
-		settings.muffle(false)
+	if bound:
+		bound.set_process(true)
+	settings.muffle(false)
 
 func close():
 	is_open = false
 	page = ""
 	ui.hide()
+	shaft.hide()
+	shaft.get_node("Dark").hide()
 	thaw()
+	if bound:
+		bound.set_process_input(true)
 
 func moving():
-	return not settings or not settings.reduce_motion
+	return not settings.reduce_motion
 
 func show_page(which):
 	var old = page
 	page = which
 	is_open = true
+	if bound:
+		bound.set_process_input(false)
 	if page in ["title", "pause"]:
 		home = page
-	if slide:
-		slide.kill()
-	if nudge:
-		nudge.kill()
-	for item in items:
-		item.hide()
-		item.queue_free()
-	items.clear()
-	rows.clear()
-	sel = 0
-	drift = 0.0
+	$Motion.stop()
+	$Spark.stop()
+	panel.position = Vector2(76, 76)
+	panel.modulate = Color.WHITE
+	var on_title = page == "title"
+	shaft.visible = home == "title"
+	shaft.get_node("Dark").visible = shaft.visible
+	title_ui.visible = on_title
+	panel.visible = not on_title
+	$Ui/Shade.visible = not on_title
 	ui.show()
-	$Ui/Title.visible = page == "title"
-	$Ui/Death.visible = page == "death"
-	card.visible = page not in ["title", "death"]
-	cursor.visible = page != "death"
-	$Ui/Dim.color = Color.BLACK if page == "death" else Color(0.02, 0.012, 0.059, 0.67 if home == "title" else 0.54)
-	$Ui/Title/Logo/Lit.visible = true
+	for p in ["pause", "settings", "controls", "credits", "death"]:
+		panel.get_node(p).visible = page == p
+	panel.get_node("pause/Row1").disabled = not can_restart
+	rows.clear()
+	var list = title_ui if on_title else panel.get_node(page)
+	for b in list.get_children():
+		if b is Button and b.visible:
+			rows.append(b)
+	sel = 0
+	ember = 1.0
+	corners.hide()
+	if moving() and not on_title:
+		$Motion.play("death" if page == "death" else "open")
+	elif page == "death":
+		panel.get_node("death/Helmet").position = Vector2(490, 124)
+		panel.get_node("death/Helmet").rotation = 0
+	if on_title or old == "title":
+		shaft.park()
+	move_pick(false)
+	paint_rows()
 
-	match page:
-		"title":
-			row("start", &"start", 0)
-			row("settings", &"settings", 54)
-			row("credits", &"credits", 108)
-			if not OS.has_feature("web"):
-				row("quit", &"quit", 162)
-		"pause":
-			heading("paused")
-			row("resume", &"resume", 78)
-			row("restart room", &"restart_room", 147)
-			row("settings", &"settings", 216)
-			row("controls", &"controls", 285)
-			row("quit to title", &"to_title", 354)
-		"settings":
-			heading("settings")
-			setting("music", "music", 76, 0.0, 1.0)
-			setting("sound", "sfx", 124, 0.0, 1.0)
-			setting("mouse sensitivity", "mouse", 172, 0.5, 2.0)
-			setting("text speed", "text_speed", 220, 0.5, 2.0)
-			setting("screen shake", "shake", 268)
-			setting("reduce motion", "reduce_motion", 316)
-			setting("fullscreen", "fullscreen", 364)
-			row("back", &"back", 429)
-		"controls":
-			heading("controls")
-			caps("move", ["W", "A", "S", "D"], 85)
-			caps("jump / drop", ["Space"], 151)
-			caps("hit", ["Click", "J"], 217)
-			caps("pause", ["Esc"], 283)
-			row("back", &"back", 429)
-		"credits":
-			heading("credits")
-			var body = label_at(CREDITS, Vector2(18, 70), Vector2(404, 348), 20)
-			body.add_theme_constant_override("line_spacing", 2)
-			row("back", &"back", 429)
-	place()
-	select(0, false)
-	if page == "pause" and old.is_empty() and moving():
-		drift = 64.0
-		slide = create_tween()
-		slide.tween_property(self, "drift", 0.0, 0.31).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		place()
-
-func place():
-	card.position.y = (ui.size.y - card.size.y) * 0.5 + roundf(drift)
-	if page == "title":
-		list.position = $Ui/Title.position + Vector2(0, 114)
-	else:
-		list.position = card.position + Vector2(54, 0)
-
-func label_at(words, at, dims, px):
-	var label = Label.new()
-	label.text = words
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.position = at
-	label.size = dims
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", px)
-	label.add_theme_color_override("font_color", PAPER)
-	list.add_child(label)
-	items.append(label)
-	return label
-
-func heading(words):
-	var label = label_at(words, Vector2(18, 26), Vector2(350, 42), 34)
-	label.add_theme_color_override("font_color", AMBER)
-
-func patch(parent, tex, at, dims, margin):
-	var pic = NinePatchRect.new()
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pic.position = at
-	pic.scale = Vector2(3, 3)
-	pic.size = dims / 3.0
-	pic.texture = tex
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		pic.set_patch_margin(side, margin)
-	parent.add_child(pic)
-	return pic
-
-func row(words, action, y, height = 48):
-	var b = Button.new()
-	b.position = Vector2(0, y)
-	b.size = Vector2(420, height)
-	b.focus_mode = Control.FOCUS_NONE
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-	for style in ["normal", "hover", "pressed", "focus", "disabled"]:
-		b.add_theme_stylebox_override(style, StyleBoxEmpty.new())
-	list.add_child(b)
-	items.append(b)
-	var strip = patch(b, PICKED, Vector2.ZERO, b.size, 8)
-	var label = Label.new()
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.position = Vector2(18, 0)
-	label.size = Vector2(260, height)
-	label.text = words
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", 27)
-	b.add_child(label)
-	var index = rows.size()
-	rows.append({"button": b, "strip": strip, "label": label, "action": action, "y": y, "widget": null})
-	b.mouse_entered.connect(select.bind(index))
-	b.pressed.connect(activate.bind(index))
-	return b
-
-func setting(words, key, y, lo = 0.0, hi = 0.0):
-	var b = row(words, key, y, 45)
-	if not settings:
-		return
-	var index = rows.size() - 1
-	var widget
-	if hi > lo:
-		widget = HSlider.new()
-		widget.position = Vector2(246, 5)
-		widget.scale = Vector2(3, 3)
-		widget.size = Vector2(50, 12)
-		widget.min_value = lo
-		widget.max_value = hi
-		widget.step = 0.05
-		widget.value = settings.get(key)
-		widget.scrollable = false
-		var track = StyleBoxTexture.new()
-		track.texture = TRACK
-		track.content_margin_top = 4
-		track.content_margin_bottom = 4
-		widget.add_theme_stylebox_override("slider", track)
-		widget.add_theme_stylebox_override("grabber_area", StyleBoxEmpty.new())
-		widget.add_theme_stylebox_override("grabber_area_highlight", StyleBoxEmpty.new())
-		widget.add_theme_icon_override("grabber", KNOB)
-		widget.add_theme_icon_override("grabber_highlight", KNOB)
-		widget.value_changed.connect(change.bind(index))
-	else:
-		widget = CheckBox.new()
-		widget.position = Vector2(354, 2)
-		widget.scale = Vector2(3, 3)
-		widget.size = Vector2(14, 14)
-		for style in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
-			widget.add_theme_stylebox_override(style, StyleBoxEmpty.new())
-		widget.add_theme_icon_override("checked", ON)
-		widget.add_theme_icon_override("unchecked", OFF)
-		widget.button_pressed = settings.get(key)
-		widget.toggled.connect(change.bind(index))
-	widget.focus_mode = Control.FOCUS_NONE
-	widget.mouse_entered.connect(select.bind(index))
-	b.add_child(widget)
-	rows[index].widget = widget
-
-func caps(words, keys, y):
-	label_at(words, Vector2(18, y + 12), Vector2(164, 36), 25)
-	var x = 165
-	for key in keys:
-		var w = 57 if key.length() == 1 else 96
-		var pic = patch(list, KEYCAP, Vector2(x, y), Vector2(w, 51), 7)
-		items.append(pic)
-		var label = label_at(key, Vector2(x, y), Vector2(w, 48), 22)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		x += w + 6
+func hover(b):
+	var index = rows.find(b)
+	if index >= 0:
+		select(index)
 
 func select(index, sound = true):
+	index = wrapi(index, 0, rows.size())
+	if sel == index:
+		return
+	sel = index
+	if sound:
+		Snd.play("move")
+		if moving():
+			$Spark.stop()
+			$Spark.play("spark")
+	move_pick(moving())
+	paint_rows()
+
+func move_pick(move):
 	if rows.is_empty():
 		return
-	index = wrapi(index, 0, rows.size())
-	if index != sel and sound:
-		Snd.play("move")
-	sel = index
-	if nudge:
-		nudge.kill()
-	if moving() and sound:
-		nudge = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	for i in rows.size():
-		var r = rows[i]
-		r.strip.visible = i == sel and page != "title"
-		r.label.modulate = AMBER if i == sel else Color.WHITE
-		var x = 4.0 if i == sel and moving() else 0.0
-		if moving() and sound:
-			nudge.tween_property(r.button, "position:x", x, 0.17)
-		else:
-			r.button.position.x = x
-	cursor.position = Vector2(-17, rows[sel].y + rows[sel].button.size.y * 0.5)
+	var b = rows[sel]
+	var at = title_ui.position if page == "title" else panel.position
+	var rect = Rect2(at + b.position, b.size)
+	corners.follow(rect.grow(2), b.disabled, move)
 
-func change(value, index):
-	select(index, false)
-	settings.change(rows[index].action, value)
+func paint_rows():
+	for i in rows.size():
+		var b = rows[i]
+		var ink = Color("797386") if b.disabled else PAPER
+		if page == "title":
+			var light = shaft.lit(b.position + Vector2(140, 12))
+			ink = Color("696176").lerp(ink, light)
+			var lit_ink = Color("c7a789").lerp(AMBER, light)
+			if i == sel:
+				ink = ink.lerp(lit_ink, ember)
+		elif i == sel and not b.disabled:
+			ink = ink.lerp(AMBER, ember)
+		if b.is_pressed():
+			ink = Color("f2a63b")
+		if paint.get(b) == ink:
+			continue
+		paint[b] = ink
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+			b.add_theme_color_override(state, ink)
+
+func push(b):
+	hover(b)
+	if not b.disabled:
+		corners.press("down", moving())
+
+func release():
+	corners.press("release", moving())
+
+func readout(b, value):
+	var out = b.get_node_or_null("Readout")
+	if out:
+		out.text = "%d%%" % roundi(value * 100.0)
+
+func change(value, b):
+	readout(b, value)
+	settings.change(b.get_meta("action"), value)
 	Snd.play("pick")
 	if not moving():
-		select(index, false)
+		corners.press("", false)
+		ember = 1.0
 
-func activate(index):
-	select(index, false)
-	var r = rows[index]
-	if r.widget is CheckBox:
-		r.widget.button_pressed = not r.widget.button_pressed
+func activate(b):
+	if b.disabled:
 		return
-	if r.widget is HSlider:
+	hover(b)
+	var widget = b.get_node_or_null("Value")
+	if widget is CheckBox:
+		widget.button_pressed = not widget.button_pressed
+		return
+	if widget is HSlider:
 		return
 	Snd.play("pick")
-	match r.action:
-		&"start":
+	match b.get_meta("action"):
+		"start":
 			hide_title()
 			capture()
 			start.emit()
-		&"resume":
+		"resume":
 			close()
 			capture()
 			resume.emit()
-		&"restart_room":
+		"restart_room":
 			close()
 			capture()
 			restart_room.emit()
-		&"to_title":
+		"to_title":
 			title()
 			to_title.emit()
-		&"settings", &"controls", &"credits":
+		"settings", "controls", "credits":
 			Snd.play("window")
-			show_page(str(r.action))
-		&"back":
-			show_page(home)
-		&"quit":
+			show_page(b.get_meta("action"))
+		"back":
+			back()
+		"get_up":
+			close()
+			capture()
+			got_up.emit()
+		"quit":
 			get_tree().quit()
 
 func capture():
 	lost = 0.0
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if OS.has_feature("web") and settings and settings.fullscreen:
-		settings.apply_screen()
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if OS.has_feature("web") and settings.fullscreen:
+			settings.apply_screen()
 
 func back():
 	match page:
 		"pause":
-			activate(0)
+			activate(rows[0])
 		"settings", "controls", "credits":
 			Snd.play("next")
 			show_page(home)
@@ -377,36 +283,38 @@ func _input(e):
 	var key = 0
 	if e is InputEventKey and e.pressed and not e.echo:
 		key = e.keycode if e.keycode != 0 else e.physical_keycode
-	var click = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
 	if not is_open:
 		if playing and key == KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 			pause()
 		return
-	if page == "death":
-		if key == KEY_SPACE or key == KEY_ENTER or click:
-			get_viewport().set_input_as_handled()
-			Snd.play("next")
-			close()
-			playing = true
-			capture()
-			got_up.emit()
+	if $Loading.visible:
+		get_viewport().set_input_as_handled()
 		return
-	if e is InputEventMouseButton and e.pressed:
-		if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+	if page == "title" and e is InputEventMouse:
+		var at = stage.get_global_transform().affine_inverse() * e.position
+		if e is InputEventMouseMotion:
+			shaft.steer(at)
+		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and shaft.click(at):
 			get_viewport().set_input_as_handled()
-			select(sel + (-1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1))
+			return
+	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		select(sel + (-1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1))
+		get_viewport().set_input_as_handled()
 	if key == 0:
 		return
 	get_viewport().set_input_as_handled()
 	if key == KEY_ESCAPE:
 		back()
 	elif key in [KEY_UP, KEY_DOWN, KEY_W, KEY_S, KEY_TAB]:
+		if page == "title":
+			shaft.park()
 		select(sel + (-1 if key in [KEY_UP, KEY_W] or (key == KEY_TAB and e.shift_pressed) else 1))
-	elif key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
-		activate(sel)
+	elif key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or (page == "death" and key == KEY_R):
+		corners.press("press", moving())
+		activate(rows[sel])
 	elif key in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D]:
-		var widget = rows[sel].widget
+		var widget = rows[sel].get_node_or_null("Value")
 		if widget is HSlider:
 			widget.value += widget.step * (-1 if key in [KEY_LEFT, KEY_A] else 1)
 		elif widget is CheckBox:
@@ -419,11 +327,11 @@ func _process(dt):
 			if lost > 0.28:
 				pause()
 		return
-	clock += dt
-	if slide and slide.is_running():
-		place()
-	elif drift == 0.0 and card.visible:
-		place()
-	cursor.frame = int(clock * 6.0) % 3 if moving() else 0
+	$Ui/Shade.color.a = 1.0 if settings.reduce_transparency else 0.745
+	shaft.still = not moving()
 	if page == "title":
-		$Ui/Title/Logo/Lit.visible = not moving() or fmod(clock, 3.7) < 3.43 or fmod(clock, 3.7) > 3.57
+		var lit_title = shaft.lit(Vector2(348, 249))
+		title_ui.get_node("Name").modulate = Color("b4a1ba").lerp(Color("ffedca"), lit_title)
+	paint_rows()
+	if $Motion.current_animation in ["open", "death"]:
+		move_pick(false)

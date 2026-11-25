@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://top/coin.gd" id="script"]
+[ext_resource type="SpriteFrames" path="res://top/things.tres" id="art"]
+
+[node name="Coin" type="Node2D"]
+z_index = 2
+script = ExtResource("script")
+
+[node name="Art" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("art")
+animation = &"coin"

@@ -1,0 +1,738 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://chunk.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://lamp.tscn" id="r2"]
+[ext_resource type="Material" path="res://tex/moss.tres" id="r3"]
+[ext_resource type="Texture2D" path="res://tex/outside.png" id="r4"]
+[ext_resource type="Texture2D" path="res://tex/door_painting.png" id="r5"]
+[ext_resource type="Texture2D" path="res://sprites/wick.png" id="r6"]
+[ext_resource type="Material" path="res://tex/brass.tres" id="r7"]
+[ext_resource type="SpriteFrames" path="res://sprites/pike.tres" id="r8"]
+[ext_resource type="Script" path="res://pic.gd" id="r9"]
+[ext_resource type="SpriteFrames" path="res://sprites/ida.tres" id="r10"]
+[ext_resource type="SpriteFrames" path="res://sprites/hanne.tres" id="r11"]
+[ext_resource type="Script" path="res://spot.gd" id="r12"]
+[ext_resource type="Script" path="res://rooms/way_out.gd" id="r13"]
+
+[sub_resource type="QuadMesh" id="s1"]
+size = Vector2(4, 0.6667)
+
+[sub_resource type="QuadMesh" id="s2"]
+size = Vector2(4.2, 0.6667)
+
+[sub_resource type="QuadMesh" id="s3"]
+size = Vector2(2.2, 0.6667)
+
+[sub_resource type="QuadMesh" id="s4"]
+size = Vector2(3.4, 0.6667)
+
+[sub_resource type="QuadMesh" id="s5"]
+size = Vector2(2, 0.6667)
+
+[sub_resource type="QuadMesh" id="s6"]
+size = Vector2(2.8, 0.6667)
+
+[sub_resource type="BoxShape3D" id="s7"]
+size = Vector3(40, 19, 0.6)
+
+[sub_resource type="QuadMesh" id="s8"]
+size = Vector2(16, 12)
+
+[sub_resource type="StandardMaterial3D" id="s9"]
+shading_mode = 0
+albedo_texture = ExtResource("r4")
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="s10"]
+size = Vector3(0.05, 0.6, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="s11"]
+shading_mode = 0
+albedo_color = Color(0.55, 0.66, 0.9, 1)
+
+[sub_resource type="QuadMesh" id="s12"]
+size = Vector2(2.5, 3.5)
+
+[sub_resource type="StandardMaterial3D" id="s13"]
+albedo_texture = ExtResource("r5")
+texture_filter = 0
+
+[sub_resource type="AtlasTexture" id="s14"]
+atlas = ExtResource("r6")
+region = Rect2(0, 0, 40, 44)
+
+[sub_resource type="CylinderMesh" id="s15"]
+top_radius = 0.28
+bottom_radius = 0.28
+height = 0.8
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="s16"]
+albedo_color = Color(0.21, 0.66, 0.93, 1)
+emission_enabled = true
+emission = Color(0.12, 0.45, 0.8, 1)
+texture_filter = 0
+
+[sub_resource type="CylinderMesh" id="s17"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.16
+radial_segments = 8
+
+[sub_resource type="BoxShape3D" id="s18"]
+size = Vector3(2.6, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="s19"]
+size = Vector3(2, 6, 5)
+
+[sub_resource type="BoxShape3D" id="s20"]
+size = Vector3(3, 4, 1.5)
+
+[sub_resource type="Animation" id="s21"]
+resource_name = "door_comes_back"
+length = 2.0
+tracks/0/type = "method"
+tracks/0/path = NodePath("/root/Snd")
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.95, 1.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"values": [{
+"args": ["crystal"],
+"method": &"play"
+}, {
+"args": ["click"],
+"method": &"play"
+}, {
+"args": ["click", 1.15],
+"method": &"play"
+}, {
+"args": ["deep"],
+"method": &"play"
+}]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("painting:visible")
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="AnimationLibrary" id="s22"]
+_data = {
+"door_comes_back": SubResource("s21")
+}
+
+[node name="way_out" type="Node3D"]
+script = ExtResource("r13")
+flat = true
+tune = "halls"
+goal = "cell in the door"
+left_end = -6.0
+right_end = 30.0
+low = -1.5
+
+[node name="stone" type="Node3D" parent="."]
+
+[node name="ground" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -1.25, -0.75)
+size = Vector3(4, 2.5, 6.5)
+skin = "ground"
+
+[node name="cobble" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -2, -0.75)
+size = Vector3(8, 1, 6.5)
+skin = "cobble"
+
+[node name="trim" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, -0.75, -0.75)
+size = Vector3(0.3, 1.5, 6.5)
+skin = "trim"
+
+[node name="trim2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, -0.75, -0.75)
+size = Vector3(0.3, 1.5, 6.5)
+skin = "trim"
+
+[node name="ground2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, -1.25, -0.75)
+size = Vector3(17, 2.5, 6.5)
+skin = "ground"
+
+[node name="cobble2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.05, 0)
+size = Vector3(3.2, 0.1, 2.8)
+skin = "cobble"
+
+[node name="ground3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, -0.5, -0.75)
+size = Vector3(7, 4, 6.5)
+skin = "ground"
+
+[node name="trim3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.25, 0)
+size = Vector3(0.8, 0.5, 4.4)
+skin = "trim"
+
+[node name="trim4" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 0.5, 0)
+size = Vector3(0.8, 1, 4.4)
+skin = "trim"
+
+[node name="trim5" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0.75, 0)
+size = Vector3(0.8, 1.5, 4.4)
+skin = "trim"
+
+[node name="wall" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 6.25, -0.75)
+size = Vector3(1, 17.5, 8.5)
+
+[node name="big" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 10.75, -0.75)
+size = Vector3(1.5, 8.5, 8.5)
+skin = "big"
+
+[node name="wall2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.25, 9.75, -0.75)
+size = Vector3(25.5, 1.5, 8.5)
+
+[node name="wall3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.75, 4, -0.75)
+size = Vector3(1.5, 13, 8.5)
+
+[node name="iron" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.85, 3.5, 0)
+size = Vector3(0.3, 4, 4)
+skin = "iron"
+
+[node name="trim6" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.75, 5.75, 0)
+size = Vector3(0.5, 0.5, 4.4)
+skin = "trim"
+
+[node name="wall4" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5.75, -4.5)
+size = Vector3(9, 16.5, 1)
+
+[node name="wall5" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2, -4.5)
+size = Vector3(1.5, 9, 1)
+
+[node name="wall6" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.75, 3.25, -4.5)
+size = Vector3(20.5, 11.5, 1)
+
+[node name="wall7" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, -0.5, -4.5)
+size = Vector3(2.5, 4, 1)
+
+[node name="wall8" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 7, -4.5)
+size = Vector3(2.5, 4, 1)
+
+[node name="wall9" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.75, 3.25, -4.5)
+size = Vector3(2.5, 11.5, 1)
+
+[node name="iron2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 7, -3.6)
+size = Vector3(0.8, 14, 0.8)
+skin = "iron"
+
+[node name="iron3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 10.25, -3.6)
+size = Vector3(0.8, 7.5, 0.8)
+skin = "iron"
+
+[node name="iron4" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 6.8, -3.5)
+size = Vector3(7.2, 0.6, 1)
+skin = "iron"
+
+[node name="iron5" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 10.75, -3.6)
+size = Vector3(7.2, 0.5, 0.8)
+skin = "iron"
+
+[node name="iron6" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 10.1, -0.5)
+size = Vector3(1.2, 2.2, 1.4)
+skin = "iron"
+
+[node name="iron7" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 12.6, -0.5)
+size = Vector3(0.2, 2.8, 0.2)
+skin = "iron"
+
+[node name="trim7" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, -1.25, -3.3)
+size = Vector3(1.4, 0.5, 1.4)
+skin = "trim"
+
+[node name="pillar" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 2.75, -3.4)
+size = Vector3(1.2, 7.5, 1.2)
+skin = "pillar"
+
+[node name="trim8" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0.25, -3.3)
+size = Vector3(1.4, 0.5, 1.4)
+skin = "trim"
+
+[node name="pillar2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 4.45, -3.4)
+size = Vector3(1, 7.9, 1.2)
+skin = "pillar"
+
+[node name="trim9" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 8.7, -3.3)
+size = Vector3(1.4, 0.6, 1.4)
+skin = "trim"
+
+[node name="trim10" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 0.25, -3.3)
+size = Vector3(1.4, 0.5, 1.4)
+skin = "trim"
+
+[node name="pillar3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 4.45, -3.4)
+size = Vector3(1, 7.9, 1.2)
+skin = "pillar"
+
+[node name="trim11" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 8.7, -3.3)
+size = Vector3(1.4, 0.6, 1.4)
+skin = "trim"
+
+[node name="trim12" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1, 1.75, -3.3)
+size = Vector3(1.4, 0.5, 1.4)
+skin = "trim"
+
+[node name="pillar4" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1, 5.2, -3.4)
+size = Vector3(1, 6.4, 1.2)
+skin = "pillar"
+
+[node name="trim13" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1, 8.7, -3.3)
+size = Vector3(1.4, 0.6, 1.4)
+skin = "trim"
+
+[node name="trim14" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 1.75, -3.3)
+size = Vector3(1.4, 0.5, 1.4)
+skin = "trim"
+
+[node name="pillar5" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 5.2, -3.4)
+size = Vector3(1, 6.4, 1.2)
+skin = "pillar"
+
+[node name="trim15" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 8.7, -3.3)
+size = Vector3(1.4, 0.6, 1.4)
+skin = "trim"
+
+[node name="trim16" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1.55, -3.7)
+size = Vector3(5.9, 0.3, 0.6)
+skin = "trim"
+
+[node name="big2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.35, 8.2, -3.65)
+size = Vector3(5.7, 1.6, 0.7)
+skin = "big"
+
+[node name="trim17" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.95, -3.65)
+size = Vector3(1, 0.9, 0.7)
+skin = "trim"
+
+[node name="trim18" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 6.95, -3.65)
+size = Vector3(1, 0.9, 0.7)
+skin = "trim"
+
+[node name="trim19" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 1.55, -3.7)
+size = Vector3(8, 0.3, 0.6)
+skin = "trim"
+
+[node name="big3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 8.2, -3.65)
+size = Vector3(8, 1.6, 0.7)
+skin = "big"
+
+[node name="trim20" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 6.95, -3.65)
+size = Vector3(1, 0.9, 0.7)
+skin = "trim"
+
+[node name="trim21" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.7, 6.95, -3.65)
+size = Vector3(1, 0.9, 0.7)
+skin = "trim"
+
+[node name="wood" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 3.2, -3.85)
+size = Vector3(3.2, 2, 0.3)
+skin = "wood"
+
+[node name="big4" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.9, 8.2, -3.65)
+size = Vector3(3.4, 1.6, 0.7)
+skin = "big"
+
+[node name="trim22" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 3.35, -3.6)
+size = Vector3(0.4, 3.7, 0.8)
+skin = "trim"
+
+[node name="trim23" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.75, 3.35, -3.6)
+size = Vector3(0.5, 3.7, 0.8)
+skin = "trim"
+
+[node name="big5" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.3, 5.6, -3.55)
+size = Vector3(3.4, 0.8, 0.9)
+skin = "big"
+
+[node name="trim24" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 6.3, -3.65)
+size = Vector3(2.5, 0.6, 0.7)
+skin = "trim"
+
+[node name="iron8" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 6.2, -1.7)
+size = Vector3(8, 0.4, 3)
+skin = "iron"
+
+[node name="iron9" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 5.8, -2.2)
+size = Vector3(0.4, 0.4, 3.6)
+skin = "iron"
+
+[node name="iron10" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 5.8, -2.2)
+size = Vector3(0.4, 0.4, 3.6)
+skin = "iron"
+
+[node name="iron11" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 7.7, -0.4)
+size = Vector3(0.2, 2.6, 0.2)
+skin = "iron"
+
+[node name="iron12" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.7, 7.7, -0.4)
+size = Vector3(0.2, 2.6, 0.2)
+skin = "iron"
+
+[node name="iron13" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.475, 6.625, -0.3)
+size = Vector3(0.15, 0.45, 0.2)
+skin = "iron"
+
+[node name="iron14" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.175, 6.625, -0.3)
+size = Vector3(0.15, 0.45, 0.2)
+skin = "iron"
+
+[node name="iron15" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.875, 6.625, -0.3)
+size = Vector3(0.15, 0.45, 0.2)
+skin = "iron"
+
+[node name="wood2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.7, -2.5)
+size = Vector3(1.6, 1.4, 1.4)
+skin = "wood"
+
+[node name="wood3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.9, -2.5)
+size = Vector3(1.2, 1, 1.2)
+skin = "wood"
+
+[node name="wood4" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.2, 0.5, -2.4)
+size = Vector3(1.2, 1, 1.2)
+skin = "wood"
+
+[node name="big6" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 8.7, -0.75)
+size = Vector3(0.6, 0.6, 6.5)
+skin = "big"
+
+[node name="big7" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 8.7, -0.75)
+size = Vector3(0.6, 0.6, 6.5)
+skin = "big"
+
+[node name="big8" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 8.7, -0.75)
+size = Vector3(0.6, 0.6, 6.5)
+skin = "big"
+
+[node name="big9" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.3, 8.7, -0.75)
+size = Vector3(0.6, 0.6, 6.5)
+skin = "big"
+
+[node name="iron16" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 5.3, -0.5)
+size = Vector3(0.12, 1.4, 0.12)
+skin = "iron"
+
+[node name="cable" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 10.625, -2.6)
+size = Vector3(0.1, 6.75, 0.1)
+skin = "iron"
+solid = false
+
+[node name="cable2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 7.225, -2.1)
+size = Vector3(0.1, 3.55, 0.1)
+skin = "iron"
+solid = false
+
+[node name="cable3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 5.325, -2.1)
+size = Vector3(0.1, 1.35, 0.1)
+skin = "iron"
+solid = false
+
+[node name="cable4" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 7.625, -2.1)
+size = Vector3(0.1, 2.75, 0.1)
+skin = "iron"
+solid = false
+
+[node name="path" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 1.2, -7.5)
+size = Vector3(4.5, 0.6, 5)
+skin = "cobble"
+
+[node name="side" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.8, 4, -7.01)
+size = Vector3(1.6, 8, 3.98)
+dark = 0.5
+
+[node name="side2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 4, -7.01)
+size = Vector3(1.6, 8, 3.98)
+dark = 0.5
+
+[node name="lamp" parent="." instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 6.85, -2.6)
+cable = 0.1
+power = 3.6
+far = 6.6
+
+[node name="lamp2" parent="." instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 5.05, -2.1)
+cable = 0.1
+power = 3.6
+far = 6.6
+
+[node name="lamp3" parent="." instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 4.25, -2.1)
+cable = 0.1
+power = 3.6
+far = 6.6
+
+[node name="lamp4" parent="." instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 5.85, -2.1)
+cable = 0.1
+power = 3.6
+far = 6.6
+
+[node name="moss" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.3, -3.96)
+cast_shadow = 0
+mesh = SubResource("s1")
+material_override = ExtResource("r3")
+
+[node name="moss2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.3, -3.96)
+cast_shadow = 0
+mesh = SubResource("s2")
+material_override = ExtResource("r3")
+
+[node name="moss3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0.3, -3.96)
+cast_shadow = 0
+mesh = SubResource("s3")
+material_override = ExtResource("r3")
+
+[node name="moss4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 0.3, -3.96)
+cast_shadow = 0
+mesh = SubResource("s3")
+material_override = ExtResource("r3")
+
+[node name="moss5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, -1.2, -3.96)
+cast_shadow = 0
+mesh = SubResource("s4")
+material_override = ExtResource("r3")
+
+[node name="moss6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.8, -3.96)
+cast_shadow = 0
+mesh = SubResource("s5")
+material_override = ExtResource("r3")
+
+[node name="moss7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 0.3, -3.96)
+cast_shadow = 0
+mesh = SubResource("s6")
+material_override = ExtResource("r3")
+
+[node name="edge" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 6.5, 2.9)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="edge"]
+shape = SubResource("s7")
+
+[node name="sky" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.2, 5, -13)
+mesh = SubResource("s8")
+material_override = SubResource("s9")
+
+[node name="rain" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.2, 8, -8)
+amount = 90
+lifetime = 0.8
+mesh = SubResource("s10")
+material_override = SubResource("s11")
+emission_shape = 3
+emission_box_extents = Vector3(2, 0.2, 2)
+direction = Vector3(0, -1, 0)
+spread = 1.0
+initial_velocity_min = 10.0
+initial_velocity_max = 12.0
+
+[node name="slime_from" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
+
+[node name="look" type="Camera3D" parent="."]
+transform = Transform3D(0.8981, 0.0082, -0.4396, 0, 0.9998, 0.0187, 0.4397, -0.0168, 0.898, 21.5, 3.2, 4.6)
+fov = 50
+
+[node name="look_flat" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 4.2, 50)
+fov = 11
+
+[node name="spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 2, 0)
+
+[node name="socket" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 2, -3.7)
+
+[node name="painting" type="MeshInstance3D" parent="."]
+visible = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 3.25, -4.9)
+mesh = SubResource("s12")
+material_override = SubResource("s13")
+
+[node name="cell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3, 0)
+mesh = SubResource("s15")
+material_override = SubResource("s16")
+
+[node name="light" type="OmniLight3D" parent="cell"]
+light_color = Color(0.4, 0.75, 1, 1)
+light_energy = 1.4
+omni_range = 4.5
+
+[node name="cap1" type="MeshInstance3D" parent="cell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
+mesh = SubResource("s17")
+material_override = ExtResource("r7")
+
+[node name="cap2" type="MeshInstance3D" parent="cell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+mesh = SubResource("s17")
+material_override = ExtResource("r7")
+
+[node name="stop" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 3.3, -4.6)
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="stop"]
+shape = SubResource("s18")
+
+[node name="people" type="Node3D" parent="."]
+visible = false
+
+[node name="pike" type="AnimatedSprite3D" parent="people"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 0, -1.2)
+offset = Vector2(0, 86)
+pixel_size = 0.0416667
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("r8")
+animation = &"idle"
+autoplay = "idle"
+flip_h = false
+script = ExtResource("r9")
+
+[node name="ida" type="AnimatedSprite3D" parent="people"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, 1.5, -1)
+offset = Vector2(0, 28)
+pixel_size = 0.0416667
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("r10")
+animation = &"idle"
+autoplay = "idle"
+flip_h = false
+script = ExtResource("r9")
+
+[node name="hanne" type="AnimatedSprite3D" parent="people"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, 1.5, -2.4)
+offset = Vector2(0, 38)
+pixel_size = 0.0416667
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("r11")
+animation = &"idle"
+autoplay = "idle"
+flip_h = false
+script = ExtResource("r9")
+
+[node name="door_spot" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r12")
+kind = "cue"
+
+[node name="shape" type="CollisionShape3D" parent="door_spot"]
+shape = SubResource("s19")
+
+[node name="through" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.3, 3, -7.4)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("r12")
+kind = "cue"
+
+[node name="shape" type="CollisionShape3D" parent="through"]
+shape = SubResource("s20")
+
+[node name="anim" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("s22")
+}
+
+[connection signal="entered" from="door_spot" to="." method="_on_door_spot"]
+
+[connection signal="entered" from="through" to="." method="_on_through"]

@@ -1,25 +1,26 @@
 // rimmy hops in. click to attack is the only input
 // brake the helmet short of contact before the shout appears
-rimmy shock: [shake][big]WAIT WAIT DON'T HIT ME ><[/big][/shake]
-rimmy scared: i'm a good slime i swear
+rimmy shock: [shake][big]WAIIT WAIT DONT HIT ME ><[/big][/shake]
+rimmy scared: im a good slime i swear
 rimmy scared: purupuru
 rimmy ok: [drip]slurrp[/drip]
 helmet ok: do i have to do the noise back
-rimmy flat: please don't
+rimmy flat: pls dont
 @cue door
 sys: fall caught
 sys: [glitch]exit depth suspended[/glitch]
 helmet ok: did i just break outside
-rimmy ok: door went flat. spent the mana catching you
-rimmy ok: auditor takes whatever we can't pay for. people too
-rimmy ok: beat pike, win a cell, put it in the door
+rimmy ok: door went flat cuz it spent the mana catching u
+rimmy ok: auditor takes whatever we cant pay for
+rimmy flat: [p=0.3]like people
+rimmy ok: so we beat pike, win a cell, stick it in the door
 ? why'd you wake me > heavy
 ? couldn't you fight him > soup
 # heavy
-rimmy smug: i asked for something heavy. sorry if that's personal
+rimmy smug: asked for smth heavy sorry if thats personal
 -> bounce
 # soup
 rimmy flat: last time he got me off his boot with bread
 # bounce
-rimmy ok: hold space while you fall. let go on landing
-rimmy happy: get it right and you'll go up higher
+rimmy ok: hold space while u fall, let go as u land
+rimmy happy: get it right and u go up higher

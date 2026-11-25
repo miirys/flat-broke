@@ -2,6 +2,7 @@ extends Control
 
 signal spoke(on)
 signal slammed
+signal accent(tag)
 
 const FONT = preload("res://fonts/PixelifySans-Medium.ttf")
 const TAGS = ["shake", "wave", "drip", "big", "small", "glitch", "gold", "red", "cold", "slam", "i"]
@@ -10,7 +11,8 @@ const BLUE = Color("36a9ee")
 const ICE = Color("7fd4ff")
 const GOLD = Color("fff2b8")
 const RED = Color("ef8f8f")
-const STEP = 38
+const STEP = 35
+const ACCENTS = ["slam", "drip", "cold", "shake"]
 
 var pages = []
 var glyphs = []
@@ -55,7 +57,7 @@ func put(words):
 			pages.append(page)
 			page = []
 			row = 0
-		g.at = Vector2(roundf(x), 32 + row * STEP)
+		g.at = Vector2(roundf(x), 29 + row * STEP)
 		page.append(g)
 		x += g.w
 		i += 1
@@ -86,7 +88,7 @@ func read_tags(words):
 					i = end + 1
 					continue
 		var c = words[i]
-		var px = 36 if "big" in tags else 21 if "small" in tags else 30
+		var px = 36 if "big" in tags else 21 if "small" in tags else 28
 		var width = FONT.get_char_size(c.unicode_at(0), px).x
 		tokens.append({"c": c, "tags": tags.duplicate(), "px": px, "w": width, "born": -1.0})
 		i += 1
@@ -106,9 +108,11 @@ func done():
 	return shown >= glyphs.size() and wait <= 0.0
 
 func finish():
-	for g in glyphs:
+	for i in range(shown, glyphs.size()):
+		var g = glyphs[i]
 		if g.has("tags"):
 			check_motion(g.tags)
+			feel(i)
 	shown = glyphs.size()
 	wait = 0.0
 	spoke.emit(false)
@@ -120,6 +124,15 @@ func check_motion(tags):
 			animated = true
 	if "slam" in tags or "big" in tags:
 		settle = clock + 0.24
+
+func feel(index):
+	var tags = glyphs[index].tags
+	var prev = glyphs[index - 1].get("tags", []) if index > 0 else []
+	for tag in ACCENTS:
+		if tag in tags and tag not in prev:
+			accent.emit(tag)
+			if tag == "slam":
+				slammed.emit()
 
 func tick(dt, speed, still):
 	var redraw = reduce != still
@@ -144,8 +157,7 @@ func tick(dt, speed, still):
 				wait += 0.055 if g.c == "," else 0.14
 			if "cold" in g.tags:
 				wait += 0.03
-			if "slam" in g.tags and (shown == 1 or "slam" not in glyphs[shown - 2].get("tags", [])):
-				slammed.emit()
+			feel(shown - 1)
 			if "drip" in g.tags and voice and not reduce and shown % 2 == 0:
 				drops.append({"at": g.at + Vector2(g.w * 0.5, 3), "fall": 0.0})
 	if reduce:

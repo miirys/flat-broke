@@ -1,0 +1,48 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontVariation" path="res://fonts/pixel_ui.tres" id="font"]
+[ext_resource type="Texture2D" path="res://ui/track.png" id="track"]
+[ext_resource type="Texture2D" path="res://ui/knob.png" id="knob"]
+[ext_resource type="Texture2D" path="res://ui/tick.png" id="off"]
+[ext_resource type="Texture2D" path="res://ui/ticked.png" id="on"]
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxEmpty" id="row"]
+content_margin_left = 18.0
+content_margin_right = 12.0
+
+[sub_resource type="StyleBoxTexture" id="rail"]
+texture = ExtResource("track")
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.4078, 0.3137, 0.3882, 1.0)
+
+[resource]
+default_font = ExtResource("font")
+default_font_size = 26
+Label/colors/font_color = Color(0.9098, 0.8627, 0.7843, 1.0)
+Button/colors/font_color = Color(0.9098, 0.8627, 0.7843, 1.0)
+Button/colors/font_hover_color = Color(1.0, 0.949, 0.7216, 1.0)
+Button/colors/font_pressed_color = Color(0.949, 0.651, 0.2314, 1.0)
+Button/colors/font_focus_color = Color(1.0, 0.949, 0.7216, 1.0)
+Button/colors/font_disabled_color = Color(0.4745, 0.451, 0.5255, 1.0)
+Button/styles/normal = SubResource("row")
+Button/styles/hover = SubResource("row")
+Button/styles/pressed = SubResource("row")
+Button/styles/focus = SubResource("row")
+Button/styles/disabled = SubResource("row")
+CheckBox/styles/normal = SubResource("empty")
+CheckBox/styles/hover = SubResource("empty")
+CheckBox/styles/pressed = SubResource("empty")
+CheckBox/styles/hover_pressed = SubResource("empty")
+CheckBox/styles/focus = SubResource("empty")
+CheckBox/styles/disabled = SubResource("empty")
+CheckBox/icons/checked = ExtResource("on")
+CheckBox/icons/unchecked = ExtResource("off")
+HSlider/icons/grabber = ExtResource("knob")
+HSlider/icons/grabber_highlight = ExtResource("knob")
+HSlider/styles/slider = SubResource("rail")
+HSlider/styles/grabber_area = SubResource("fill")
+HSlider/styles/grabber_area_highlight = SubResource("fill")

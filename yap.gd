@@ -5,20 +5,22 @@ signal more
 signal chose
 signal mashed
 
-const FONT = preload("res://fonts/PixelifySans-Medium.ttf")
-const STRIP = preload("res://ui/choice.png")
-const PICKED = preload("res://ui/picked.png")
+const CHOICE = preload("res://ui/choice.tscn")
 const FACES = {
 	"rimmy": preload("res://sprites/face_rimmy.png"),
 	"ida": preload("res://sprites/face_ida.png"),
 	"pike": preload("res://sprites/face_pike.png"),
-	"helmet": preload("res://sprites/face_helmet.png")
+	"helmet": preload("res://sprites/face_helmet.png"),
+	"hanne": preload("res://sprites/face_hanne.png"),
+	"auditor": preload("res://sprites/face_auditor.png")
 }
 const MOODS = {
 	"rimmy": ["ok", "smug", "scared", "happy", "flat", "shock"],
 	"ida": ["ok", "sad", "flat", "happy"],
 	"pike": ["ok", "taunt", "sad", "flat"],
-	"helmet": ["ok", "hot"]
+	"helmet": ["ok", "hot", "ouch", "sad", "happy"],
+	"hanne": ["ok", "smug", "happy", "sad", "mad", "shock", "huh", "tsun", "shy"],
+	"auditor": ["ok", "flat", "mad"]
 }
 
 var open = false
@@ -33,9 +35,7 @@ var words
 var arrow
 var reading = false
 var skip = 0.0
-var box_pop
-var face_hop
-var hit
+var pressed = -1
 var rows = []
 var sel = 0
 var left = 0.0
@@ -51,12 +51,13 @@ var note_count = 0
 @onready var face = $Ui/Line/Portrait/Face
 @onready var choices = $Ui/Line/Choices
 @onready var meter = $Ui/Line/Mash
-@onready var settings = get_node_or_null("/root/Set")
+var settings
+@onready var frame = $Ui/Line/Choices/Pick
 
 func _ready():
 	for w in [$Ui/Line/Words, $Ui/System/Words]:
 		w.spoke.connect(talk)
-		w.slammed.connect(slam)
+		w.accent.connect(accent)
 
 func say(key):
 	if open:
@@ -75,6 +76,7 @@ func say(key):
 			labels[s.substr(1).strip_edges()] = lines.size()
 		else:
 			lines.append(s)
+	settings = Set
 	open = true
 	ui.show()
 	who = ""
@@ -88,6 +90,7 @@ func say(key):
 				note += "\n" + system_text(lines[i])
 				i += 1
 			who = "sys"
+			name_notice(note)
 			await read(sys, note)
 		elif s.begins_with("@cue "):
 			cue.emit(s.substr(5).strip_edges())
@@ -118,6 +121,14 @@ func say(key):
 	open = false
 	here = []
 
+func name_notice(note):
+	var kind = "dungeon"
+	if "quest" in note:
+		kind = "quest"
+	elif "released" in note or "delivery complete" in note:
+		kind = "item got"
+	sys.get_node("Name").text = kind
+
 func system_text(s):
 	note_count += 1
 	var words_now = s.substr(4).strip_edges()
@@ -136,16 +147,16 @@ func still():
 	return settings and settings.reduce_motion
 
 func speaker(name, mood):
-	who = "rimmy" if name == "marl" else name
+	who = name
 	$Ui/Line/Name.text = "you" if who == "helmet" else who
 	$Ui/Line/Name.visible = not who.is_empty()
 	$Ui/Line/Tab.visible = not who.is_empty()
-	var seen = (who in here or name in here or (who == "rimmy" and "marl" in here))
+	var seen = who in here
 	portrait.visible = FACES.has(who) and not seen
-	$Ui/Line/Tab.position.x = 186 if portrait.visible else 24
-	$Ui/Line/Name.position.x = 207 if portrait.visible else 45
-	box.get_node("Words").position.x = 195 if portrait.visible else 35
-	box.get_node("Words").size.x = 843 - box.get_node("Words").position.x
+	$Ui/Line/Tab.position.x = 130 if portrait.visible else 23
+	$Ui/Line/Name.position.x = 143 if portrait.visible else 36
+	box.get_node("Words").position.x = 143 if portrait.visible else 36
+	box.get_node("Words").size.x = 841 - box.get_node("Words").position.x
 	if not portrait.visible:
 		return
 	face.texture = FACES[who]
@@ -153,16 +164,18 @@ func speaker(name, mood):
 	face.frame_coords = Vector2i(0, maxi(0, MOODS[who].find(mood)))
 	mouth = 0
 	blink_at = clock + randf_range(2.0, 4.5)
-	if face_hop:
-		face_hop.kill()
-	portrait.position.y = 15
+	$FaceMove.stop()
+	portrait.position = Vector2(22, 39)
 	portrait.scale = Vector2.ONE
 	if not still():
-		portrait.position.y = 6
-		portrait.scale = Vector2(0.97, 1.04)
-		face_hop = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		face_hop.tween_property(portrait, "position:y", 15.0, 0.22)
-		face_hop.tween_property(portrait, "scale", Vector2.ONE, 0.22)
+		var move = "hop"
+		if mood in ["mad", "hot"]:
+			move = "shake"
+		elif mood in ["ouch", "shock", "scared"]:
+			move = "recoil"
+		elif mood in ["flat", "sad", "huh"]:
+			move = "squash"
+		$FaceMove.play(move)
 
 func show_box(panel):
 	var entering = not panel.visible
@@ -170,16 +183,22 @@ func show_box(panel):
 	sys.visible = panel == sys
 	if not entering:
 		return
-	if box_pop:
-		box_pop.kill()
-	box.scale = Vector2.ONE
-	sys.scale = Vector2.ONE
+	$Pages.stop()
+	panel.scale = Vector2.ONE
+	panel.modulate.a = 1.0
 	if panel == sys:
 		Snd.play("window")
 	if not still():
-		panel.scale = Vector2(0.97, 0.78)
-		box_pop = create_tween().set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-		box_pop.tween_property(panel, "scale", Vector2.ONE, 0.38)
+		$Pages.play("line" if panel == box else "system")
+
+func clear_border():
+	$Border.stop()
+	box.rotation = 0.0
+	box.get_node("Crack").modulate.a = 0.0
+	box.get_node("Drips").modulate.a = 0.0
+	box.get_node("Ice").modulate.a = 0.0
+	box.get_node("Rim").modulate = Color("ac929b")
+	face.modulate = Color.WHITE
 
 func read(panel, text, wait_last = true):
 	show_box(panel)
@@ -188,6 +207,7 @@ func read(panel, text, wait_last = true):
 	words.put(text)
 	voiced = 0
 	for i in words.pages.size():
+		clear_border()
 		words.show_page(i)
 		skip = 0.07
 		reading = true
@@ -202,24 +222,35 @@ func talk(on):
 	voiced += 1
 	mouth = 1 if voiced % 3 != 0 else 0
 	if voiced % 2 == 1 and not who.is_empty():
-		var voice = who
-		if who == "rimmy" and not Snd.bank.has("blip_rimmy"):
-			voice = "marl"
-		Snd.blip(voice)
+		Snd.blip(who)
 
-func slam():
-	if still() or not box.visible:
+func accent(tag):
+	if not box.visible:
+		if tag == "slam":
+			slammed_window()
 		return
-	if hit:
-		hit.kill()
-	box.pivot_offset.x = 444
-	box.rotation = -0.012
-	$Ui/Line/Flash.show()
-	$Ui/Line/Flash.modulate.a = 1.0
-	hit = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	hit.tween_property(box, "rotation", 0.0, 0.16)
-	hit.tween_property($Ui/Line/Flash, "modulate:a", 0.0, 0.11)
-	hit.tween_callback($Ui/Line/Flash.hide).set_delay(0.14)
+	if tag == "slam":
+		box.get_node("Crack").modulate.a = 1.0
+		if not still():
+			$FaceMove.stop()
+			$FaceMove.play("zoom")
+	elif tag == "drip":
+		box.get_node("Drips").modulate.a = 1.0
+	elif tag == "cold":
+		box.get_node("Ice").modulate.a = 0.76
+		face.modulate = Color("aed5f1")
+	elif tag == "shake" and not still():
+		$FaceMove.stop()
+		$FaceMove.play("shake")
+	if not still() and tag in ["slam", "drip", "cold"]:
+		box.rotation = 0.0
+		$Border.stop()
+		$Border.play(tag)
+
+func slammed_window():
+	if not still():
+		$Pages.stop()
+		$Pages.play("system")
 
 func advance():
 	if not words.done():
@@ -274,31 +305,15 @@ func pick(opts):
 			if seconds > 0.0:
 				duration = seconds if duration <= 0.0 else minf(seconds, duration)
 			jump = jump.substr(0, bang).strip_edges()
-		var row = NinePatchRect.new()
-		row.scale = Vector2(3, 3)
-		row.size = Vector2(156, 18)
-		row.texture = STRIP
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.position.y = -11 - (opts.size() - i) * 57
-		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-			row.set_patch_margin(side, 8)
+		var row = CHOICE.instantiate()
+		row.text = title.trim_prefix("~").strip_edges()
+		row.position.y = -11 - (opts.size() - i) * 54
 		choices.add_child(row)
-		var text = Label.new()
-		text.text = title.trim_prefix("~").strip_edges()
-		text.position = Vector2(19, 0)
-		text.size = Vector2(386, 54)
-		text.scale = Vector2.ONE / 3.0
-		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		text.add_theme_font_override("font", FONT)
-		text.add_theme_font_size_override("font_size", 24)
-		row.add_child(text)
 		rows.append({"row": row, "jump": jump, "odd": title.begins_with("~"), "dodged": false, "x": 0.0, "slide": 0.0})
 	left = duration
 	choices.get_node("Timer").visible = duration > 0.0
 	choices.get_node("Timer/Fill").size.x = 471
-	choices.get_node("Cursor").show()
+	pressed = -1
 	select(0, false)
 	var jump = await chose
 	for r in rows:
@@ -306,7 +321,7 @@ func pick(opts):
 		r.row.queue_free()
 	rows.clear()
 	choices.get_node("Timer").hide()
-	choices.get_node("Cursor").hide()
+	frame.hide()
 	return jump
 
 func select(index, sound = true):
@@ -315,7 +330,9 @@ func select(index, sound = true):
 		Snd.play("move")
 	sel = index
 	for i in rows.size():
-		rows[i].row.texture = PICKED if i == sel else STRIP
+		rows[i].row.modulate = Color("ffd18a") if i == sel else Color.WHITE
+	var row = rows[sel].row
+	frame.follow(Rect2(row.position, row.size), false, not still() and sound)
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		dodge(rows[sel])
 
@@ -333,7 +350,8 @@ func choose(index):
 	chose.emit(rows[index].jump)
 
 func mouse_choice(e):
-	var click = e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed
+	var button = e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT
+	var click = button and e.pressed
 	if e is InputEventMouseButton and e.pressed:
 		if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			select(sel + (-1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1))
@@ -341,8 +359,12 @@ func mouse_choice(e):
 		if click:
 			choose(sel)
 		return
-	if not click and not e is InputEventMouseMotion:
+	if not button and not e is InputEventMouseMotion:
 		return
+	var was = pressed
+	if button and not click:
+		pressed = -1
+		frame.press("release", not still())
 	for i in rows.size():
 		var r = rows[i]
 		if not r.row.get_global_rect().has_point(e.position):
@@ -350,8 +372,12 @@ func mouse_choice(e):
 		if dodge(r):
 			Snd.play("move")
 			return
-		select(i)
+		if i != sel:
+			select(i)
 		if click:
+			pressed = i
+			frame.press("down", not still())
+		elif button and was == i:
 			choose(i)
 		return
 
@@ -416,9 +442,8 @@ func _process(dt):
 			var jitter = (int(clock * 24.0) + i) % 3 - 1 if r.odd else 0
 			r.slide = lerp(r.slide, x, minf(8 * dt, 1.0))
 			r.row.position.x = 0.0 if fixed else roundf(r.slide) + jitter
-		var cursor = choices.get_node("Cursor")
-		cursor.position = rows[sel].row.position + Vector2(27, 27)
-		cursor.frame = 0 if fixed else int(clock * 6.0) % 3
+		if rows[sel].odd and (not frame.slide or not frame.slide.is_running()):
+			frame.position = rows[sel].row.position
 		if duration > 0.0:
 			left -= dt
 			choices.get_node("Timer/Fill").size.x = 471 * clampf(left / duration, 0.0, 1.0)
