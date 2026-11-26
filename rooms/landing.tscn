@@ -6,7 +6,8 @@
 [ext_resource type="Texture2D" path="res://tex/outside.png" id="r4"]
 [ext_resource type="Texture2D" path="res://tex/door_painting.png" id="r5"]
 [ext_resource type="Script" path="res://spot.gd" id="r6"]
-[ext_resource type="Script" path="res://rooms/slime_time.gd" id="r7"]
+[ext_resource type="PackedScene" path="res://stash.tscn" id="r7"]
+[ext_resource type="Script" path="res://rooms/slime_time.gd" id="r8"]
 
 [sub_resource type="QuadMesh" id="s1"]
 size = Vector2(4, 0.6667)
@@ -157,7 +158,7 @@ _data = {
 size = Vector3(1.2, 4, 4)
 
 [node name="landing" type="Node3D"]
-script = ExtResource("r7")
+script = ExtResource("r8")
 flat = false
 tune = "calm"
 goal = "what is going on"
@@ -751,3 +752,7 @@ kind = "exit"
 
 [node name="shape" type="CollisionShape3D" parent="exit"]
 shape = SubResource("s18")
+
+[node name="stash" parent="." instance=ExtResource("r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.85, 0)
+line = "someone hid that from the auditor"

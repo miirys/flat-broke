@@ -5,7 +5,8 @@
 [ext_resource type="Script" path="res://spot.gd" id="r3"]
 [ext_resource type="PackedScene" path="res://pike.tscn" id="r4"]
 [ext_resource type="Script" path="res://gate.gd" id="r5"]
-[ext_resource type="Script" path="res://rooms/arena.gd" id="r6"]
+[ext_resource type="PackedScene" path="res://stash.tscn" id="r6"]
+[ext_resource type="Script" path="res://rooms/arena.gd" id="r7"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(1.6, 6, 9)
@@ -14,7 +15,7 @@ size = Vector3(1.6, 6, 9)
 size = Vector3(0.7, 5.4, 3.6)
 
 [node name="arena" type="Node3D"]
-script = ExtResource("r6")
+script = ExtResource("r7")
 flat = true
 lane = 0.0
 tune = ""
@@ -454,6 +455,10 @@ shape = SubResource("s2")
 [node name="look" type="Camera3D" parent="."]
 transform = Transform3D(0.6021, 0.0209, -0.7982, 0, 0.9997, 0.0262, 0.7984, -0.0158, 0.6019, 11.5, 1.4, 4.6)
 fov = 46
+
+[node name="stash" parent="." instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.85, 0)
+line = "pikes tip jar lol"
 
 [connection signal="half" from="pike" to="." method="_on_half"]
 

@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://tex/painting_pike.png" id="r13"]
 [ext_resource type="Texture2D" path="res://tex/painting_empty.png" id="r14"]
 [ext_resource type="Texture2D" path="res://tex/painting_ida.png" id="r15"]
+[ext_resource type="PackedScene" path="res://stash.tscn" id="r16"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(78, 20, 0.6)
@@ -808,3 +809,7 @@ material_override = SubResource("s8")
 [node name="painting5" parent="." instance=ExtResource("r9")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 3.5, -4.1)
 material_override = SubResource("s9")
+
+[node name="stash" parent="." instance=ExtResource("r16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.85, 0)
+line = "somebody tucked that behind the frame"
