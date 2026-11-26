@@ -1,163 +1,181 @@
-extends Bones
+extends Boss
 
-# rush, chop, rush. spins too once theres room to spin
+const LEFTOVER = preload("res://leftover.tscn")
+const WAVE = preload("res://fx/boss_wave.tscn")
 
-signal half
-signal beaten
-
-var plan = "rush"
-var dir = Vector3.ZERO
-var turns = 0
+const FLAT = ["rush", "chop", "stamp", "call", "leap", "axe"]
+const DEEP = ["spin", "axe", "call", "leap", "chop", "rush", "stamp"]
 var deep = false
-var waiting = true
-var chopped = false
+var called = false
+var feinted = false
+var chop = 0
+var from = Vector3.ZERO
 
-func plates():
+func again():
 	super()
-	plate.text = ""
-	bar.mesh.size = Vector2.ZERO
+	deep = false
+	feinted = false
+	called = false
 
-func ready_to_fight():
-	return not waiting and not ball.frozen
+func ready_move(dt):
+	var d = feet() - global_position
+	if d.length() > 4.1 and t < 2.0:
+		pose_walk(d, dt)
+		return false
+	return true
 
-func think(dt):
-	if waiting or ball.frozen:
-		if hp > 0:
-			play("2H_Melee_Idle", 0.3)
-			turn(to_ball(), dt, 4.0)
-		return Vector3.ZERO
-	var d = to_ball()
-	match state:
-		STAND, CHASE:
-			turn(d, dt, 6.0)
-			play("Walking_D_Skeletons", 0.2, 1.1)
-			if t > (0.9 if deep else 1.2):
-				pick(d)
-			return d.normalized() * speed if d.length() > 2.5 else Vector3.ZERO
-		WINDUP:
-			turn(d, dt, 5.0 if t < windup * 0.6 else 0.0)
-			if t > windup - 0.34 and not open:
-				open = true
-				flash = 1.0
-				Snd.play("alert")
-				Fx.number(middle() + Vector3.UP * tall, "!", Color("ffe45c"), 2.2)
-			if t > windup:
-				open = false
-				start_move(d)
-		SWING:
-			return swing_it(dt, d)
-		REST:
-			if t > (1.5 if plan == "rush" else 0.9):
-				go(CHASE)
-	return Vector3.ZERO
+func pose_walk(d, dt):
+	if pic.animation != "walk":
+		pose("walk")
+	pic.flip_h = d.x < 0.0
+	global_position += d.normalized() * (4.8 if deep else 4.1) * dt
+	global_position = keep(global_position)
 
-func pick(d):
-	turns += 1
-	plan = "rush" if turns % 2 == 1 else "chop"
-	if deep and turns % 3 == 0:
-		plan = "spin"
-	if plan == "chop" and d.length() > 7.0:
-		plan = "rush"
-	windup = {"rush": 0.95, "chop": 0.8, "spin": 0.85}[plan]
-	go(WINDUP)
-	play({"rush": "Blocking", "chop": "2H_Melee_Attack_Chop", "spin": "2H_Melee_Attack_Spin"}[plan], 0.15, 0.6)
-
-func start_move(d):
-	chopped = false
-	go(SWING)
-	dir = d.normalized()
-	if plan == "rush":
-		play("Running_A", 0.1, 1.6)
-		Snd.play("rumble", 1.4, -4.0)
-	elif plan == "spin":
-		play("2H_Melee_Attack_Spin", 0.1, 1.2)
-
-func swing_it(dt, d):
-	match plan:
-		"rush":
-			touch_hurt(1.9, 20)
-			var v = dir * (13.0 if not deep else 15.0)
-			if t > 0.12 and is_on_wall() or t > 1.5:
-				Fx.bump(0.9)
-				Snd.play("hard", 0.7)
-				Fx.bits(middle() + dir * 1.2, Color("b9a98c"), 16, 7.0)
-				play("Hit_B", 0.1, 0.5)
-				go(REST)
-			return v
+func pick():
+	var list = DEEP if deep else FLAT
+	var next = list[turn % list.size()]
+	turn += 1
+	if next == "call" and called:
+		next = "chop"
+	if deep and hp <= full * 0.22 and (not feinted or next == "rush"):
+		feinted = true
+		next = "feint"
+	chop = 0
+	match next:
+		"rush", "feint":
+			cue(next, "rush", "scrape", 1.05 if next == "feint" else 0.85, 0.68, 2.15)
 		"chop":
-			if t > 0.12 and not chopped:
-				chopped = true
-				Snd.play("hard", 0.8)
-				Fx.bump(0.8)
-				ring()
-			if t > 0.6:
-				go(REST)
+			cue(next, "up", "clang", 0.9, 0.77, 2.15)
+		"stamp":
+			cue(next, "leap", "step", 0.8, 0.35, 2.0)
+		"call":
+			called = true
+			cue(next, "call", "bones", 1.1, 0.35, 2.4)
+		"leap":
+			cue(next, "kneel", "rumble", 0.91, 0.57, 2.25)
 		"spin":
-			touch_hurt(2.7, 16)
-			if t > 1.9:
-				go(REST)
-			return d.normalized() * 5.0
-	return Vector3.ZERO
+			cue(next, "spin", "spin", 0.92, 1.25, 2.2)
+		"axe":
+			cue(next, "up", "click", 0.93, 1.35, 2.05)
 
-func touch_hurt(far, n):
-	if ball.global_position.distance_to(middle()) < far:
-		ball.hurt(n, global_position)
+func tell(_dt):
+	if not marked and t > wind * 0.55:
+		marked = true
+		aim = feet()
+		var d = aim - center
+		if d.length() > 0.12:
+			face = d.normalized()
+		match move:
+			"rush", "feint":
+				lane_mark(center, rush_end(), 1.05)
+			"chop":
+				lane_mark(center, center + face * 2.8, 1.15)
+			"leap":
+				circle(aim, 2.65)
+			"stamp":
+				circle(center, 1.0)
+			"spin":
+				circle(center, 3.15)
+	if move == "feint" and t > 0.63 and pic.animation != "up":
+		go_feint()
+	if move in ["chop", "feint"]:
+		parry_window(0.28)
 
-# flat ring along the floor, be in the air
-func ring():
-	var r = MeshInstance3D.new()
-	r.mesh = TorusMesh.new()
-	r.mesh.inner_radius = 0.86
-	r.mesh.outer_radius = 1.0
-	r.mesh.rings = 28
-	r.mesh.ring_segments = 6
-	r.material_override = StandardMaterial3D.new()
-	r.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	r.material_override.albedo_color = Color("ffb454")
-	get_parent().add_child(r)
-	r.global_position = global_position + Vector3.UP * 0.25
-	r.add_to_group("rings")
-	var t2 = r.create_tween()
-	t2.tween_method(grow.bind(r), 1.0, 11.0, 1.0)
-	t2.tween_callback(r.queue_free)
+func go_feint():
+	for warning in warnings:
+		warning.queue_free()
+	warnings.clear()
+	center = floor_at(global_position)
+	face = center.direction_to(feet())
+	lane_mark(center, center + face * 3.15, 1.15)
+	pose("up")
+	Snd.play("clang")
 
-func grow(s, r):
-	r.scale = Vector3(s, 1.0, s)
-	var d = ball.global_position - r.global_position
-	if abs(Vector2(d.x, d.z).length() - s) < 0.6 and d.y < 0.75:
-		ball.hurt(15, global_position)
+func rush_end():
+	var to = center + face * 9.2
+	return keep(to)
 
-func take(who):
-	var above = who.global_position.y > middle().y + tall * 0.55
-	if open:
-		open = false
-		Snd.play("parry")
-		lose(who, 28 + min(who.combo, 5), true)
-		go(REST)
-		play("Hit_B", 0.05, 0.7)
-		return "parry"
-	if state in [REST, HURT] or above or plan == "chop" and state == SWING:
-		Snd.play("hit", randf_range(0.9, 1.05))
-		lose(who, 8 + min(who.combo, 5) + randi() % 3, false)
-		return "hit"
-	Snd.play("clang", 0.8)
-	Fx.number(middle(), "block", Color("aab4c8"))
-	return "block"
+func cast():
+	from = global_position
+	match move:
+		"rush":
+			pose("rush", 1.4)
+			Snd.play("rumble")
+		"chop", "feint":
+			pose("cut", 1.25)
+		"stamp":
+			pose("cut")
+			spawn(WAVE, center + Vector3.UP * 0.05).start(ball, 14, 9.0, 10.5)
+			impact(center)
+		"leap":
+			pose("leap", 1.45)
+			circle(aim, 2.65)
+		"spin":
+			pose("spin", 1.1)
+			circle(center, 3.15)
+		"axe":
+			pose("cut")
+			var at = middle() + face * 0.75
+			shot("axe", at, at.direction_to(ball.global_position) * 11.5, 16, 34)
+			Snd.play("lunge", 0.8)
+		"call":
+			for side in [-1, 1]:
+				var minion = LEFTOVER.instantiate()
+				minion.hp = 20
+				minion.ups = 0
+				minion.state = minion.CHASE
+				var at = center + Vector3(side * 3.2, 0.05, (1.6 if deep else 0.0) * side)
+				at = keep(at)
+				get_parent().add_child(minion)
+				minion.global_position = at
+				minion.home = at
+				minion.reset_physics_interpolation()
+				effects.append(minion)
+				Fx.bits(at, Color("b8a583"), 8, 4.0)
 
-func lose(_who, n, big):
-	if hp <= 0:
-		return
-	var was = hp
-	hp -= n
-	flash = 1.0
-	Fx.number(middle() + Vector3.UP * tall * 0.6, n, Color("ffe45c") if big else Color.WHITE, 1.8 if big else 1.2)
-	if was > full / 2.0 and hp <= full / 2.0:
-		hp = int(full / 2.0)
-		waiting = true
-		half.emit()
-	elif hp <= 0:
-		hp = 0
-		waiting = true
-		open = false
-		go(STAND)
-		beaten.emit()
+func act(dt):
+	match move:
+		"rush":
+			var was = floor_at(global_position)
+			global_position = from.lerp(rush_end(), clampf(t / active, 0.0, 1.0))
+			sweep(was, floor_at(global_position), 1.15, 1.45, 20)
+			if t >= active:
+				impact(global_position)
+		"chop", "feint":
+			if chop == 0 and t >= 0.1:
+				chop = 1
+				cut(17)
+			elif chop == 1 and t >= 0.47:
+				chop = 2
+				landed = false
+				cut(18)
+		"leap":
+			var k = clampf(t / active, 0.0, 1.0)
+			global_position = from.lerp(aim, k) + Vector3.UP * sin(k * PI) * 2.5
+			if t >= active:
+				impact(aim)
+				disk(aim, 2.65, 1.7, 20)
+		"spin":
+			var d = center - feet()
+			if d.length() < 7.0 and not ball.held_by:
+				ball.vel += d.normalized() * 17.0 * dt
+			disk(center, 3.15, 1.65, 18)
+
+func cut(n):
+	pose("cut", 1.35)
+	impact(center, 1.0)
+	sweep(center, center + face * 2.9, 1.3, 1.8, n)
+
+func weakness():
+	return super() and hits < 2
+
+func recover_pose():
+	pose("kneel")
+
+func change_phase():
+	deep = true
+	called = false
+	pose("call")
+
+func finish_pose():
+	pose("die")

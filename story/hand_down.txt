@@ -1,7 +1,6 @@
 @cue up_return
 sys: up reinstated
-helmet ok: i can feel it in my teeth
-rimmy ok: u have teeth??
-helmet ok: whatever that was then
+helmet ok: one of its nails was bent right back
+rimmy flat: thats from the window latch
 @cue hand_wave
 rimmy flat: ugh it does the little wave every time

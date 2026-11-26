@@ -3,6 +3,7 @@ extends CharacterBody3D
 signal died
 signal struck(foe, how)
 signal slammed(at)
+signal bounced(off)
 
 const R = 0.48
 const FALL = 23.0
@@ -12,6 +13,7 @@ var hp = 100
 var ghost = 0.0
 var frozen = false
 var yaw = 0.0
+var wide_view = false
 var was_vel = Vector3.ZERO
 
 # floor bounce
@@ -47,6 +49,7 @@ var combo = 0
 var combo_t = 0.0
 var held_by = null
 var mash = 0
+var taken = ""
 
 var squash = 0.0
 var squash_v = 0.0
@@ -89,7 +92,7 @@ func put(at, v = Vector3.ZERO):
 func _unhandled_input(e):
 	if frozen:
 		return
-	if e.is_action_pressed("squash") and not e.is_echo():
+	if e.is_action_pressed("squash") and not e.is_echo() and (taken != "jump" or held_by):
 		held = true
 		held_for = 0.0
 		fresh = 0.0
@@ -121,6 +124,8 @@ func wiggle():
 		ghost = 0.8
 
 func hop():
+	if taken == "jump":
+		return
 	ground = 9.0
 	vel.y = 8.6
 	squash = -0.16
@@ -199,6 +204,8 @@ func fly(dt):
 	vel.y = max(vel.y, -26.0)
 
 func attack():
+	if taken == "attack":
+		return
 	if stuck:
 		kick(stuck_speed, false)
 		stuck = false
@@ -222,6 +229,8 @@ func attack():
 	vel = Vector3(vel.x * 0.4, -21.0, vel.z * 0.4) + steer() * 5.0
 
 func whirl():
+	if taken == "attack":
+		return
 	if spin_wait > 0.0 or stuck or held_by:
 		return
 	spin_wait = 3.5
@@ -266,6 +275,7 @@ func strike():
 		away = -look
 	away = away.normalized()
 	var mid = (global_position + f.middle()) / 2
+	var to = f.middle() - global_position
 	var how = f.take(self)
 	squash_n = away
 	squash = 0.45
@@ -281,7 +291,7 @@ func strike():
 	vel = away * 4.2 + Vector3.UP * 9.5
 	if how == "parry":
 		vel.y = 11.5
-	Fx.slash(mid, (f.middle() - global_position), combo)
+	Fx.slash(mid, to, combo)
 	Fx.star(mid, 3.6 if how == "parry" else 2.4)
 	Fx.time_out(130 if how == "parry" else 70)
 	Fx.bump(0.9 if how == "parry" else 0.55)
@@ -302,7 +312,7 @@ func find_target():
 		var s = steer()
 		if s.length() > 0.2:
 			d -= s.dot(to.normalized()) * 2.0
-		if not Dim.flat:
+		if not Dim.flat and not wide_view:
 			var ahead = Basis(Vector3.UP, yaw) * Vector3.FORWARD
 			if ahead.dot(to.normalized()) < -0.35:
 				continue
@@ -352,6 +362,7 @@ func touch(hit):
 			Snd.play("bounce", 0.8, -10.0)
 
 func floor_hit(o, n, into, rel, ov, at):
+	stuck_to = o
 	ground = 0.0
 	charged = true
 	wall_count = 0
@@ -362,13 +373,12 @@ func floor_hit(o, n, into, rel, ov, at):
 		squash_n = n
 		squash = 0.5
 		return
-	if let_go < 0.1 and held_for > 0.08 and into > 3.0:
+	if taken != "jump" and let_go < 0.1 and held_for > 0.08 and into > 3.0:
 		let_go = 9.0
 		kick(into, true)
 		return
-	if held and into > 2.0 and held_for > 0.03:
+	if taken != "jump" and held and into > 2.0 and held_for > 0.03:
 		stuck = true
-		stuck_to = o
 		stuck_at = global_position - o.global_position
 		stuck_speed = into
 		stuck_t = 0.0
@@ -392,7 +402,7 @@ func floor_hit(o, n, into, rel, ov, at):
 
 # only off proper walls. tall enough, off the ground, not by stairs, not a corner
 func walls():
-	if frozen or wall_t > 0.07 or wall_wait > 0.0 or wall_count >= 3 or stairs > 0 or stuck:
+	if taken == "jump" or frozen or wall_t > 0.07 or wall_wait > 0.0 or wall_count >= 3 or stairs > 0 or stuck:
 		return
 	if ground < 0.12 or steer().dot(wall_n) > -0.5:
 		return
@@ -441,9 +451,10 @@ func hang(dt):
 	ground = 0.0
 	squash = lerp(squash, 0.48, 24 * dt)
 	squash_v = 0.0
-	if not held or stuck_t > 0.6:
+	if taken == "jump" or not held or stuck_t > 0.6:
 		stuck = false
-		kick(stuck_speed, stuck_t < 0.13)
+		if taken != "jump":
+			kick(stuck_speed, stuck_t < 0.13)
 
 func kick(into, perfect):
 	var p = lerp(8.0, 11.0, clamp(stuck_t / 0.5, 0.0, 1.0))
@@ -458,6 +469,9 @@ func kick(into, perfect):
 	else:
 		chain = 0
 		Snd.play("jump", 1.0, -9.0)
+	if is_instance_valid(stuck_to) and stuck_to.has_meta("brim"):
+		p = maxf(p, 17.5)
+	bounced.emit(stuck_to)
 	vel = (Vector3.UP * 0.9 + steer() * 0.5).normalized() * p
 	squash_n = Vector3.UP
 	squash = -0.28 if perfect else -0.15

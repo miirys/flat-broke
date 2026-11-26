@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fx/boss_shot.gd" id="script"]
+[ext_resource type="Texture2D" path="res://fx/boss_bits.png" id="bits"]
+
+[sub_resource type="AtlasTexture" id="axe"]
+atlas = ExtResource("bits")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="chunk"]
+atlas = ExtResource("bits")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="stamp"]
+atlas = ExtResource("bits")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="coin"]
+atlas = ExtResource("bits")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="SpriteFrames" id="frames"]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("axe")}], "loop": true, "name": &"axe", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("chunk")}], "loop": true, "name": &"chunk", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("stamp")}], "loop": true, "name": &"stamp", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("coin")}], "loop": true, "name": &"coin", "speed": 8.0}]
+
+[node name="shot" type="Node3D"]
+script = ExtResource("script")
+
+[node name="pic" type="AnimatedSprite3D" parent="."]
+pixel_size = 0.026
+billboard = 1
+texture_filter = 0
+sprite_frames = SubResource("frames")
+animation = &"axe"

@@ -6,16 +6,22 @@ var started = false
 
 func start():
 	game.pike = pike
+	$bars.hide()
+	$bars.collision_layer = 0
+	$meet.entered.connect(meet)
+	Talk.cue.connect(func(n): if n == "broom_away": Snd.play("scrape", 1.2))
+	pike.notice.connect(game.hud.hint)
 
-func _on_meet():
+func meet():
 	ball.frozen = true
+	$bars.shut()
 	cam.shot = $look
 	await wait(0.8)
 	Talk.here = ["pike"]
 	await Talk.say("pike")
 	cam.shot = null
 	started = true
-	safe = $spawn.global_position
+	safe = $fight.global_position
 	game.hud.boss(pike)
 	game.hud.goal("make pike lose")
 	Snd.music("pike2", 0.3)
@@ -23,10 +29,21 @@ func _on_meet():
 	ball.frozen = false
 	pike.waiting = false
 
+var halfway = false
+
 func again():
-	if started:
-		pike.again()
-		Snd.now = ""
+	if not started or pike.hp <= 0:
+		return
+	pike.again()
+	safe_flat = not halfway
+	if halfway:
+		# second half is a checkpoint, nobody wants the first half twice
+		pike.hp = roundi(pike.full * 0.5)
+		pike.phase = 1
+		pike.change_phase()
+		pike.waiting = false
+		cam.yaw = -PI / 2
+	Snd.music("pike3" if halfway else "pike2", 0.3)
 
 func _on_half():
 	ball.frozen = true
@@ -38,16 +55,15 @@ func _on_half():
 	Talk.here = ["pike"]
 	await Talk.say("pike_half")
 	Snd.music("pike3", 0.6)
+	halfway = true
 	cam.yaw = -PI / 2
-	ball.put(Vector3(-8, 2, 0))
-	pike.deep = true
+	ball.put($fight.global_position)
+	pike.global_position = pike.home
 	Dim.set_flat(false, 0.0, 1.2)
-	safe_flat = false
 	await wait(1.4)
 	cam.shot = null
 	await wait(0.6)
 	ball.frozen = false
-	pike.waiting = false
 
 func _on_beaten():
 	ball.frozen = true

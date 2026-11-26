@@ -525,6 +525,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 4, -7.01)
 size = Vector3(1.6, 8, 3.98)
 dark = 0.5
 
+[node name="front" type="Node3D" parent="."]
+
+[node name="far" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 8, -10)
+size = Vector3(1, 44, 40)
+skin = "big"
+dark = 0.4
+
+[node name="far2" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 8, -10)
+size = Vector3(1, 44, 40)
+skin = "big"
+dark = 0.4
+
+[node name="far3" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -14.5, -10)
+size = Vector3(54, 1, 40)
+skin = "big"
+dark = 0.4
+
+[node name="far4" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 30.5, -10)
+size = Vector3(54, 1, 40)
+skin = "big"
+dark = 0.4
+
+[node name="far5" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 8, -30.5)
+size = Vector3(54, 46, 1)
+skin = "big"
+dark = 0.4
+
+[node name="far6" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 8, 10.5)
+size = Vector3(54, 46, 1)
+skin = "big"
+dark = 0.4
+
 [node name="lamp" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 6.85, -2.6)
 cable = 0.1
@@ -670,7 +708,7 @@ shape = SubResource("s18")
 visible = false
 
 [node name="pike" type="AnimatedSprite3D" parent="people"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 0, -1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 0, -3)
 offset = Vector2(0, 86)
 pixel_size = 0.0416667
 shaded = true

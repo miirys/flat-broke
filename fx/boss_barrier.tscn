@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fx/boss_barrier.gd" id="1"]
+[ext_resource type="Texture2D" path="res://tex/plank.png" id="2"]
+[ext_resource type="Texture2D" path="res://tex/iron.png" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_texture = ExtResource("2")
+albedo_color = Color(1, 0.86, 0.66, 1)
+texture_filter = 0
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="rope"]
+albedo_texture = ExtResource("3")
+albedo_color = Color(1, 0.47, 0.39, 1)
+texture_filter = 0
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="sheets"]
+material = SubResource("paper")
+
+[sub_resource type="BoxMesh" id="rail"]
+material = SubResource("rope")
+
+[node name="barrier" type="Node3D"]
+script = ExtResource("1")
+
+[node name="paper" type="MeshInstance3D" parent="."]
+mesh = SubResource("sheets")
+
+[node name="rope" type="MeshInstance3D" parent="."]
+mesh = SubResource("rail")

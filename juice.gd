@@ -19,7 +19,7 @@ func time_out(ms):
 	stop_till = max(stop_till, Time.get_ticks_msec() + ms)
 
 func bump(a):
-	if Set.shake:
+	if Set.shake and not Set.reduce_motion:
 		shake = max(shake, a)
 
 func put(scene, at):

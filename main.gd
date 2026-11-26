@@ -22,6 +22,10 @@ var mana = 31
 var playing = false
 var pike = null
 var clock = 0.0
+var chatter = {}
+var quiet = 20.0
+var still = 0.0
+var last_at = Vector3.ZERO
 
 func _ready():
 	process_mode = PROCESS_MODE_ALWAYS
@@ -32,6 +36,8 @@ func _ready():
 	rimmy.hide()
 	ball.died.connect($return_by_death.go)
 	ball.frozen = true
+	chatter = lines("mutters")
+	chatter["idle"] = lines("idle").get("", [])
 	load_room(0)
 	await warm()
 	Snd.music("calm", 3.0)
@@ -110,6 +116,41 @@ func begin():
 func _process(dt):
 	if playing and not get_tree().paused:
 		clock += dt
+		chat(dt)
+
+# rimmy talks to himself when nothing else is going on
+func lines(file):
+	var out = {}
+	var part = ""
+	for l in FileAccess.get_file_as_string("res://story/%s.txt" % file).split("\n"):
+		if l.begins_with("# "):
+			part = l.substr(2).strip_edges()
+		elif ": " in l and not l.begins_with("//"):
+			out[part] = out.get(part, []) + [l.split(": ", true, 1)[1]]
+	return out
+
+func chat(dt):
+	if Talk.open or ball.frozen or is_instance_valid(hud.foe) or not rimmy.visible or not rimmy.follow:
+		return
+	var p = ball.global_position
+	if p.distance_to(last_at) > 0.4:
+		last_at = p
+		still = 0.0
+	still += dt
+	quiet -= dt
+	var part = "auditor" if room.name == "counting" else str(room.name)
+	if still > 14.0:
+		still = -40.0
+		say_one("idle")
+	elif quiet <= 0.0:
+		quiet = randf_range(50.0, 75.0)
+		say_one(part)
+
+func say_one(part):
+	var left = chatter.get(part, [])
+	if left.is_empty():
+		return
+	rimmy.mutter(left.pop_at(randi() % left.size()))
 
 func _physics_process(_dt):
 	if get_tree().paused or not playing or ball.frozen:

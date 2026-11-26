@@ -28,6 +28,7 @@ func _ready():
 	set_process(has_node("front"))
 
 func enter():
+	ball.wide_view = false
 	safe = $spawn.global_position
 	safe_flat = flat
 	ball.put(safe)

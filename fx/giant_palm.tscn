@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://sprites/bighand.tres" id="frames"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(2.45, 0.51, 2.55)
+
+[node name="palm" type="AnimatableBody3D"]
+sync_to_physics = false
+collision_mask = 0
+
+[node name="shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, -0.255, 0)
+shape = SubResource("shape")
+
+[node name="pic" type="AnimatedSprite3D" parent="."]
+position = Vector3(0, -1.47, 0)
+pixel_size = 0.032
+billboard = 2
+texture_filter = 0
+alpha_cut = 1
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+autoplay = "idle"

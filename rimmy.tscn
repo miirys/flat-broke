@@ -37,3 +37,6 @@ outline_modulate = Color(0.06, 0.04, 0.12, 1)
 font = ExtResource("4")
 font_size = 18
 outline_size = 9
+vertical_alignment = 2
+autowrap_mode = 3
+width = 300.0

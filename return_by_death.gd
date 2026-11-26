@@ -28,7 +28,8 @@ func go():
 	game.rimmy.global_position = room.safe
 	game.hud.fade(0.0, 0.25)
 	Snd.play("pulled_quick", 1.0, -2.0)
-	Snd.music(was, 2.5)
+	if Snd.now == "":
+		Snd.music(was, 2.5)
 	if deaths == 1:
 		await Talk.say("first_death")
 	else:

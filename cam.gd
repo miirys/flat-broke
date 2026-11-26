@@ -95,7 +95,8 @@ func deep_cam(p, k, dt):
 		f = lerp(f, 72.0, fall)
 	if shot:
 		last_shot = shot
-	shot_k = move_toward(shot_k, 1.0 if shot else 0.0, dt * 1.3)
+	var want_shot = 1.0 if shot else 0.0
+	shot_k = want_shot if Set.reduce_motion else move_toward(shot_k, want_shot, dt * 1.3)
 	if shot_k > 0.0 and is_instance_valid(last_shot):
 		var q = smoothstep(0.0, 1.0, shot_k)
 		at = at.lerp(last_shot.global_position, q)

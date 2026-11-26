@@ -3,4 +3,4 @@ rimmy scared: first click get to the dark bricks
 @cue shift_wall
 helmet ok: that wall was behind me
 rimmy ok: yeah stick with the ones that dont move
-helmet ok: gonna start taking it personally
+helmet ok: it moved when i looked away

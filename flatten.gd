@@ -25,7 +25,7 @@ func set_flat(on, at_lane = 0.0, secs = 0.8):
 	if t:
 		t.kill()
 	var to = 1.0 if on else 0.0
-	if secs <= 0.0:
+	if secs <= 0.0 or Set.reduce_motion:
 		show_k(to)
 		tear(0.0)
 		flipped.emit(on)

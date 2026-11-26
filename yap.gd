@@ -59,9 +59,22 @@ func _ready():
 		w.spoke.connect(talk)
 		w.accent.connect(accent)
 
+var run = 0
+
+# quitting mid scene leaves an old say() waiting, this lets it die quietly
+func stop():
+	run += 1
+	ui.hide()
+	box.hide()
+	sys.hide()
+	open = false
+	here = []
+
 func say(key):
 	if open:
 		return
+	run += 1
+	var me = run
 	var txt = FileAccess.get_file_as_string("res://story/%s.txt" % key)
 	if FileAccess.get_open_error() != OK:
 		push_warning("missing story: " + str(key))
@@ -82,6 +95,8 @@ func say(key):
 	who = ""
 	var i = 0
 	while i >= 0 and i < lines.size():
+		if me != run:
+			return
 		var s = lines[i]
 		i += 1
 		if s.begins_with("sys:"):
@@ -113,6 +128,8 @@ func say(key):
 			if bits.size() > 0:
 				speaker(bits[0], bits[1].strip_edges() if bits.size() > 1 else "ok")
 				await read(box, parts[1].strip_edges())
+	if me != run:
+		return
 	for action in ["left", "right", "forward", "back", "squash"]:
 		Input.action_release(action)
 	ui.hide()
@@ -148,7 +165,7 @@ func still():
 
 func speaker(name, mood):
 	who = name
-	$Ui/Line/Name.text = "you" if who == "helmet" else who
+	$Ui/Line/Name.text = {"helmet": "you", "wall": "behind the wall"}.get(who, who)
 	$Ui/Line/Name.visible = not who.is_empty()
 	$Ui/Line/Tab.visible = not who.is_empty()
 	var seen = who in here

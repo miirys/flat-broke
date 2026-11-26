@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://pike.gd" id="script"]
+[ext_resource type="SpriteFrames" path="res://sprites/pike.tres" id="frames"]
+
+[sub_resource type="Animation" id="flash"]
+length = 0.38
+tracks/0/type = "value"
+tracks/0/path = NodePath("pic:modulate")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.08, 0.2, 0.38), "values": [Color(1.55, 1.25, 0.75, 1), Color(1, 1, 1, 1), Color(1.5, 1.2, 0.72, 1), Color(1, 1, 1, 1)]}
+
+[sub_resource type="Animation" id="hit"]
+length = 0.24
+tracks/0/type = "value"
+tracks/0/path = NodePath("pic:modulate")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.24), "values": [Color(2, 1.6, 1.3, 1), Color(1, 1, 1, 1)]}
+
+[sub_resource type="AnimationLibrary" id="anim"]
+_data = {&"flash": SubResource("flash"), &"hit": SubResource("hit")}
+
+
+[node name="pike" type="Node3D" groups=["foes"]]
+script = ExtResource("script")
+title = "pike"
+full = 525
+girth = 0.63
+tall = 1.84
+
+[node name="pic" type="AnimatedSprite3D" parent="."]
+position = Vector3(0, 3.74, 0)
+pixel_size = 0.043
+billboard = 2
+texture_filter = 0
+alpha_cut = 1
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+
+
+[node name="anim" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("anim")}

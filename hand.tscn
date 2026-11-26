@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://hand.gd" id="script"]
+[ext_resource type="SpriteFrames" path="res://sprites/bighand.tres" id="frames"]
+
+[sub_resource type="Animation" id="flash"]
+length = 0.38
+tracks/0/type = "value"
+tracks/0/path = NodePath("pic:modulate")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.08, 0.2, 0.38), "values": [Color(1.55, 1.25, 0.75, 1), Color(1, 1, 1, 1), Color(1.5, 1.2, 0.72, 1), Color(1, 1, 1, 1)]}
+
+[sub_resource type="Animation" id="hit"]
+length = 0.24
+tracks/0/type = "value"
+tracks/0/path = NodePath("pic:modulate")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.24), "values": [Color(2, 1.6, 1.3, 1), Color(1, 1, 1, 1)]}
+
+[sub_resource type="AnimationLibrary" id="anim"]
+_data = {&"flash": SubResource("flash"), &"hit": SubResource("hit")}
+
+[sub_resource type="Animation" id="crawl"]
+length = 2.15
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:position")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.55, 1.3, 2.15), "values": [Vector3(0, 2.15, -5.5), Vector3(0, 1.65, -4.3), Vector3(-0.35, 0.3, -2.2), Vector3(0, 0, -1)]}
+
+[sub_resource type="AnimationLibrary" id="entry"]
+_data = {&"crawl": SubResource("crawl")}
+
+
+[sub_resource type="Animation" id="climb"]
+length = 0.63
+tracks/0/type = "value"
+tracks/0/path = NodePath("thumb:offset")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.24, 0.63), "values": [Vector2(0, -76), Vector2(0, -51), Vector2(0, 0)]}
+
+[sub_resource type="AnimationLibrary" id="thumb_lib"]
+_data = {&"climb": SubResource("climb")}
+
+[node name="hand" type="Node3D" groups=["foes"]]
+script = ExtResource("script")
+title = "the hand"
+full = 350
+girth = 0.64
+tall = 1.65
+
+[node name="pic" type="AnimatedSprite3D" parent="."]
+position = Vector3(0, 2.14, 0)
+pixel_size = 0.033
+billboard = 2
+texture_filter = 0
+alpha_cut = 1
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+
+
+[node name="anim" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("anim")}
+
+[node name="thumb" type="AnimatedSprite3D" parent="."]
+position = Vector3(0, 0, 0)
+pixel_size = 0.026
+billboard = 2
+texture_filter = 0
+alpha_cut = 1
+sprite_frames = ExtResource("frames")
+animation = &"point"
+visible = false
+flip_h = true
+[node name="entry" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("entry")}
+
+[node name="approach" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("thumb_lib")}

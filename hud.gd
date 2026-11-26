@@ -48,6 +48,7 @@ func restart():
 
 func to_title():
 	Snd.cut()
+	Talk.stop()
 	get_tree().reload_current_scene.call_deferred()
 
 func goal(s):
@@ -91,7 +92,7 @@ func _process(dt):
 	if not game.playing:
 		menu.playing = false
 	menu.can_restart = game.playing and not ball.frozen and not Talk.open
-	var on = game.playing and not Talk.open and not menu.is_open
+	var on = game.playing and not Talk.open and not menu.is_open and not ball.frozen
 	stats.visible = on
 	$quest.visible = on and not $quest/Text.text.is_empty()
 	hint_t -= dt

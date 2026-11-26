@@ -19,9 +19,8 @@ func start():
 	var t = create_tween()
 	t.tween_property(cam, "fall", 0.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	Fx.bits(ball.global_position, Color("3f4167"), 24, 8.0)
-	await wait(1.1)
 	cam.shot = $look
-	await wait(3.0)
+	await wait(4.1)
 	cam.shot = null
 	await wait(0.6)
 	Snd.cut()
@@ -74,7 +73,7 @@ func go_at(rimmy):
 	var x = rimmy.global_position.x - 1.2
 	ball.squash_n = Vector3.RIGHT
 	ball.squash = 0.3
-	Snd.play("press")
+	Snd.play("scrape", 1.3, -6.0)
 	var t = create_tween()
 	t.tween_property(ball, "global_position", from + Vector3(-0.5, 0.1, 0), 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	await t.finished

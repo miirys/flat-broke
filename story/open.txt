@@ -1,8 +1,8 @@
 sys: exit depth restored
 @cue hanne_unflat
 hanne mad: You charged them for a lift that wasn't there
-hanne huh: wait howd you get up here
-hanne tsun: had some fight left whatever i shoved it in you
+hanne huh: wait why are you moving
+hanne tsun: i only left the stubborn bit in there stop looking at me
 helmet ok: do you need it back
 @cue ears_up
 hanne shy: [p=0.4]i did say id come back

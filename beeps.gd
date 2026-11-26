@@ -5,6 +5,7 @@ var voices = []
 var next = 0
 var tunes = {}
 var now = ""
+var quiet = false
 
 func _ready():
 	process_mode = PROCESS_MODE_ALWAYS
@@ -18,9 +19,12 @@ func _ready():
 		voices.append(p)
 
 func play(n, pitch = 1.0, db = 0.0):
+	var stream = bank[n]
+	if quiet:
+		return
 	var p = voices[next]
 	next = (next + 1) % voices.size()
-	p.stream = bank[n]
+	p.stream = stream
 	p.pitch_scale = pitch
 	p.volume_db = db - 5.0
 	p.play()

@@ -17,6 +17,14 @@ func one_down():
 	if left <= 0:
 		open()
 
+func shut():
+	show()
+	collision_layer = 1
+	Snd.play("gate", 0.8)
+	var at = position.y
+	position.y = at - 4.2
+	create_tween().tween_property(self, "position:y", at, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
 func open():
 	Snd.play("gate")
 	Fx.bump(0.3)

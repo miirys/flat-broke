@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://fx/giant_hat.png" id="hat"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(5.7, 0.32, 2.6)
+
+[sub_resource type="Animation" id="fall"]
+length = 0.84
+tracks/0/type = "value"
+tracks/0/path = NodePath("brim:position")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.18, 0.64, 0.84), "values": [Vector3(0, 0, 0), Vector3(0, -0.25, 0), Vector3(0, -3.48, 0), Vector3(0, -3.46, 0)]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("brim/pic:rotation")
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.24, 0.64, 0.84), "values": [Vector3(0, 0, -0.14), Vector3(0, 0, 0.18), Vector3(0, 0, -0.07), Vector3(0, 0, 0)]}
+
+[sub_resource type="AnimationLibrary" id="fall_lib"]
+_data = {&"fall": SubResource("fall")}
+
+
+[node name="hat" type="Node3D"]
+
+[node name="brim" type="AnimatableBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+metadata/brim = true
+
+[node name="shape" type="CollisionShape3D" parent="brim"]
+shape = SubResource("shape")
+
+[node name="pic" type="Sprite3D" parent="brim"]
+position = Vector3(0, 0.21, 0)
+pixel_size = 0.035
+texture_filter = 0
+alpha_cut = 1
+billboard = 2
+texture = ExtResource("hat")
+
+[node name="anim" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("fall_lib")}

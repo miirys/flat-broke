@@ -1,8 +1,7 @@
-sys: lift queue / please have your fare ready
-helmet ok: this ones got the queue painted in
-rimmy flat: they were still in it when the lift shut
-helmet ok: is that a sandwich in his hand
-rimmy ok: yeah he used to give me the crusts
-helmet ok: can they all see us
-rimmy flat: only if theyre facing this way
-@cue eyes_follow
+sys: viewing fee unpaid / sight withheld
+helmet ok: someone scratched his eyes out
+rimmy flat: not someone its paperwork
+rimmy ok: he couldnt cover the viewing fee
+helmet ok: so he cant see us
+rimmy ok: he can hear tho hi bert
+rimmy flat: he used to give me his crusts

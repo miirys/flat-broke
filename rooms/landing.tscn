@@ -558,6 +558,64 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 4, -7.01)
 size = Vector3(1.6, 8, 3.98)
 dark = 0.5
 
+[node name="well" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 29, -1)
+size = Vector3(1, 30, 8)
+dark = 0.7
+
+[node name="well2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 29, -1)
+size = Vector3(1, 30, 8)
+dark = 0.7
+
+[node name="well3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 29, -5.5)
+size = Vector3(11, 30, 1)
+dark = 0.7
+
+[node name="front" type="Node3D" parent="."]
+
+[node name="well4" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 29, 3.5)
+size = Vector3(11, 30, 1)
+dark = 0.7
+
+[node name="far" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 16, -2.5)
+size = Vector3(1, 60, 25)
+skin = "big"
+dark = 0.4
+
+[node name="far2" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 16, -2.5)
+size = Vector3(1, 60, 25)
+skin = "big"
+dark = 0.4
+
+[node name="far3" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -14.5, -2.5)
+size = Vector3(54, 1, 25)
+skin = "big"
+dark = 0.4
+
+[node name="far4" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 46.5, -2.5)
+size = Vector3(54, 1, 25)
+skin = "big"
+dark = 0.4
+
+[node name="far5" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 16, -15.5)
+size = Vector3(54, 62, 1)
+skin = "big"
+dark = 0.4
+
+[node name="far6" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 16, 10.5)
+size = Vector3(54, 62, 1)
+skin = "big"
+dark = 0.4
+
 [node name="lamp" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 6.85, -2.6)
 cable = 0.1
