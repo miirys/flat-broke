@@ -78,38 +78,6 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4, 0]
 }
 
-[sub_resource type="Animation" id="hide"]
-resource_name = "hide"
-length = 0.32
-loop_mode = 0
-tracks/0/type = "value"
-tracks/0/path = NodePath("Rimmy:position")
-tracks/0/interp = 1
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.1, 0.32),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Vector2(1020, 579), Vector2(1026, 583), Vector2(1095, 594)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Rimmy:scale")
-tracks/1/interp = 1
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.1, 0.32),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Vector2(2, 2), Vector2(2.28, 1.65), Vector2(1.4, 0.56)]
-}
-tracks/2/type = "value"
-tracks/2/path = NodePath("Rimmy:modulate")
-tracks/2/interp = 1
-tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.1, 0.32),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 0.0)]
-}
-
 [sub_resource type="Animation" id="purupuru"]
 resource_name = "purupuru"
 length = 0.46
@@ -135,30 +103,37 @@ tracks/1/keys = {
 
 [sub_resource type="Animation" id="hand"]
 resource_name = "hand"
-length = 0.34
+length = 1.2
 loop_mode = 0
 tracks/0/type = "value"
 tracks/0/path = NodePath("Hand:position")
 tracks/0/interp = 1
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.07, 0.34),
-"transitions": PackedFloat32Array(1, 2, 1),
+"times": PackedFloat32Array(0, 0.55, 0.72, 1.2),
+"transitions": PackedFloat32Array(0.5, 1, 2, 1),
 "update": 0,
-"values": [Vector2(626, 113), Vector2(625, 121), Vector2(626, -75)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Hand:frame")
-tracks/1/interp = 1
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.1, 0.18, 0.26),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 0,
-"values": [0, 8, 9, 10]
+"values": [Vector2(626, -75), Vector2(626, 18), Vector2(626, 18), Vector2(626, 42)]
 }
 
 [sub_resource type="AnimationLibrary" id="Anims"]
-_data = {&"sleep": SubResource("sleep"), &"blink": SubResource("blink"), &"hide": SubResource("hide"), &"purupuru": SubResource("purupuru"), &"hand": SubResource("hand")}
+_data = {&"sleep": SubResource("sleep"), &"blink": SubResource("blink"), &"purupuru": SubResource("purupuru"), &"hand": SubResource("hand")}
 
+
+[sub_resource type="Animation" id="gutter"]
+resource_name = "gutter"
+length = 0.45
+tracks/0/type = "value"
+tracks/0/path = NodePath("Lamp/Light:energy")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.16, 0.21, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [2.6, 1.6, 2.4, 1.9, 2.6]
+}
+
+[sub_resource type="AnimationLibrary" id="LampAnims"]
+_data = {&"gutter": SubResource("gutter")}
 
 [node name="Shaft" type="Node2D"]
 texture_filter = 1
@@ -185,16 +160,17 @@ scale = Vector2(2, 2)
 position = Vector2(1042, 331)
 texture = ExtResource("elf")
 hframes = 3
+frame = 1
 scale = Vector2(2, 2)
-modulate = Color(0.5059, 0.4667, 0.5176, 0.0)
+modulate = Color(0.8, 0.75, 0.8, 1)
 
 [node name="Hand" type="Sprite2D" parent="."]
-position = Vector2(626, 113)
+position = Vector2(626, -75)
 texture = ExtResource("hand")
 hframes = 8
 vframes = 4
 scale = Vector2(2, 2)
-modulate = Color(0.6667, 0.6275, 0.6902, 0.0)
+modulate = Color(0.6667, 0.6275, 0.6902, 0.7)
 
 [node name="Rimmy" type="Sprite2D" parent="."]
 position = Vector2(1020, 579)
@@ -203,7 +179,7 @@ hframes = 8
 vframes = 5
 frame = 32
 scale = Vector2(2, 2)
-modulate = Color(1.0, 1.0, 1.0, 0.0)
+modulate = Color(1, 1, 1, 0.85)
 
 [node name="Cable" type="Line2D" parent="."]
 visible = false
@@ -212,7 +188,7 @@ width = 3.0
 default_color = Color(0.5412, 0.4667, 0.4235, 1.0)
 
 [node name="Lamp" type="Node2D" parent="."]
-position = Vector2(465, 326)
+position = Vector2(360, 368)
 
 [node name="Light" type="PointLight2D" parent="Lamp"]
 texture = ExtResource("light")
@@ -245,3 +221,7 @@ autoplay = "sleep"
 [node name="Fingers" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("Anims")}
 
+[node name="Gutter" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("LampAnims")}
+
+[connection signal="animation_finished" from="Slime" to="." method="settle"]

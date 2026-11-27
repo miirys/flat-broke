@@ -7,7 +7,6 @@ var foe
 var hint_t = 0.0
 var force = null
 var loading = false
-var warm = 0.0
 var last_lit = -2
 var shiver = false
 
@@ -30,7 +29,8 @@ func start(g):
 	menu.to_title.connect(to_title)
 	loading = true
 	loader.show()
-	loader.pay(0.0)
+	if not settings.reduce_motion:
+		loader.get_node("Hop").play("hop")
 	menu.title()
 
 func begin():
@@ -86,9 +86,6 @@ func boss(p):
 func _process(dt):
 	if not ball:
 		return
-	if loading:
-		warm += dt
-		loader.pay(minf(warm / 0.8, 0.92))
 	if not game.playing:
 		menu.playing = false
 	menu.can_restart = game.playing and not ball.frozen and not Talk.open
@@ -134,4 +131,4 @@ func point_at(target, girth, action):
 	var size_now = Vector2(half * 2.0 + 18.0, half * 2.0 + 12.0)
 	var at_rect = (at - size_now * 0.5).clamp(edge.position, edge.end - size_now)
 	tag.follow(Rect2(at_rect, size_now), false, false)
-	tag.get_node("Key").text = "J / click  " + action
+	tag.get_node("Key").text = "F  " + action

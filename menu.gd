@@ -8,6 +8,7 @@ signal got_up
 
 const PAPER = Color("e8dcc8")
 const AMBER = Color("ffd18a")
+const ROOM_NAMES = {"shaft": "the drop", "landing": "the landing", "hall": "the hall", "tower": "the tower", "bear_house": "ida's room", "clicks": "the clicking room", "arena": "pike's arena", "counting": "the door", "way_out": "outside"}
 
 var is_open = false
 var playing = false
@@ -82,6 +83,16 @@ func pause():
 	pause_tree()
 	settings.muffle(true)
 	Snd.play("window")
+	var game = bound
+	if game:
+		panel.get_node("pause/Where").text = ROOM_NAMES.get(game.ROOMS[game.at], "")
+		var n = game.get_node("return_by_death").deaths
+		var back = panel.get_node("pause/Back")
+		back.text = ""
+		if n == 1:
+			back.text = "came back once"
+		elif n > 1:
+			back.text = "came back %d times" % n
 	show_page("pause")
 
 func pause_tree():
@@ -300,6 +311,16 @@ func _input(e):
 		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and shaft.click(at):
 			get_viewport().set_input_as_handled()
 			return
+	if page == "credits":
+		var scroll = panel.get_node("credits/Scroll")
+		if key in [KEY_UP, KEY_W] or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_UP):
+			scroll.scroll_vertical -= 48
+			get_viewport().set_input_as_handled()
+			return
+		if key in [KEY_DOWN, KEY_S] or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+			scroll.scroll_vertical += 48
+			get_viewport().set_input_as_handled()
+			return
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		select(sel + (-1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1))
 		get_viewport().set_input_as_handled()
@@ -336,9 +357,6 @@ func _process(dt):
 		return
 	$Ui/Shade.color.a = 1.0 if settings.reduce_transparency else 0.745
 	shaft.still = not moving()
-	if page == "title":
-		var lit_title = shaft.lit(Vector2(348, 249))
-		title_ui.get_node("Name").modulate = Color("b4a1ba").lerp(Color("ffedca"), lit_title)
 	paint_rows()
 	if $Motion.current_animation in ["open", "death"]:
 		move_pick(false)

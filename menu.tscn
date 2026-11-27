@@ -137,19 +137,6 @@ expand_mode = 1
 stretch_mode = 0
 material = SubResource("Unlit")
 
-[node name="Line" type="Label" parent="Ui/Stage/Title"]
-offset_left = 108
-offset_top = 318
-offset_right = 670
-offset_bottom = 350
-mouse_filter = 2
-text = "i woke up as a helmet and the dungeon can't afford 3d"
-theme_override_font_sizes/font_size = 21
-material = SubResource("Unlit")
-theme_override_colors/font_outline_color = Color(0.0431, 0.0275, 0.0863, 1.0)
-theme_override_constants/outline_size = 4
-theme_override_colors/font_color = Color(0.8078, 0.6784, 0.5922, 1.0)
-
 [node name="start" type="Button" parent="Ui/Stage/Title"]
 theme_override_colors/font_outline_color = Color(0.065, 0.035, 0.077, 1)
 theme_override_constants/outline_size = 5
@@ -158,7 +145,7 @@ offset_top = 363
 offset_right = 360
 offset_bottom = 409
 mouse_filter = 0
-text = "fall in"
+text = "play"
 alignment = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -331,6 +318,26 @@ focus_mode = 0
 mouse_default_cursor_shape = 2
 material = SubResource("Unlit")
 metadata/action = "to_title"
+
+[node name="Where" type="Label" parent="Ui/Stage/Panel/pause"]
+offset_left = 36
+offset_top = 470
+offset_right = 520
+offset_bottom = 500
+material = SubResource("Unlit")
+text = ""
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Back" type="Label" parent="Ui/Stage/Panel/pause"]
+offset_left = 36
+offset_top = 500
+offset_right = 520
+offset_bottom = 530
+material = SubResource("Unlit")
+text = ""
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
 
 [node name="settings" type="Control" parent="Ui/Stage/Panel"]
 offset_left = 0
@@ -731,7 +738,7 @@ offset_top = 239
 offset_right = 510
 offset_bottom = 281
 mouse_filter = 2
-text = "Click / J"
+text = "F / click"
 theme_override_font_sizes/font_size = 25
 theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
 material = SubResource("Unlit")
@@ -809,73 +816,223 @@ theme_override_font_sizes/font_size = 55
 material = SubResource("Unlit")
 theme_override_colors/font_color = Color(0.902, 0.8235, 0.7059, 1.0)
 
-[node name="Credit0" type="Label" parent="Ui/Stage/Panel/credits"]
+[node name="Scroll" type="ScrollContainer" parent="Ui/Stage/Panel/credits"]
 offset_left = 36
-offset_top = 121
-offset_right = 510
-offset_bottom = 149
-mouse_filter = 2
-text = "death sound"
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
-material = SubResource("Unlit")
+offset_top = 112
+offset_right = 530
+offset_bottom = 490
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
 
-[node name="By0" type="Label" parent="Ui/Stage/Panel/credits"]
-offset_left = 36
-offset_top = 151
-offset_right = 513
-offset_bottom = 222
-mouse_filter = 2
-text = "maddie"
-theme_override_font_sizes/font_size = 21
-vertical_alignment = 0
-material = SubResource("Unlit")
+[node name="List" type="VBoxContainer" parent="Ui/Stage/Panel/credits/Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
 
-[node name="Credit1" type="Label" parent="Ui/Stage/Panel/credits"]
-offset_left = 36
-offset_top = 222
-offset_right = 510
-offset_bottom = 250
-mouse_filter = 2
+[node name="Line0" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "made by miirys"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line1" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "death sound by miirys (me :3)"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line2" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 44)
+vertical_alignment = 2
+autowrap_mode = 2
 text = "music"
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
-material = SubResource("Unlit")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.8196, 0.5412, 1)
 
-[node name="By1" type="Label" parent="Ui/Stage/Panel/credits"]
-offset_left = 36
-offset_top = 252
-offset_right = 513
-offset_bottom = 323
-mouse_filter = 2
-text = "juhani junkala, brandon75689, otto halmen
-wolfgang_, memoraphile, aureolus_omicron, joth
-full list in credits.txt"
-theme_override_font_sizes/font_size = 21
-vertical_alignment = 0
+[node name="Line3" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
 material = SubResource("Unlit")
+autowrap_mode = 2
+text = "cave theme"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
 
-[node name="Credit2" type="Label" parent="Ui/Stage/Panel/credits"]
-offset_left = 36
-offset_top = 355
-offset_right = 510
-offset_bottom = 383
-mouse_filter = 2
-text = "type"
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
+[node name="Line4" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
 material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "brandon75689, cc0. title and the drop"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
 
-[node name="By2" type="Label" parent="Ui/Stage/Panel/credits"]
-offset_left = 36
-offset_top = 385
-offset_right = 513
-offset_bottom = 456
-mouse_filter = 2
-text = "pixelify sans, m plus rounded 1c, press start 2p (ofl)"
-theme_override_font_sizes/font_size = 21
-vertical_alignment = 0
+[node name="Line5" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
 material = SubResource("Unlit")
+autowrap_mode = 2
+text = "spooky dungeon"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line6" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "memoraphile / you're perfect studio, cc0. the hall"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line7" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "sylvan waltz"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line8" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "otto halmen, cc-by 3.0 (made quieter). the tower"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line9" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "spooky waltz"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line10" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "from 4 music box tracks by aureolus_omicron, cc0. ida's room"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line11" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "skeleton waltz theme"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line12" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "wolfgang_, cc-by 4.0 (made quieter). the clicking room"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line13" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "boss fight"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line14" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "from 4 chiptunes (adventure) by juhani junkala, cc0. pike"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line15" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "epic boss battle"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line16" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "juhani junkala, cc0. the door"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line17" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "jrpg piano"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line18" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "joth, cc0. outside"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line19" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 44)
+vertical_alignment = 2
+autowrap_mode = 2
+text = "fonts"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.8196, 0.5412, 1)
+
+[node name="Line20" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "pixelify sans"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line21" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "stefie justprince, sil ofl"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line22" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "m plus rounded 1c"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line23" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "sil ofl"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line24" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+autowrap_mode = 2
+text = "press start 2p"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.91, 0.863, 0.784, 1)
+
+[node name="Line25" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 30)
+autowrap_mode = 2
+text = "codeman38, sil ofl"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
+
+[node name="Line26" type="Label" parent="Ui/Stage/Panel/credits/Scroll/List"]
+material = SubResource("Unlit")
+custom_minimum_size = Vector2(0, 44)
+vertical_alignment = 2
+autowrap_mode = 2
+text = "made in Godot 4.7"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.616, 0.576, 0.659, 1)
 
 [node name="Back" type="Button" parent="Ui/Stage/Panel/credits"]
 offset_left = 18
