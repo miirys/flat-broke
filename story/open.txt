@@ -1,16 +1,16 @@
-sys: exit depth restored
+sys: depth returned
 @cue hanne_unflat
-hanne mad: You charged them for a lift that wasn't there
-hanne huh: wait why are you moving
-hanne tsun: i only left the stubborn bit in there stop looking at me
-helmet ok: do you need it back
+hanne mad: You charged them for a lift that wasn't even there
+hanne huh: wait. why are you moving
+hanne tsun: i only put the stubborn part in you. stop looking at me like that
+helmet ok: do you want it back
 @cue ears_up
 hanne shy: [p=0.4]i did say id come back
 ? hop on > hop
-? i'll walk > walk
+? walk > walk
 # hop
 @cue helmet_on
-hanne happy: ow fits tho
+hanne happy: ow. ok it fits
 -> end
 # walk
-hanne tsun: whatever ill walk slow the first bit
+hanne tsun: fine. ill walk slow for the first bit

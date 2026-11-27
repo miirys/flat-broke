@@ -3,6 +3,15 @@ extends Node3D
 const ROOMS = ["shaft", "landing", "hall", "below", "tower", "bear_house", "clicks", "arena", "counting", "way_out"]
 
 # anything that shows up mid fight, loaded while its still black
+# story beats that are only a noise and a bit of a shake
+const BEATS = {
+	"seam_shut": ["gate", 0.8, 0.3], "seam_open": ["gate", 1.1, 0.3], "ledger_open": ["window", 0.9, 0.0],
+	"hold_on_frame": ["blink", 0.8, 0.0], "auditor_shift": ["scrape", 0.9, 0.2], "lid_open": ["click", 0.8, 0.0],
+	"bailiff_spill": ["bones", 1.0, 0.4], "slip_retract": ["scrape", 1.4, 0.0], "cellar_top": ["flat", 1.2, 0.0],
+	"clicks": ["click", 1.0, 0.0], "shift_wall": ["rumble", 0.9, 0.5], "wall_voice": ["drip", 0.7, 0.0],
+	"wall_tap": ["hard", 1.4, 0.15], "eyes_follow": ["blink", 1.1, 0.0],
+}
+
 const SOON = [
 	preload("res://leftover.tscn"), preload("res://maple.tscn"), preload("res://wizard.tscn"),
 	preload("res://wick.tscn"), preload("res://ceiling.tscn"), preload("res://zap.tscn"),
@@ -35,6 +44,7 @@ func _ready():
 	hud.start(self)
 	rimmy.hide()
 	ball.died.connect($return_by_death.go)
+	Talk.cue.connect(beat)
 	ball.frozen = true
 	chatter = lines("mutters")
 	chatter["idle"] = lines("idle").get("", [])
@@ -94,6 +104,13 @@ func load_room(n):
 		rimmy.global_position = ball.global_position
 	if playing:
 		Snd.music(room.tune)
+
+func beat(n):
+	if BEATS.has(n):
+		var b = BEATS[n]
+		Snd.play(b[0], b[1])
+		if b[2] > 0.0:
+			Fx.bump(b[2])
 
 func gloom():
 	return lerp(0.55, 0.85, clamp(mana / 31.0, 0.0, 1.0))

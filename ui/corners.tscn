@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/corners.gd" id="script"]
 [ext_resource type="Texture2D" path="res://ui/iron_corner.png" id="iron"]
 [ext_resource type="Texture2D" path="res://ui/iron_bent.png" id="bent"]
+[ext_resource type="Texture2D" path="res://ui/notch.png" id="mark"]
 [sub_resource type="CanvasItemMaterial" id="Unlit"]
 light_mode = 1
 
@@ -63,6 +64,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="TopLeft" type="TextureRect" parent="Rim"]
+visible = false
 mouse_filter = 2
 anchor_left = 0
 anchor_right = 0
@@ -79,6 +81,7 @@ flip_h = false
 flip_v = false
 
 [node name="TopRight" type="TextureRect" parent="Rim"]
+visible = false
 mouse_filter = 2
 anchor_left = 1
 anchor_right = 1
@@ -95,6 +98,7 @@ flip_h = true
 flip_v = false
 
 [node name="BottomLeft" type="TextureRect" parent="Rim"]
+visible = false
 mouse_filter = 2
 anchor_left = 0
 anchor_right = 0
@@ -111,6 +115,7 @@ flip_h = false
 flip_v = true
 
 [node name="BottomRight" type="TextureRect" parent="Rim"]
+visible = false
 mouse_filter = 2
 anchor_left = 1
 anchor_right = 1
@@ -125,6 +130,11 @@ material = SubResource("Unlit")
 texture = ExtResource("iron")
 flip_h = true
 flip_v = true
+
+[node name="Mark" type="Sprite2D" parent="Rim"]
+texture_filter = 1
+texture = ExtResource("mark")
+material = SubResource("Unlit")
 
 [node name="Motion" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("Anims")}

@@ -13,7 +13,7 @@ func start():
 	rimmy.show()
 	rimmy.global_position = $slime_from.global_position
 	rimmy.aim = rimmy.global_position
-	while ball.global_position.y > -0.8:
+	while ball.global_position.y > 0.6:
 		await get_tree().physics_frame
 	$anim.play("thud")
 	var t = create_tween()

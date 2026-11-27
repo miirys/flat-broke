@@ -1,11 +1,11 @@
 @cue broom_away
-pike ok: marks here been sweepin it for ya
-pike ok: oh thought i heard her helmet
+pike ok: kept the mark swept for ya
+pike ok: oh. thought i heard her helmet
 helmet ok: you did
-pike flat: last i saw her she was arguin with the auditor about the lift
-pike flat: said rematch on her way out and i asked if shed be long
-pike ok: didnt answer that bit
+pike flat: last time i saw her she was yellin at the auditor about the lift
+pike flat: said rematch on her way out. i asked if shed be long
+pike ok: she didnt answer that part
 rimmy ok: were here for the prize cell
-pike taunt: can have it start on the mark
-helmet ok: whys there a dent in it
-pike ok: threw you at it good arm on her
+pike taunt: then stand on the mark
+helmet ok: why is there a dent in it
+pike ok: she threw you at it. good arm on her

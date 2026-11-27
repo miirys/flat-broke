@@ -1,7 +1,7 @@
-sys: [cold]4417 flattened[/cold]
-sys: return paid / 3% mana
-rimmy shock: oh sick ur back
-helmet ok: was that me making that noise
+sys: flattened
+sys: -3% mana
+rimmy shock: oh good youre back
+helmet ok: was i the one making that noise
 rimmy flat: no that was me
-helmet ok: could go a bit quieter next time
-rimmy ok: yeah prob wont tho
+helmet ok: could you maybe do it quieter
+rimmy ok: probably not tbh

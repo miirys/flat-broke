@@ -1,8 +1,8 @@
 auditor ok: One moment. I will get someone bigger.
 @cue hat_lift
-sys: [big]the giant[/big]
-helmet ok: how longs he been under there
-rimmy scared: wait thats the hand look at the bent nail
+sys: the giant
+helmet ok: how long has he been under there
+rimmy scared: wait thats the hand. look at the bent nail
 @cue giant_brace
 auditor ok: Please stand on the floor while he removes it.
 helmet hot: you stand on it then

@@ -206,6 +206,7 @@ scale = Vector2(2, 2)
 modulate = Color(1.0, 1.0, 1.0, 0.0)
 
 [node name="Cable" type="Line2D" parent="."]
+visible = false
 points = PackedVector2Array(592, -16, 465, 326)
 width = 3.0
 default_color = Color(0.5412, 0.4667, 0.4235, 1.0)
@@ -225,6 +226,7 @@ range_layer_max = 512
 range_item_cull_mask = 1
 
 [node name="Cage" type="Sprite2D" parent="Lamp"]
+visible = false
 texture = ExtResource("cage")
 material = SubResource("Unlit")
 scale = Vector2(2, 2)

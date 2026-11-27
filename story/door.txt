@@ -1,7 +1,7 @@
 rimmy ok: theres a socket under her frame
-helmet ok: can she fit through from that side
-rimmy ok: put the cell in and she gets a side
-rimmy ok: dive onto the socket under her frame
-helmet ok: hang on let her see us first
+helmet ok: can she get out from that side
+rimmy ok: if the door has a cell in it she gets a side. thats how doors work
+rimmy ok: just dive onto the socket
+helmet ok: hang on, let her see us first
 @cue eyes_at_door
-helmet ok: hi its me again
+helmet ok: hi. me again

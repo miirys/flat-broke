@@ -158,6 +158,7 @@ theme = ExtResource("theme")
 visible = false
 
 [node name="Rim" parent="quest" instance=ExtResource("corners")]
+visible = false
 offset_right = 24.0
 offset_bottom = 48.0
 modulate = Color(0.6314, 0.5451, 0.6392, 1.0)
@@ -198,6 +199,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Rim" parent="tip" instance=ExtResource("corners")]
+visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 modulate = Color(0.7412, 0.6902, 0.7333, 1.0)
@@ -259,6 +261,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Rim" parent="boss" instance=ExtResource("corners")]
+visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 modulate = Color(0.6941, 0.6118, 0.651, 1.0)

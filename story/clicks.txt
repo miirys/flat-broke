@@ -1,6 +1,6 @@
 @cue clicks
-rimmy scared: first click get to the dark bricks
+rimmy scared: first click, get onto the dark bricks
 @cue shift_wall
-helmet ok: that wall was behind me
-rimmy ok: yeah stick with the ones that dont move
-helmet ok: it moved when i looked away
+helmet ok: that wall was behind me a second ago
+rimmy ok: yeah only trust the ones that dont move
+helmet ok: it moved when i wasnt looking

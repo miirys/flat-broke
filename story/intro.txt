@@ -1,9 +1,9 @@
-sys: lost property / 4417
-sys: one helmet, dented
-sys: [cold]no claimant on file[/cold]
-helmet ok: anybody there
-sys: one sound left inside
-sys: [wave]wait here i'll come back[/wave]
-helmet ok: here where
-sys: dispatch approved
-sys: [glitch]lowering gear unavailable[/glitch]
+sys: lost property
+sys: no. 4417
+sys: unclaimed
+helmet ok: hello?
+helmet ok: is anyone there
+far ok: [wave]wait here ill come back[/wave]
+helmet ok: wait where is here
+sys: dispatched
+sys: no lift

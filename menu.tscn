@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/loading.tscn" id="loading"]
 [ext_resource type="Texture2D" path="res://ui/logo_lit.png" id="logo_lit"]
 
+[ext_resource type="Texture2D" path="res://ui/frame.png" id="frame"]
 [sub_resource type="CanvasItemMaterial" id="Unlit"]
 light_mode = 1
 
@@ -23,7 +24,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.17, 0.24),
 "transitions": PackedFloat32Array(0.45, 1, 1),
 "update": 0,
-"values": [Vector2(59, 76), Vector2(78, 76), Vector2(76, 76)]
+"values": [Vector2(343, 76), Vector2(362, 76), Vector2(360, 76)]
 }
 tracks/1/type = "value"
 tracks/1/path = NodePath("Ui/Stage/Panel:modulate")
@@ -219,9 +220,9 @@ material = SubResource("Unlit")
 
 [node name="Panel" type="Control" parent="Ui/Stage"]
 z_index = 2
-offset_left = 76
+offset_left = 360
 offset_top = 76
-offset_right = 636
+offset_right = 920
 offset_bottom = 644
 mouse_filter = 2
 material = SubResource("Unlit")
@@ -232,15 +233,16 @@ offset_top = 0
 offset_right = 560
 offset_bottom = 568
 mouse_filter = 2
-texture = ExtResource("plate")
+texture = ExtResource("frame")
 draw_center = true
-patch_margin_left = 10
-patch_margin_top = 10
-patch_margin_right = 10
-patch_margin_bottom = 10
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
 material = SubResource("Unlit")
 
 [node name="Rim" parent="Ui/Stage/Panel" instance=ExtResource("corners")]
+visible = false
 offset_right = 560.0
 offset_bottom = 568.0
 modulate = Color(0.6078, 0.5333, 0.6157, 1.0)

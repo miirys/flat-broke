@@ -34,7 +34,12 @@ func _process(dt):
 		global_position += to.normalized() * min(pace * dt * max(0.1, sin(hop)) * 1.6, to.length())
 	else:
 		hop = 0.0
-	if follow:
+	# stays on whatever floor is under him, no walking on air
+	var down = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.5, global_position + Vector3.DOWN * 4.0, 1)
+	var hit = get_world_3d().direct_space_state.intersect_ray(down)
+	if hit:
+		global_position.y = lerp(global_position.y, hit.position.y, minf(14 * dt, 1.0))
+	elif follow:
 		global_position.y = lerp(global_position.y, aim.y, 10 * dt)
 	pic.position.y = max(0.0, sin(hop)) * 0.45
 	if mood != "":

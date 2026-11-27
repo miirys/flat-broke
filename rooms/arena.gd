@@ -9,8 +9,12 @@ func start():
 	$bars.hide()
 	$bars.collision_layer = 0
 	$meet.entered.connect(meet)
-	Talk.cue.connect(func(n): if n == "broom_away": Snd.play("scrape", 1.2))
+	Talk.cue.connect(cue)
 	pike.notice.connect(game.hud.hint)
+
+func cue(n):
+	if n == "broom_away":
+		Snd.play("scrape", 1.2)
 
 func meet():
 	ball.frozen = true

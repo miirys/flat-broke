@@ -129,7 +129,7 @@ func show_page(which):
 		home = page
 	$Motion.stop()
 	$Spark.stop()
-	panel.position = Vector2(76, 76)
+	panel.position = Vector2(360, 76)
 	panel.modulate = Color.WHITE
 	var on_title = page == "title"
 	shaft.visible = home == "title"

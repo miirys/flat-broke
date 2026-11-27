@@ -189,6 +189,9 @@ func die():
 	collision_layer = 0
 	bar.hide()
 	pic.again("die")
+	if not pic.sprite_frames.has_animation("die"):
+		Fx.bits(middle(), Color("b8a583"), 10, 4.0)
+		create_tween().tween_property(pic, "tint:a", 0.0, 0.4)
 	Snd.play("bones")
 	fell.emit()
 	await get_tree().create_timer(1.4, false).timeout

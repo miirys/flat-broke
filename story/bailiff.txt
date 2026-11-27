@@ -1,7 +1,7 @@
-helmet ok: oh hey loot
+helmet ok: ooh a chest
 @cue lid_open
-sys: [slam]the bailiff[/slam]
-rimmy scared: backwards backwards that ones here for ur stuff
-sys: initial valuation / helmet, scrap iron
-helmet hot: it hasnt even tried me on
-rimmy ok: hit the lid when the receipt comes out
+sys: the bailiff
+rimmy scared: back up back up thats not a chest, its here for your stuff
+sys: valued as scrap
+helmet hot: it didnt even look at me properly
+rimmy ok: hit it on the lid when the receipt sticks out

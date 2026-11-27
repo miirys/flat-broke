@@ -1,6 +1,6 @@
 @cue floor_taken
-rimmy shock: the whole floor??
-helmet ok: his hats still solid
-rimmy scared: its falling too tho
-helmet ok: itll be under me when i get there
+rimmy shock: hes eating the whole floor??
+helmet ok: his hat is still solid
+rimmy scared: yeah but its falling too
+helmet ok: then itll be under me when i land
 @cue brim_drop

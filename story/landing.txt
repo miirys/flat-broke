@@ -1,25 +1,27 @@
 // rimmy hops in. click to attack is the only input
 // brake the helmet short of contact before the shout appears
 rimmy shock: [shake][big]WAIIT WAIT DONT HIT ME ><[/big][/shake]
-rimmy scared: im a good slime i swear
+rimmy scared: im a good slime i promise
 rimmy scared: purupuru
 rimmy ok: [drip]slurrp[/drip]
-helmet ok: do i have to do the noise back
-rimmy flat: pls dont
+helmet ok: am i supposed to make a noise back
+rimmy flat: please dont
 @cue door
-sys: fall caught
-sys: [glitch]exit depth suspended[/glitch]
-helmet ok: did i just break outside
-rimmy ok: door spent its mana catching u so its flat now
-rimmy ok: auditor takes whatever cant cover itself
-rimmy ok: pikes got a spare mana cell in the arena if u feel like hitting smth
-? why'd you wake me > heavy
-? couldn't you fight him > soup
+sys: caught
+sys: depth repossessed
+helmet ok: did the door just go flat??
+rimmy ok: yeah thats kind of on you
+rimmy ok: it used all its mana catching you when you fell so now its just a picture of a door
+rimmy ok: and the auditor takes anything that cant pay for itself
+rimmy ok: pike has a spare mana cell down in the arena. if we win it we can put it in the door
+? why did you wake me up > heavy
+? why not fight pike yourself > soup
 # heavy
-rimmy smug: asked for smth heavy sorry if thats personal
+rimmy smug: i needed something heavy and you were the heaviest thing that fell in today
+rimmy flat: no offence
 -> bounce
 # soup
-rimmy flat: last time he got me off his boot with bread
+rimmy flat: i tried once. he peeled me off his boot with a bit of bread
 # bounce
-rimmy ok: hold space while u fall, let go as u land
-rimmy happy: get it right and u go up higher
+rimmy ok: ok so if you hold space while youre falling and let go right as you land
+rimmy happy: you bounce way higher. try it

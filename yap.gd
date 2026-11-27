@@ -64,6 +64,7 @@ var run = 0
 # quitting mid scene leaves an old say() waiting, this lets it die quietly
 func stop():
 	run += 1
+	held = false
 	ui.hide()
 	box.hide()
 	sys.hide()
@@ -100,13 +101,7 @@ func say(key):
 		var s = lines[i]
 		i += 1
 		if s.begins_with("sys:"):
-			var note = system_text(s)
-			while i < lines.size() and lines[i].begins_with("sys:"):
-				note += "\n" + system_text(lines[i])
-				i += 1
-			who = "sys"
-			name_notice(note)
-			await read(sys, note)
+			await stamp(s.substr(4))
 		elif s.begins_with("@cue "):
 			cue.emit(s.substr(5).strip_edges())
 			while held or get_tree().paused:
@@ -138,6 +133,32 @@ func say(key):
 	open = false
 	here = []
 
+var stamped = false
+
+# the dungeon doesnt talk, it stamps things
+func stamp(text):
+	box.hide()
+	sys.hide()
+	var label = $Ui/Stamp
+	label.text = RegEx.create_from_string("\\[[^\\]]*\\]").sub(text, "", true).strip_edges().to_upper()
+	label.rotation = deg_to_rad(randf_range(-5.0, 4.0))
+	label.show()
+	label.modulate.a = 1.0
+	Snd.play("hard", 0.75, -2.0)
+	Fx.bump(0.2)
+	if not still():
+		label.scale = Vector2(1.7, 1.7)
+		create_tween().tween_property(label, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	stamped = true
+	var t = 0.0
+	while stamped and t < 1.6:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	stamped = false
+	var fade = create_tween()
+	fade.tween_property(label, "modulate:a", 0.0, 0.18)
+	fade.tween_callback(label.hide)
+
 func name_notice(note):
 	var kind = "dungeon"
 	if "quest" in note:
@@ -165,14 +186,15 @@ func still():
 
 func speaker(name, mood):
 	who = name
-	$Ui/Line/Name.text = {"helmet": "you", "wall": "behind the wall"}.get(who, who)
+	$Ui/Line/Name.text = {"helmet": "you", "wall": "behind the wall", "far": "somewhere"}.get(who, who)
 	$Ui/Line/Name.visible = not who.is_empty()
 	$Ui/Line/Tab.visible = not who.is_empty()
 	var seen = who in here
 	portrait.visible = FACES.has(who) and not seen
-	$Ui/Line/Tab.position.x = 130 if portrait.visible else 23
-	$Ui/Line/Name.position.x = 143 if portrait.visible else 36
-	box.get_node("Words").position.x = 143 if portrait.visible else 36
+	$Ui/Line/Tab.position.x = 250 if portrait.visible else 23
+	$Ui/Line/Name.position.x = 266 if portrait.visible else 39
+	$Ui/Line/Tab.size.x = $Ui/Line/Name.get_minimum_size().x + 34
+	box.get_node("Words").position.x = 40
 	box.get_node("Words").size.x = 841 - box.get_node("Words").position.x
 	if not portrait.visible:
 		return
@@ -182,7 +204,7 @@ func speaker(name, mood):
 	mouth = 0
 	blink_at = clock + randf_range(2.0, 4.5)
 	$FaceMove.stop()
-	portrait.position = Vector2(22, 39)
+	portrait.position = Vector2(70, -120)
 	portrait.scale = Vector2.ONE
 	if not still():
 		var move = "hop"
@@ -421,6 +443,9 @@ func _input(e):
 			choose(key - KEY_1)
 		return
 	var click = e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed
+	if stamped and (click or key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]):
+		stamped = false
+		return
 	if mashing and (click or key == KEY_SPACE):
 		pump()
 	elif reading and (click or key in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_CTRL]):

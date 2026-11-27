@@ -1,14 +1,15 @@
 @cue bailiff_spill
-sys: recovered / tower key, seven spoons
-rimmy happy: big spoons!
-sys: item 4417 / transfer from private to lost property
-sys: owner's signature incomplete
-helmet ok: what was it worth before
-? ~check the appraisal > slip
-? leave the paper > leave
+sys: tower key
+sys: seven spoons
+rimmy happy: those are my spoons!
+sys: no. 4417
+sys: unsigned
+helmet ok: how much was i worth before
+? ~read the receipt > slip
+? leave it > leave
 # slip
 @cue slip_retract
-rimmy flat: its tongue here wipe ur visor on me
+rimmy flat: its got its tongue out. here wipe your visor on me
 -> end
 # leave
-rimmy smug: yeah id stop reading at scrap too
+rimmy smug: yeah id stop reading after scrap too

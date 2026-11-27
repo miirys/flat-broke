@@ -28,8 +28,8 @@ func _unhandled_input(e):
 func snap():
 	spot = ball.global_position
 	flat_at = Vector2(spot.x, spot.y + 1.6)
-	shot = null
-	shot_k = 0.0
+	# keeps the rooms shot if it has one, just stops easing into it
+	shot_k = 1.0 if shot else 0.0
 
 func _process(dt):
 	if not ball:

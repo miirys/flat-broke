@@ -1,14 +1,14 @@
 @cue eyes_follow
 rimmy ok: morning
-helmet ok: is it
-rimmy ok: idk she doesnt have a window
-helmet ok: her eyes are doing something
-rimmy flat: yeah she can see u
+helmet ok: is it morning
+rimmy ok: no idea. she doesnt have a window
+helmet ok: why are her eyes moving
+rimmy flat: she can see you. she can see everyone
 ? say morning too > morning
 ? get out of her way > move
 # morning
-helmet ok: morning sorry about the noise
+helmet ok: morning. sorry about all the noise
 -> end
 # move
-helmet ok: oh shes still looking
-rimmy ok: u can move wherever u want ive tried
+helmet ok: shes still looking at me
+rimmy ok: yeah that doesnt work ive tried

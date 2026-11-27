@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://yap.gd" id="script"]
 [ext_resource type="Script" path="res://letters.gd" id="letters"]
 [ext_resource type="Texture2D" path="res://ui/plate.png" id="plate"]
+[ext_resource type="Texture2D" path="res://ui/frame.png" id="frame"]
 [ext_resource type="Theme" path="res://ui/stone.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://ui/corners.tscn" id="corners"]
 [ext_resource type="Texture2D" path="res://ui/next.png" id="next"]
@@ -75,7 +76,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.25),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector2(22, 39), Vector2(22, 31), Vector2(22, 39)]
+"values": [Vector2(70, -120), Vector2(70, -128), Vector2(70, -120)]
 }
 
 [sub_resource type="Animation" id="shake"]
@@ -89,7 +90,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.035, 0.07, 0.105, 0.14, 0.19),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(22, 39), Vector2(17, 39), Vector2(26, 39), Vector2(19, 39), Vector2(24, 39), Vector2(22, 39)]
+"values": [Vector2(70, -120), Vector2(65, -120), Vector2(74, -120), Vector2(67, -120), Vector2(72, -120), Vector2(70, -120)]
 }
 
 [sub_resource type="Animation" id="recoil"]
@@ -112,7 +113,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.07, 0.27),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector2(22, 39), Vector2(15, 44), Vector2(22, 39)]
+"values": [Vector2(70, -120), Vector2(63, -115), Vector2(70, -120)]
 }
 
 [sub_resource type="Animation" id="squash"]
@@ -149,7 +150,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.055, 0.23),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector2(22, 39), Vector2(17, 35), Vector2(22, 39)]
+"values": [Vector2(70, -120), Vector2(65, -124), Vector2(70, -120)]
 }
 
 [sub_resource type="Animation" id="slam"]
@@ -258,7 +259,16 @@ anchor_bottom = 1.0
 pivot_offset = Vector2(448, 166)
 visible = false
 
-[node name="Frame" type="NinePatchRect" parent="Ui/Line"]
+[node name="Portrait" type="Control" parent="Ui/Line"]
+offset_left = 70
+offset_top = -120
+offset_right = 168
+offset_bottom = -22
+mouse_filter = 2
+pivot_offset = Vector2(49, 150)
+
+[node name="Frame" type="NinePatchRect" parent="Ui/Line/Portrait"]
+visible = false
 mouse_filter = 2
 texture = ExtResource("plate")
 draw_center = true
@@ -269,7 +279,24 @@ patch_margin_bottom = 10
 anchor_right = 1.0
 anchor_bottom = 1.0
 
+[node name="Face" type="Sprite2D" parent="Ui/Line/Portrait"]
+position = Vector2(49, 49)
+scale = Vector2(2.8, 2.8)
+hframes = 3
+
+[node name="Frame" type="NinePatchRect" parent="Ui/Line"]
+mouse_filter = 2
+texture = ExtResource("frame")
+draw_center = true
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+anchor_right = 1.0
+anchor_bottom = 1.0
+
 [node name="Rim" parent="Ui/Line" instance=ExtResource("corners")]
+visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 modulate = Color(0.6745, 0.5725, 0.6078, 1.0)
@@ -297,9 +324,9 @@ modulate = Color(1.0, 1.0, 1.0, 0.0)
 
 [node name="Tab" type="NinePatchRect" parent="Ui/Line"]
 offset_left = 130
-offset_top = -17
+offset_top = -30
 offset_right = 266
-offset_bottom = 23
+offset_bottom = 18
 mouse_filter = 2
 texture = ExtResource("plate")
 draw_center = true
@@ -310,42 +337,18 @@ patch_margin_bottom = 10
 
 [node name="Name" type="Label" parent="Ui/Line"]
 offset_left = 143
-offset_top = -16
+offset_top = -26
 offset_right = 267
-offset_bottom = 23
+offset_bottom = 13
 mouse_filter = 2
 text = ""
 theme_override_font_sizes/font_size = 25
 vertical_alignment = 1
 theme_override_colors/font_color = Color(0.8863, 0.7098, 0.5373, 1.0)
 
-[node name="Portrait" type="Control" parent="Ui/Line"]
-offset_left = 22
-offset_top = 39
-offset_right = 120
-offset_bottom = 137
-mouse_filter = 2
-pivot_offset = Vector2(49, 90)
-
-[node name="Frame" type="NinePatchRect" parent="Ui/Line/Portrait"]
-mouse_filter = 2
-texture = ExtResource("plate")
-draw_center = true
-patch_margin_left = 10
-patch_margin_top = 10
-patch_margin_right = 10
-patch_margin_bottom = 10
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Face" type="Sprite2D" parent="Ui/Line/Portrait"]
-position = Vector2(49, 49)
-scale = Vector2(1.33, 1.33)
-hframes = 3
-
 [node name="Words" type="Control" parent="Ui/Line"]
 offset_left = 143
-offset_top = 31
+offset_top = 36
 offset_right = 852
 offset_bottom = 154
 mouse_filter = 2
@@ -437,16 +440,17 @@ visible = false
 
 [node name="Frame" type="NinePatchRect" parent="Ui/System"]
 mouse_filter = 2
-texture = ExtResource("plate")
+texture = ExtResource("frame")
 draw_center = true
-patch_margin_left = 10
-patch_margin_top = 10
-patch_margin_right = 10
-patch_margin_bottom = 10
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
 anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Rim" parent="Ui/System" instance=ExtResource("corners")]
+visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 modulate = Color(0.6745, 0.5725, 0.6078, 1.0)
@@ -488,3 +492,19 @@ libraries = {&"": SubResource("Anims")}
 process_mode = 1
 libraries = {&"": SubResource("Anims")}
 
+[node name="Stamp" type="Label" parent="Ui"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -420.0
+offset_top = 120.0
+offset_right = 420.0
+offset_bottom = 220.0
+pivot_offset = Vector2(420, 50)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.3, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.06, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+vertical_alignment = 1
