@@ -2,27 +2,48 @@
 
 [ext_resource type="Script" path="res://ui/loading.gd" id="script"]
 [ext_resource type="Theme" path="res://ui/stone.tres" id="theme"]
-[ext_resource type="PackedScene" path="res://ui/corners.tscn" id="corners"]
-[ext_resource type="Texture2D" path="res://ui/coin_slot.png" id="coin"]
 [ext_resource type="Texture2D" path="res://ui/logo.png" id="logo"]
+[ext_resource type="Texture2D" path="res://ui/helmet.png" id="helmet"]
+[ext_resource type="Texture2D" path="res://ui/shadow.png" id="shadow"]
 
-[sub_resource type="Animation" id="leave"]
-resource_name = "leave"
-length = 0.21
-loop_mode = 0
+[sub_resource type="Animation" id="hop"]
+resource_name = "hop"
+length = 0.9
+loop_mode = 1
 tracks/0/type = "value"
-tracks/0/path = NodePath("Sheet:modulate")
+tracks/0/path = NodePath("Sheet/Page/Helm:position")
 tracks/0/interp = 1
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.21),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0, 0.08, 0.45, 0.9),
+"transitions": PackedFloat32Array(1, 0.5, 2, 1),
 "update": 0,
-"values": [Color(1.0, 1.0, 1.0, 1.0), Color(1.0, 1.0, 1.0, 0.0)]
+"values": [Vector2(8, 228), Vector2(8, 222), Vector2(8, 188), Vector2(8, 228)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sheet/Page/Helm:scale")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.07, 0.16, 0.84, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1.15, 0.8), Vector2(0.92, 1.1), Vector2(1, 1), Vector2(0.96, 1.05), Vector2(1.15, 0.8)]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Sheet/Page/Shadow:scale")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.45, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(1.1, 1.1), Vector2(0.6, 0.6), Vector2(1.1, 1.1)]
 }
 
 [sub_resource type="AnimationLibrary" id="Anims"]
-_data = {&"leave": SubResource("leave")}
+_data = {&"hop": SubResource("hop")}
 
+[sub_resource type="AtlasTexture" id="helm"]
+atlas = ExtResource("helmet")
+region = Rect2(0, 0, 16, 16)
 
 [node name="Loading" type="CanvasLayer"]
 layer = 31
@@ -40,178 +61,56 @@ texture_filter = 1
 mouse_filter = 2
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.0314, 0.0235, 0.0667, 1.0)
+color = Color(0.0275, 0.0235, 0.051, 1)
 
 [node name="Page" type="Control" parent="Sheet"]
 offset_left = 74
-offset_top = 0
 offset_right = 686
 offset_bottom = 310
 mouse_filter = 2
-anchor_top = 0.27
-anchor_bottom = 0.27
+anchor_top = 0.22
+anchor_bottom = 0.22
 
 [node name="Name" type="TextureRect" parent="Sheet/Page"]
 texture_filter = 1
-offset_top = -96.0
 offset_right = 375.0
-offset_bottom = 72.0
+offset_bottom = 168.0
 mouse_filter = 2
 texture = ExtResource("logo")
 expand_mode = 1
-stretch_mode = 0
 
-[node name="Line" type="Label" parent="Sheet/Page"]
-offset_left = 3
-offset_top = 91
-offset_right = 590
-offset_bottom = 128
+[node name="Shadow" type="TextureRect" parent="Sheet/Page"]
+texture_filter = 1
+offset_left = 12.0
+offset_top = 284.0
+offset_right = 68.0
+offset_bottom = 300.0
+pivot_offset = Vector2(28, 8)
 mouse_filter = 2
-text = "dimension by dimension"
-theme_override_font_sizes/font_size = 27
-theme_override_colors/font_color = Color(0.851, 0.7176, 0.5373, 1.0)
+texture = ExtResource("shadow")
+expand_mode = 1
 
-[node name="Bill" type="Label" parent="Sheet/Page"]
-offset_left = 3
-offset_top = 215
-offset_right = 490
-offset_bottom = 254
+[node name="Helm" type="TextureRect" parent="Sheet/Page"]
+texture_filter = 1
+offset_left = 8.0
+offset_top = 228.0
+offset_right = 72.0
+offset_bottom = 292.0
+pivot_offset = Vector2(32, 64)
 mouse_filter = 2
-text = "paying for the floor"
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(0.8392, 0.7765, 0.7608, 1.0)
+texture = SubResource("helm")
+expand_mode = 1
 
 [node name="Percent" type="Label" parent="Sheet/Page"]
-offset_left = 497
-offset_top = 215
-offset_right = 572
-offset_bottom = 254
+offset_left = 8.0
+offset_top = 312.0
+offset_right = 200.0
+offset_bottom = 350.0
 mouse_filter = 2
 text = "0%"
 theme_override_font_sizes/font_size = 26
-horizontal_alignment = 2
-theme_override_colors/font_color = Color(0.8549, 0.6353, 0.4275, 1.0)
+theme_override_colors/font_color = Color(0.788, 0.604, 0.384, 1)
 
-[node name="Coin0" type="TextureRect" parent="Sheet/Page"]
-offset_left = 4
-offset_top = 172
-offset_right = 42
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin1" type="TextureRect" parent="Sheet/Page"]
-offset_left = 52
-offset_top = 172
-offset_right = 90
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin2" type="TextureRect" parent="Sheet/Page"]
-offset_left = 100
-offset_top = 172
-offset_right = 138
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin3" type="TextureRect" parent="Sheet/Page"]
-offset_left = 148
-offset_top = 172
-offset_right = 186
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin4" type="TextureRect" parent="Sheet/Page"]
-offset_left = 196
-offset_top = 172
-offset_right = 234
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin5" type="TextureRect" parent="Sheet/Page"]
-offset_left = 244
-offset_top = 172
-offset_right = 282
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin6" type="TextureRect" parent="Sheet/Page"]
-offset_left = 292
-offset_top = 172
-offset_right = 330
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin7" type="TextureRect" parent="Sheet/Page"]
-offset_left = 340
-offset_top = 172
-offset_right = 378
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin8" type="TextureRect" parent="Sheet/Page"]
-offset_left = 388
-offset_top = 172
-offset_right = 426
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin9" type="TextureRect" parent="Sheet/Page"]
-offset_left = 436
-offset_top = 172
-offset_right = 474
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin10" type="TextureRect" parent="Sheet/Page"]
-offset_left = 484
-offset_top = 172
-offset_right = 522
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Coin11" type="TextureRect" parent="Sheet/Page"]
-offset_left = 532
-offset_top = 172
-offset_right = 570
-offset_bottom = 190
-mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Motion" type="AnimationPlayer" parent="."]
+[node name="Hop" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("Anims")}
-
+autoplay = "hop"
