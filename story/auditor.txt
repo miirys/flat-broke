@@ -1,15 +1,22 @@
-auditor ok: Hello again, Rimmy. I kept your place in the queue.
-helmet ok: whose queue
-auditor ok: His request to speak to the lady in the frame.
-auditor ok: Her complaint about the lift is still on file.
-rimmy flat: i dont need the queue anymore
-auditor ok: Oh. I see the gap. I will have that looked at.
-@cue seam_shut
-auditor ok: 4417, would you like to read the collection notice?
-? move > move
-? read it > read !3
-# read
-auditor ok: Of course. You may finish reading after collection.
--> end
-# move
-auditor ok: Waived. Thank you.
+@cue auditor_arrive
+auditor ok: Good evening, Rimmy. You've brought a guest.
+rimmy scared: eep ><
+helmet ok: lemme guess, tall guy big hat
+auditor ok: I'm glad my description gets around.
+auditor ok: Oh, I have you here already. Item 4417. Lost property, one helmet, dented.
+helmet ok: i have a name you know
+auditor ok: It isn't in my ledger. I'll make a note of it.
+auditor ok: That cell belongs to the arena. It has already been entered as a payment toward the arena's debts.
+helmet ok: pike gave it to us though
+auditor ok: Pike doesn't own the arena. Nobody down here owns anything, I'm afraid.
+rimmy shock: IDA OWNS HER TILE
+auditor ok: Ida is a special case, and I would rather not discuss her.
+auditor ok: Please put the cell down. I'll be taking the helmet as well. It was never signed for.
+? put the cell down > down
+? no > fight
+# down
+auditor ok: Thank you.
+helmet ok: ...actually no
+# fight
+auditor ok: Very well.
+hint: hit his stamps back at him. stay off the floor when he takes it

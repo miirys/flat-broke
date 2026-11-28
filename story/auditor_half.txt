@@ -1,6 +1,6 @@
 @cue auditor_shift
-auditor ok: Side view is fine. I can stamp you from here.
+auditor ok: There. Side view is much cheaper to run.
+helmet hot: did he just turn the WHOLE ROOM sideways
 @cue stamp_return
-rimmy shock: hit the next stamp, it goes straight back at him
-auditor flat: Please use the reverse side if you are returning those.
-helmet hot: turn the room again go on
+rimmy ok: hit the next stamp!! it goes right back at him!!
+auditor ok: Please don't return my stamps.

@@ -1,8 +1,6 @@
-auditor ok: One moment. I will get someone bigger.
 @cue hat_lift
-sys: the giant
-helmet ok: how long has he been under there
-rimmy scared: wait thats the hand. look at the bent nail
+helmet ok: thats the hand from the tower, look at the nail
+rimmy scared: thats ALL of it ><
 @cue giant_brace
-auditor ok: Please stand on the floor while he removes it.
-helmet hot: you stand on it then
+helmet ok: why does it have a hat
+rimmy shock: I DONT KNOW

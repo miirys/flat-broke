@@ -56,8 +56,11 @@ var squash_v = 0.0
 var squash_n = Vector3.UP
 var face = 0.6
 var flip = 0.0
+var spin_tw
 var blink = 2.0
 var look = Vector3.RIGHT
+var rimmy
+var floor_at = Vector3.ZERO
 
 @onready var pic = $pic
 @onready var blob = $blob
@@ -78,6 +81,7 @@ func steer():
 
 func put(at, v = Vector3.ZERO):
 	global_position = at
+	floor_at = at
 	vel = v
 	stuck = false
 	held = false
@@ -89,8 +93,11 @@ func put(at, v = Vector3.ZERO):
 	wall_t = 9.0
 	reset_physics_interpolation()
 
+func slide_to(at: Vector3):
+	move_and_collide(at - global_position)
+
 func _unhandled_input(e):
-	if frozen:
+	if frozen or Talk.open:
 		return
 	if e.is_action_pressed("squash") and not e.is_echo() and (taken != "jump" or held_by):
 		held = true
@@ -133,6 +140,8 @@ func hop():
 	Snd.play("jump", 1.0, -8.0)
 
 func _physics_process(dt):
+	if Talk.open:
+		return
 	if frozen or not Input.is_action_pressed("squash"):
 		held = false
 	if held:
@@ -167,13 +176,17 @@ func _physics_process(dt):
 	if Dim.flat:
 		vel.z = (Dim.lane - global_position.z) * 14.0
 	was_vel = vel
-	var left = vel * dt
-	for i in 4:
-		var hit = move_and_collide(left)
-		if not hit:
-			break
-		left = hit.get_remainder().slide(hit.get_normal())
-		touch(hit)
+	var steps = maxi(1, ceili(vel.length() * dt / R))
+	for step in steps:
+		var left = vel * dt / steps
+		for i in 4:
+			var hit = move_and_collide(left)
+			if not hit:
+				break
+			left = hit.get_remainder().slide(hit.get_normal())
+			touch(hit)
+			if stuck:
+				break
 		if stuck:
 			break
 	walls()
@@ -240,11 +253,15 @@ func whirl():
 	Fx.bump(0.3)
 	if vel.y < 4.0:
 		vel.y = 4.0
+	spin_tw = create_tween()
+	spin_tw.tween_property(self, "flip", -0.35, 0.07)
+	spin_tw.tween_property(self, "flip", TAU + 0.2, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	spin_tw.tween_property(self, "flip", TAU, 0.12)
+	spin_tw.tween_callback(func(): flip = 0.0)
 
 func whirling(dt):
 	var before = spinning
 	spinning -= dt
-	flip += dt * 30.0
 	if int(before * 10.0) == int(spinning * 10.0):
 		return
 	for f in get_tree().get_nodes_in_group("foes"):
@@ -362,6 +379,7 @@ func touch(hit):
 			Snd.play("bounce", 0.8, -10.0)
 
 func floor_hit(o, n, into, rel, ov, at):
+	floor_at = global_position
 	stuck_to = o
 	ground = 0.0
 	charged = true
@@ -489,9 +507,14 @@ func slam(at):
 			f.shocked(self)
 
 func hurt(n, from):
-	if ghost > 0.0 or frozen or hp <= 0:
+	if ghost > 0.0 or frozen or Talk.open or hp <= 0:
 		return
 	hp -= n
+	if hp <= 0:
+		hp = 0
+		frozen = true
+		died.emit()
+		return
 	ghost = 1.1
 	combo = 0
 	stuck = false
@@ -505,11 +528,6 @@ func hurt(n, from):
 	Fx.red()
 	Fx.time_out(70)
 	Fx.bump(0.8)
-	if hp <= 0:
-		hp = 0
-		frozen = true
-		Snd.play("clang", 0.8)
-		died.emit()
 
 func _process(dt):
 	if not stuck:
@@ -537,6 +555,10 @@ func draw_me(dt):
 	var want = look
 	if is_instance_valid(target) and not frozen:
 		want = (target.middle() - global_position) * Vector3(1, 0, 1)
+	if is_instance_valid(rimmy) and rimmy.visible and (Talk.open or not rimmy.follow or rimmy.bubble.visible):
+		var to = (rimmy.global_position - global_position) * Vector3(1, 0, 1)
+		if to.length_squared() > 0.04:
+			want = to
 	var a = atan2(want.x, want.z)
 	if Dim.flat:
 		a = 1.0 * sign(want.x + 0.001)
@@ -558,7 +580,7 @@ func draw_me(dt):
 		row = "hot"
 	pic.animation = row
 	pic.frame = way
-	if spinning <= 0.0:
+	if not spin_tw or not spin_tw.is_running():
 		flip = move_toward(flip, 0.0, dt * 16.0)
 	pic.lean = flip
 	if vel.x > 0:

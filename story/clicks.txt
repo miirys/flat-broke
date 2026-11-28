@@ -1,6 +1,8 @@
 @cue clicks
-rimmy scared: first click, get onto the dark bricks
+rimmy ok: okok first click, get on the dark bricks!!
+helmet hot: which ones are dark, theyre ALL dark
+rimmy shock: THE DARKER ONES
 @cue shift_wall
-helmet ok: that wall was behind me a second ago
-rimmy ok: yeah only trust the ones that dont move
-helmet ok: it moved when i wasnt looking
+helmet ok: that wall was behind me a second ago i swear
+rimmy ok: only the dark bricks stay put, dont ask me why i didnt build it
+think: i dont think anyone built anything down here on purpose

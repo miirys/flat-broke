@@ -1,9 +1,8 @@
 @cue threshold
-ida flat: pike. put my square down first please
-rimmy shock: ohh its cold
-hanne ok: get under my sleeve then
-rimmy ok: oh it actually is morning
-hanne shy: told you
-rimmy ok: can i stay out here a bit
-helmet ok: yeah
+ida ok: pike put my tile down first please
+pike ok: yes ida
+rimmy scared: its COLD out here ><
+hanne ok: come here, under my sleeve
+rimmy ok: can we stay out a bit
+helmet ok: yeah lets stay out a bit
 @cue rain_hold

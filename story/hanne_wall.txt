@@ -1,16 +1,13 @@
-// behind the wall of paintings. keep her offscreen
 @cue wall_voice
-wall mad: Can you stop bouncing on my wall?
-helmet ok: who said that
-wall mad: You knocked the nail in further and now it's in my hair
-? knock the frame again > again
-? ask where she is > where
-# again
+wall ok: Can you stop bouncing on my wall?
+helmet ok: the wall.. spoke?
+wall ok: You knocked the nail in and now it's in my hair
+? knock the frame straight > straight
+? ask who she is > ask
+# straight
 @cue wall_tap
-wall huh: oh. that actually fixed it
-wall tsun: i mean whatever. the other nail's bad too if you're already here
+wall ok: oh. thats better
+wall ok: ...thanks i guess
 -> end
-# where
-wall ok: the other side. can you not see where it comes through
-helmet ok: how do we get round to you
-wall tsun: if i knew that i wouldnt still be in here would i
+# ask
+wall ok: Doesn't matter who I am. Go do whatever you were doing

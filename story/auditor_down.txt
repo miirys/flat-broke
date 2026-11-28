@@ -1,9 +1,1 @@
-@cue ledger_open
-sys: collection void
-@cue seam_open
-hanne ok: [small]morning rimmy[/small]
-rimmy flat: [p=0.4]morning
-hanne sad: did you hear me this morning
-rimmy flat: no
-hanne ok: [p=0.4]i say it every morning
-@cue hold_on_frame
+auditor ok: One moment. I'll fetch someone bigger.

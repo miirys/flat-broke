@@ -19,6 +19,7 @@ var shot = null
 var last_shot = null
 var shot_k = 0.0
 var tall = 10.0
+var close = 0.0
 
 func _unhandled_input(e):
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not shot and not Dim.flat:
@@ -36,11 +37,11 @@ func _process(dt):
 		return
 	t += dt
 	var p = ball.get_global_transform_interpolated().origin
-	spot = spot.lerp(p, 14 * dt)
+	spot = spot.lerp(p, minf(14 * dt, 1.0))
 	ball.yaw = yaw
 	side_spot(p, dt)
 	var k = Dim.k
-	if k > 0.995 and shot_k <= 0.0 and fall <= 0.0:
+	if k > 0.995 and not shot and shot_k <= 0.0 and fall <= 0.0:
 		flat_cam()
 	else:
 		deep_cam(p, k, dt)
@@ -59,10 +60,12 @@ func side_spot(p, dt):
 # real 2d, everything lands on whole pixels
 func flat_cam():
 	projection = PROJECTION_ORTHOGONAL
-	size = tall
+	size = tall * lerpf(1.0, 0.57, close)
 	near = 1.0
 	far = 120.0
 	var at = Vector3(flat_at.x, flat_at.y, Dim.lane + 50.0)
+	at.x = lerpf(at.x, spot.x + 0.55, close)
+	at.y = lerpf(at.y, spot.y + 0.65, close)
 	at.x += sin(t * 71.0) * Fx.shake * Fx.shake * 0.3
 	at.y += sin(t * 83.0) * Fx.shake * Fx.shake * 0.3
 	at.x = round(at.x * PX) / PX

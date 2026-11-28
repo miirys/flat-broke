@@ -4,6 +4,7 @@ extends Node3D
 
 var ball
 var hop = 0.0
+var pace = 1.5
 var follow = true
 var aim = Vector3.ZERO
 var mood = ""
@@ -22,16 +23,16 @@ func feel(m):
 	mood = m
 
 func _process(dt):
-	if follow:
+	if follow and not Talk.open:
 		keep_up()
 	var to = (aim - global_position) * Vector3(1, 0, 1)
-	var moving = to.length() > 0.4
+	var moving = to.length() > 0.4 and (not Talk.open or not follow)
 	if moving:
 		hop += dt * (7.5 if follow else 4.0)
-		var pace = 1.5
+		var speed = pace
 		if follow:
-			pace = clamp(to.length() * 2.2, 1.5, 11.0)
-		global_position += to.normalized() * min(pace * dt * max(0.1, sin(hop)) * 1.6, to.length())
+			speed = clamp(to.length() * 2.2, 1.5, 11.0)
+		global_position += to.normalized() * min(speed * dt * max(0.1, sin(hop)) * 1.6, to.length())
 	else:
 		hop = 0.0
 	# stays on whatever floor is under him, no walking on air

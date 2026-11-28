@@ -1,33 +1,33 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://ui/stone.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://ui/plate.png" id="plate"]
+[ext_resource type="Texture2D" path="res://ui/talk_key.png" id="key"]
 
 [node name="Choice" type="Button"]
-offset_left = 0
-offset_top = 0
-offset_right = 454
-offset_bottom = 47
-mouse_filter = 2
-text = ""
-alignment = 0
+custom_minimum_size = Vector2(0, 47)
 focus_mode = 0
+alignment = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("theme")
+theme_type_variation = &"ChoiceButton"
 theme_override_font_sizes/font_size = 24
 text_overrun_behavior = 3
 texture_filter = 1
 
-[node name="Plate" type="NinePatchRect" parent="."]
-mouse_filter = 2
-texture = ExtResource("plate")
-draw_center = true
-patch_margin_left = 10
-patch_margin_top = 10
-patch_margin_right = 10
-patch_margin_bottom = 10
-clip_contents = true
-show_behind_parent = true
+[node name="Key" type="TextureRect" parent="."]
+visible = false
+anchor_left = 1.0
+anchor_top = 0.5
 anchor_right = 1.0
-anchor_bottom = 1.0
-
+anchor_bottom = 0.5
+offset_left = -41.0
+offset_top = -14.0
+offset_right = -13.0
+offset_bottom = 14.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("key")
+expand_mode = 1
+stretch_mode = 5

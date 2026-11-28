@@ -1,9 +1,7 @@
-sys: lost property
-sys: no. 4417
-sys: unclaimed
-helmet ok: hello?
-helmet ok: is anyone there
-far ok: [wave]wait here ill come back[/wave]
-helmet ok: wait where is here
-sys: dispatched
-sys: no lift
+@cue shaft_voice
+far ok: wait here. ill come back
+@cue shaft_drop
+@cue shaft_rock
+think: who was that
+think: i cant sit up. i can tip though
+@cue shaft_fall

@@ -6,54 +6,21 @@
 [ext_resource type="Texture2D" path="res://ui/frame.png" id="frame"]
 [ext_resource type="Theme" path="res://ui/stone.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://ui/corners.tscn" id="corners"]
-[ext_resource type="Texture2D" path="res://ui/next.png" id="next"]
+[ext_resource type="Texture2D" path="res://ui/talk_key.png" id="key"]
 [ext_resource type="Texture2D" path="res://ui/fracture.png" id="fracture"]
 [ext_resource type="Texture2D" path="res://ui/wet.png" id="wet"]
 [ext_resource type="Texture2D" path="res://ui/frost.png" id="frost"]
 [sub_resource type="Animation" id="line"]
 resource_name = "line"
-length = 0.25
-loop_mode = 0
+length = 0.12
 tracks/0/type = "value"
-tracks/0/path = NodePath("Ui/Line:scale")
+tracks/0/path = NodePath("Ui/Line:modulate:a")
 tracks/0/interp = 1
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.16, 0.25),
-"transitions": PackedFloat32Array(0.45, 1, 1),
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(0.45, 1),
 "update": 0,
-"values": [Vector2(0.985, 0.91), Vector2(1, 1.02), Vector2(1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Ui/Line:modulate:a")
-tracks/1/interp = 1
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.16),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [0.25, 1]
-}
-
-[sub_resource type="Animation" id="system"]
-resource_name = "system"
-length = 0.24
-loop_mode = 0
-tracks/0/type = "value"
-tracks/0/path = NodePath("Ui/System:scale")
-tracks/0/interp = 1
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.16, 0.24),
-"transitions": PackedFloat32Array(0.45, 1, 1),
-"update": 0,
-"values": [Vector2(0.97, 0.92), Vector2(1.01, 1.02), Vector2(1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Ui/System:modulate:a")
-tracks/1/interp = 1
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.16),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [0, 1]
+"values": [0.25, 1.0]
 }
 
 [sub_resource type="Animation" id="hop"]
@@ -232,7 +199,7 @@ tracks/1/keys = {
 }
 
 [sub_resource type="AnimationLibrary" id="Anims"]
-_data = {&"line": SubResource("line"), &"system": SubResource("system"), &"hop": SubResource("hop"), &"shake": SubResource("shake"), &"recoil": SubResource("recoil"), &"squash": SubResource("squash"), &"zoom": SubResource("zoom"), &"slam": SubResource("slam"), &"drip": SubResource("drip"), &"cold": SubResource("cold")}
+_data = {&"line": SubResource("line"), &"hop": SubResource("hop"), &"shake": SubResource("shake"), &"recoil": SubResource("recoil"), &"squash": SubResource("squash"), &"zoom": SubResource("zoom"), &"slam": SubResource("slam"), &"drip": SubResource("drip"), &"cold": SubResource("cold")}
 
 
 [node name="Talk" type="CanvasLayer"]
@@ -347,138 +314,93 @@ vertical_alignment = 1
 theme_override_colors/font_color = Color(0.8863, 0.7098, 0.5373, 1.0)
 
 [node name="Words" type="Control" parent="Ui/Line"]
-offset_left = 143
-offset_top = 36
-offset_right = 852
+offset_left = 40
+offset_top = 33
+offset_right = 841
 offset_bottom = 154
 mouse_filter = 2
 script = ExtResource("letters")
 
 [node name="Next" type="Sprite2D" parent="Ui/Line"]
-position = Vector2(864, 141)
+position = Vector2(860, 138)
 scale = Vector2(2, 2)
-texture = ExtResource("next")
-hframes = 4
+texture = ExtResource("key")
 visible = false
 
-[node name="Mash" type="Control" parent="Ui/Line"]
-offset_left = 402
-offset_top = -29
-offset_right = 875
-offset_bottom = -4
-mouse_filter = 2
+[node name="Choices" type="VBoxContainer" parent="Ui/Line"]
 visible = false
-
-[node name="Prompt" type="Label" parent="Ui/Line/Mash"]
-offset_left = 0
-offset_top = 0
-offset_right = 141
-offset_bottom = 25
-mouse_filter = 2
-text = "mash space"
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.5569, 0.8157, 0.9373, 1.0)
-
-[node name="Bar" type="ColorRect" parent="Ui/Line/Mash"]
-offset_left = 147
-offset_top = 8
-offset_right = 477
-offset_bottom = 20
-mouse_filter = 2
-color = Color(0.1882, 0.1412, 0.2667, 1.0)
-
-[node name="Fill" type="ColorRect" parent="Ui/Line/Mash/Bar"]
-offset_left = 0
-offset_top = 0
-offset_right = 330
-offset_bottom = 12
-mouse_filter = 2
-color = Color(0.2118, 0.6627, 0.9333, 1.0)
-
-[node name="Drop" type="Sprite2D" parent="Ui/Line/Mash"]
-position = Vector2(147, 14)
-scale = Vector2(2, 2)
-texture = ExtResource("next")
-hframes = 4
-
-[node name="Choices" type="Control" parent="Ui/Line"]
+anchor_top = 0.0
+anchor_bottom = 0.0
 offset_left = 402
-offset_top = -29
+offset_top = -11
 offset_right = 872
-offset_bottom = 0
+offset_bottom = -11
+grow_vertical = 0
 mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 2
 
-[node name="Timer" type="ColorRect" parent="Ui/Line/Choices"]
-offset_left = 0
-offset_top = 0
-offset_right = 471
-offset_bottom = 5
-mouse_filter = 2
-color = Color(0.1882, 0.1412, 0.2667, 1.0)
+[node name="NameBox" type="NinePatchRect" parent="Ui/Line"]
 visible = false
-
-[node name="Fill" type="ColorRect" parent="Ui/Line/Choices/Timer"]
-offset_left = 0
-offset_top = 0
-offset_right = 471
-offset_bottom = 5
-mouse_filter = 2
-color = Color(0.851, 0.5216, 0.3451, 1.0)
-
-[node name="Pick" parent="Ui/Line/Choices" instance=ExtResource("corners")]
-visible = false
-z_index = 1
-
-[node name="System" type="Control" parent="Ui"]
-offset_left = 52
-offset_top = 44
-offset_right = 726
-offset_bottom = 226
-mouse_filter = 2
-pivot_offset = Vector2(0, 0)
-visible = false
-
-[node name="Frame" type="NinePatchRect" parent="Ui/System"]
+offset_left = 390
+offset_top = -134
+offset_right = 898
+offset_bottom = -18
 mouse_filter = 2
 texture = ExtResource("frame")
-draw_center = true
 patch_margin_left = 32
 patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
+
+[node name="Pad" type="MarginContainer" parent="Ui/Line/NameBox"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 32
 
-[node name="Rim" parent="Ui/System" instance=ExtResource("corners")]
+[node name="Row" type="HBoxContainer" parent="Ui/Line/NameBox/Pad"]
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Field" type="LineEdit" parent="Ui/Line/NameBox/Pad/Row"]
+size_flags_horizontal = 3
+placeholder_text = "you"
+max_length = 24
+
+[node name="Ok" type="Button" parent="Ui/Line/NameBox/Pad/Row"]
+custom_minimum_size = Vector2(72, 0)
+text = "ok"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PlateButton"
+
+[node name="Hint" type="NinePatchRect" parent="Ui"]
 visible = false
-anchor_right = 1.0
+anchor_top = 1.0
 anchor_bottom = 1.0
-modulate = Color(0.6745, 0.5725, 0.6078, 1.0)
-
-[node name="Name" type="Label" parent="Ui/System"]
-offset_left = 26
-offset_top = 16
+offset_left = 52
+offset_top = -158
 offset_right = 604
-offset_bottom = 47
+offset_bottom = -82
 mouse_filter = 2
-text = "dungeon"
-theme_override_font_sizes/font_size = 25
-theme_override_colors/font_color = Color(0.8706, 0.6353, 0.4275, 1.0)
+texture = ExtResource("plate")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
 
-[node name="Words" type="Control" parent="Ui/System"]
-offset_left = 27
-offset_top = 46
-offset_right = 622
-offset_bottom = 169
+[node name="Text" type="Label" parent="Ui/Hint"]
+offset_left = 16
+offset_top = 16
+offset_right = 536
+offset_bottom = 16
 mouse_filter = 2
-script = ExtResource("letters")
-
-[node name="Next" type="Sprite2D" parent="Ui/System"]
-position = Vector2(638, 151)
-scale = Vector2(2, 2)
-texture = ExtResource("next")
-hframes = 4
-visible = false
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 24
 
 [node name="Pages" type="AnimationPlayer" parent="."]
 process_mode = 1
@@ -492,19 +414,5 @@ libraries = {&"": SubResource("Anims")}
 process_mode = 1
 libraries = {&"": SubResource("Anims")}
 
-[node name="Stamp" type="Label" parent="Ui"]
-visible = false
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -420.0
-offset_top = 120.0
-offset_right = 420.0
-offset_bottom = 220.0
-pivot_offset = Vector2(420, 50)
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.86, 0.3, 0.24, 1)
-theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.06, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 64
-horizontal_alignment = 1
-vertical_alignment = 1
+[connection signal="text_submitted" from="Ui/Line/NameBox/Pad/Row/Field" to="." method="save_name"]
+[connection signal="pressed" from="Ui/Line/NameBox/Pad/Row/Ok" to="." method="save_name"]

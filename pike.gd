@@ -3,13 +3,17 @@ extends Boss
 const LEFTOVER = preload("res://leftover.tscn")
 const WAVE = preload("res://fx/boss_wave.tscn")
 
-const FLAT = ["rush", "chop", "stamp", "call", "leap", "axe"]
+const FLAT = ["chop", "rush", "stamp", "call", "leap", "axe"]
 const DEEP = ["spin", "axe", "call", "leap", "chop", "rush", "stamp"]
 var deep = false
 var called = false
 var feinted = false
-var chop = 0
+var chopped = false
 var from = Vector3.ZERO
+
+func _ready():
+	full = roundi(full * 0.5)
+	super()
 
 func again():
 	super()
@@ -40,12 +44,12 @@ func pick():
 	if deep and hp <= full * 0.22 and (not feinted or next == "rush"):
 		feinted = true
 		next = "feint"
-	chop = 0
+	chopped = false
 	match next:
 		"rush", "feint":
 			cue(next, "rush", "scrape", 1.05 if next == "feint" else 0.85, 0.68, 2.15)
 		"chop":
-			cue(next, "up", "clang", 0.9, 0.77, 2.15)
+			cue(next, "up", "scrape", 1.15, 0.33, 2.6)
 		"stamp":
 			cue(next, "leap", "step", 0.8, 0.35, 2.0)
 		"call":
@@ -56,7 +60,7 @@ func pick():
 		"spin":
 			cue(next, "spin", "spin", 0.92, 1.25, 2.2)
 		"axe":
-			cue(next, "up", "click", 0.93, 1.35, 2.05)
+			cue(next, "up", "scrape", 1.05, 1.35, 2.05)
 
 func tell(_dt):
 	if not marked and t > wind * 0.55:
@@ -78,7 +82,7 @@ func tell(_dt):
 				circle(center, 3.15)
 	if move == "feint" and t > 0.63 and pic.animation != "up":
 		go_feint()
-	if move in ["chop", "feint"]:
+	if move == "feint":
 		parry_window(0.28)
 
 func go_feint():
@@ -102,7 +106,8 @@ func cast():
 			pose("rush", 1.4)
 			Snd.play("rumble")
 		"chop", "feint":
-			pose("cut", 1.25)
+			pose("cut", 1.4)
+			pic.frame = 1
 		"stamp":
 			pose("cut")
 			spawn(WAVE, center + Vector3.UP * 0.05).start(ball, 14, 9.0, 10.5)
@@ -142,13 +147,10 @@ func act(dt):
 			if t >= active:
 				impact(global_position)
 		"chop", "feint":
-			if chop == 0 and t >= 0.1:
-				chop = 1
-				cut(17)
-			elif chop == 1 and t >= 0.47:
-				chop = 2
-				landed = false
-				cut(18)
+			if not chopped and t >= 0.1:
+				chopped = true
+				impact(center, 1.0)
+				sweep(center, center + face * 2.9, 1.3, 1.8, 17)
 		"leap":
 			var k = clampf(t / active, 0.0, 1.0)
 			global_position = from.lerp(aim, k) + Vector3.UP * sin(k * PI) * 2.5
@@ -161,16 +163,16 @@ func act(dt):
 				ball.vel += d.normalized() * 17.0 * dt
 			disk(center, 3.15, 1.65, 18)
 
-func cut(n):
-	pose("cut", 1.35)
-	impact(center, 1.0)
-	sweep(center, center + face * 2.9, 1.3, 1.8, n)
-
 func weakness():
 	return super() and hits < 2
 
 func recover_pose():
-	pose("kneel")
+	if pic.animation == "cut" and move in ["chop", "feint"]:
+		Snd.play("scrape", 0.7, -4.0)
+		pic.pause()
+		pic.frame = pic.sprite_frames.get_frame_count("cut") - 1
+	else:
+		pose("kneel")
 
 func change_phase():
 	deep = true

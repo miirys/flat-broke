@@ -5,7 +5,7 @@ signal changed(key)
 const PATH = "user://settings.cfg"
 const DEFAULTS = {
 	"master": 1.0, "music": 1.0, "sfx": 1.0, "mouse": 1.0, "shake": true,
-	"text_speed": 1.0, "reduce_motion": false, "reduce_transparency": false, "fullscreen": false
+	"text_speed": 1.0, "reduce_motion": false, "reduce_transparency": false, "fullscreen": false, "player_name": ""
 }
 
 var master = 1.0
@@ -17,6 +17,7 @@ var text_speed = 1.0
 var reduce_motion = false
 var reduce_transparency = false
 var fullscreen = false
+var player_name = ""
 var filter_tween
 
 func _ready():
@@ -34,6 +35,8 @@ func _ready():
 		apply_screen()
 
 func clean(key, value):
+	if key == "player_name":
+		return value.strip_edges() if typeof(value) == TYPE_STRING else ""
 	if typeof(DEFAULTS[key]) == TYPE_BOOL:
 		return value if typeof(value) == TYPE_BOOL else DEFAULTS[key]
 	if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(value)):

@@ -1,0 +1,2 @@
+@cue brim_drop
+hint: when the hat falls, land on the brim holding space, then let go

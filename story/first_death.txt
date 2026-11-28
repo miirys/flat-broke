@@ -1,7 +1,0 @@
-sys: flattened
-sys: -3% mana
-rimmy shock: oh good youre back
-helmet ok: was i the one making that noise
-rimmy flat: no that was me
-helmet ok: could you maybe do it quieter
-rimmy ok: probably not tbh

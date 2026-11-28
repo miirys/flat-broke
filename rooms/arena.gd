@@ -60,6 +60,7 @@ func _on_half():
 	await Talk.say("pike_half")
 	Snd.music("pike3", 0.6)
 	halfway = true
+	safe_flat = false
 	cam.yaw = -PI / 2
 	ball.put($fight.global_position)
 	pike.global_position = pike.home

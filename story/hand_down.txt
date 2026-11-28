@@ -1,6 +1,5 @@
 @cue up_return
-sys: up returned
 helmet ok: one of its nails was bent all the way back
-rimmy flat: it does that on the window latch
+rimmy ok: its been trying to get in that window for weeks i swear
+rimmy ok: it always waves before it goes
 @cue hand_wave
-rimmy flat: and it always does the little wave. every time

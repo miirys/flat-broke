@@ -1,7 +1,0 @@
-helmet ok: ooh a chest
-@cue lid_open
-sys: the bailiff
-rimmy scared: back up back up thats not a chest, its here for your stuff
-sys: valued as scrap
-helmet hot: it didnt even look at me properly
-rimmy ok: hit it on the lid when the receipt sticks out

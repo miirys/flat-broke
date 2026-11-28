@@ -1,5 +1,7 @@
-@cue giant_slide
-rimmy shock: did you know that was gonna work
-helmet ok: i wasnt really thinking by then
 @cue brim_settle
-rimmy ok: leave the hat there, we can walk across on it
+@cue giant_slide
+@cue ledger_open
+helmet ok: rimmy his book
+rimmy ok: its... empty?
+helmet ok: so everything he wrote off
+rimmy ok: gets [wave]un[/wave] written off!!

@@ -1,8 +1,7 @@
 @cue hand_at_window
-helmet ok: there are fingers coming through the window
-rimmy scared: [small]get away from the wall[/small]
-sys: up repossessed
 @cue sidefall
-helmet hot: [shake]wait is that the floor now?[/shake]
-rimmy shock: MOVE MOVE
-rimmy scared: wait for it to slap, the nails get stuck in the floor
+helmet ok: why is the wall the floor now
+rimmy ok: it wrote off up
+helmet hot: RIMMY WHAT
+rimmy ok: u should probably not stand still under it ;p
+hint top: when the fingers lift, bounce up and hit the palm

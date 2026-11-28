@@ -28,9 +28,9 @@ func pick():
 	turn += 1
 	match next:
 		"slap":
-			cue(next, "slap", "scrape", 0.93, 0.54, 2.2)
+			cue(next, "fist", "scrape", 1.16, 0.54, 2.85)
 		"drop":
-			cue(next, "fist", "rumble", 1.24, 0.6, 2.4)
+			cue(next, "fist", "rumble", 1.32, 0.6, 2.85)
 		"flick":
 			cue(next, "point", "click", 0.84, 1.34, 1.95)
 		"grab":
@@ -72,7 +72,7 @@ func cast():
 		"flick":
 			pose("point", 1.45)
 			flick()
-		"slap", "grab":
+		"slap", "grab", "drop":
 			pose("slap", 1.4)
 		"thumb":
 			thumb.play("slap")
@@ -130,6 +130,9 @@ func recover_pose():
 	thumb.hide()
 	opened = true
 	pose("idle")
+	if move in ["slap", "drop"]:
+		pic.pause()
+		pic.frame = pic.sprite_frames.get_frame_count("idle") - 1
 	flash()
 
 func took_hit():

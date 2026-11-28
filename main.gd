@@ -1,6 +1,6 @@
 extends Node3D
 
-const ROOMS = ["shaft", "landing", "hall", "below", "tower", "bear_house", "clicks", "arena", "counting", "way_out"]
+const ROOMS = ["shaft", "landing", "hall", "tower", "bear_house", "clicks", "arena", "counting", "way_out"]
 
 # anything that shows up mid fight, loaded while its still black
 # story beats that are only a noise and a bit of a shake
@@ -35,12 +35,17 @@ var chatter = {}
 var quiet = 20.0
 var still = 0.0
 var last_at = Vector3.ZERO
+var stopped = {}
+var fade
+var moving = false
 
 func _ready():
 	process_mode = PROCESS_MODE_ALWAYS
+	process_physics_priority = -10
 	for n in get_children():
 		n.process_mode = PROCESS_MODE_PAUSABLE
 	cam.ball = ball
+	ball.rimmy = rimmy
 	hud.start(self)
 	rimmy.hide()
 	ball.died.connect($return_by_death.go)
@@ -77,6 +82,14 @@ func load_room(n):
 	if room:
 		room.remove_from_group("room")
 		room.queue_free()
+	stopped.clear()
+	pike = null
+	ball.set_physics_process(true)
+	ball.frozen = true
+	rimmy.follow = true
+	rimmy.feel("")
+	rimmy.saying += 1
+	rimmy.bubble.hide()
 	room = load("res://rooms/%s.tscn" % ROOMS[n]).instantiate()
 	room.game = self
 	room.ball = ball
@@ -92,6 +105,7 @@ func load_room(n):
 	cam.pitch = -0.3
 	cam.shot = null
 	cam.fall = 0.0
+	cam.close = 0.0
 	ball.hp = 100
 	ball.target = null
 	Dim.set_flat(room.flat, room.lane, 0.0)
@@ -102,6 +116,7 @@ func load_room(n):
 	cam.snap()
 	if rimmy.follow:
 		rimmy.global_position = ball.global_position
+	ball.frozen = not playing or room.hold_player
 	if playing:
 		Snd.music(room.tune)
 
@@ -116,14 +131,43 @@ func gloom():
 	return lerp(0.55, 0.85, clamp(mana / 31.0, 0.0, 1.0))
 
 func next():
+	if moving or at + 1 >= ROOMS.size():
+		return
+	moving = true
 	ball.frozen = true
 	Snd.play("gate", 1.2, -8.0)
-	await hud.fade(1.0, 0.45).finished
+	fade = hud.fade(1.0, 0.45)
+	await fade.finished
 	load_room(at + 1)
-	await get_tree().create_timer(0.15).timeout
-	hud.fade(0.0, 0.5)
+	var old = room
+	if not room.hold_player:
+		ball.frozen = true
+	await get_tree().create_timer(0.15, false).timeout
+	if room != old:
+		return
+	fade = hud.fade(0.0, 0.5)
 	if not Talk.open and not room.hold_player:
 		ball.frozen = false
+	moving = false
+
+func _input(e):
+	if playing and e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F9 or e.physical_keycode == KEY_F9):
+		get_viewport().set_input_as_handled()
+		skip.call_deferred()
+
+func skip():
+	if at + 1 >= ROOMS.size() or (get_tree().paused and not $return_by_death.t):
+		return
+	$return_by_death.cancel()
+	if Talk.open:
+		Talk.stop()
+		if not Talk.rows.is_empty():
+			Talk.chose.emit("end")
+	if fade:
+		fade.kill()
+	moving = false
+	load_room(at + 1)
+	fade = hud.fade(0.0, 0.0)
 
 func begin():
 	playing = true
@@ -170,13 +214,31 @@ func say_one(part):
 	rimmy.mutter(left.pop_at(randi() % left.size()))
 
 func _physics_process(_dt):
-	if get_tree().paused or not playing or ball.frozen:
+	if get_tree().paused or not playing:
+		return
+	stop_foes()
+	if Talk.open or ball.frozen:
 		return
 	if ball.global_position.y < room.dead_below:
 		ball.ghost = 0.0
 		ball.hurt(25, ball.global_position + Vector3.RIGHT)
 		if ball.hp > 0:
 			room.go_back()
+
+func stop_foes():
+	if not Talk.open:
+		for n in stopped:
+			if is_instance_valid(n):
+				n.process_mode = stopped[n]
+		stopped.clear()
+		return
+	for n in get_tree().get_nodes_in_group("foes"):
+		if not room.is_ancestor_of(n) or stopped.has(n):
+			continue
+		stopped[n] = n.process_mode
+		if n is CollisionObject3D:
+			n.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+		n.process_mode = PROCESS_MODE_DISABLED
 
 func the_end():
 	playing = false

@@ -1,16 +1,22 @@
-sys: depth returned
 @cue hanne_unflat
-hanne mad: You charged them for a lift that wasn't even there
-hanne huh: wait. why are you moving
-hanne tsun: i only put the stubborn part in you. stop looking at me like that
-helmet ok: do you want it back
+hanne shock: and you can tell him the lift was NEVER there, I checked TWICE
+hanne ok: wait
+hanne ok: why is my helmet moving
+helmet ok: uh hi, i think im you? like a bit of you
+hanne ok: ...I only meant to put the stubborn part in there
+hanne ok: dont look at me like that, i was in a hurry
+think: yep, tsundere
 @cue ears_up
-hanne shy: [p=0.4]i did say id come back
+rimmy ok: ...morning hanne
+hanne ok: morning rimmy
+hanne ok: told you id come back
+rimmy shock: you DID ;-;
 ? hop on > hop
 ? walk > walk
 # hop
 @cue helmet_on
-hanne happy: ow. ok it fits
+hanne ok: ow hang on, let me get my hair out of it
+hanne ok: ok it fits
 -> end
 # walk
-hanne tsun: fine. ill walk slow for the first bit
+hanne ok: fine, walk next to me then and dont fall behind

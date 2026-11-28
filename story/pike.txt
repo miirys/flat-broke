@@ -1,11 +1,16 @@
+pike ok: kept your mark clean for ya, bit of it went while you were gone so i drew it back in
+pike ok: oh
+pike ok: ...thought i heard her helmet for a sec
+helmet ok: umm you kinda did?
+pike ok: huh
+pike ok: last i saw her she was yellin at the auditor about some lift, said rematch on her way past
+pike ok: asked if she'd be long, she didnt answer that bit
+helmet ok: is that why youre sweeping?
+pike ok: somebody's gotta keep the mark nice
+rimmy happy: we're here for the cell!! please :3
 @cue broom_away
-pike ok: kept the mark swept for ya
-pike ok: oh. thought i heard her helmet
-helmet ok: you did
-pike flat: last time i saw her she was yellin at the auditor about the lift
-pike flat: said rematch on her way out. i asked if shed be long
-pike ok: she didnt answer that part
-rimmy ok: were here for the prize cell
-pike taunt: then stand on the mark
-helmet ok: why is there a dent in it
-pike ok: she threw you at it. good arm on her
+pike ok: then stand on the mark
+helmet ok: wait one more thing, why is there a dent in my helmet
+pike ok: she hit me with it
+pike ok: good arm on her
+hint: when he lifts the sword, get out of the way, then hit him while it's stuck
