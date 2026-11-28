@@ -4,6 +4,8 @@
 [ext_resource type="SpriteFrames" path="res://sprites/giant.tres" id="frames"]
 [ext_resource type="PackedScene" path="res://fx/giant_palm.tscn" id="palm"]
 
+[ext_resource type="SpriteFrames" path="res://sprites/giant_right.tres" id="right"]
+
 [sub_resource type="Animation" id="flash"]
 length = 0.38
 tracks/0/type = "value"
@@ -23,7 +25,7 @@ _data = {&"flash": SubResource("flash"), &"hit": SubResource("hit")}
 [node name="giant" type="Node3D" groups=["foes"]]
 script = ExtResource("script")
 title = "the giant"
-full = 194
+full = 116
 girth = 0.54
 tall = 4.05
 
@@ -45,3 +47,8 @@ position = Vector3(-3.7, 1.32, 1.8)
 
 [node name="right" parent="." instance=ExtResource("palm")]
 position = Vector3(3.7, 1.32, 1.8)
+
+[node name="pic" parent="right" index="1"]
+sprite_frames = ExtResource("right")
+
+[editable path="right"]

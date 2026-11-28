@@ -141,7 +141,8 @@ func cue(name, pose_name, noise, windup, duration, recovery):
 	var cam = get_viewport().get_camera_3d()
 	pic.flip_h = face.dot(cam.global_basis.x if cam else Vector3.RIGHT) < 0
 	pose(pose_name)
-	Snd.play(noise, 0.9, -4.0)
+	if not noise.is_empty():
+		Snd.play(noise, 0.9, -4.0)
 
 func pose(name, rate = 1.0):
 	pic.stop()

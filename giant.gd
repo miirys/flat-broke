@@ -1,32 +1,40 @@
 extends Boss
 
-signal hat_fell
+signal first_bite
+signal hat_landed
 
 const HAT = preload("res://fx/giant_hat.tscn")
 const BARE = preload("res://sprites/giant_bare.tres")
 const HATTED = preload("res://sprites/giant.tres")
-const LAST = ["slam", "laser", "breath"]
 const PLANS = [
-	["slam", "clap", "laser", "rain", "breath"],
-	["laser", "rain", "slam", "breath", "clap"],
-	["eat", "slam", "rain", "eat", "laser", "clap", "breath"]
+	["slam", "clap", "breath"],
+	["eat", "slam", "eat", "clap"],
+	["eat", "slam", "eat", "breath"],
+	["slam", "eat"]
 ]
 
 @export var tiles_path: NodePath
+@export var bite_mark_path: NodePath
 @onready var palms = [$left, $right]
 @onready var tiles = get_node_or_null(tiles_path) if not tiles_path.is_empty() else null
+
+@onready var bite_mark = get_node_or_null(bite_mark_path)
 
 var hand = 0
 var from = Vector3.ZERO
 var other_from = Vector3.ZERO
-var spots = []
 var beat = 0
 var bites = 0
 var brim = null
 var brim_jump = false
 var eye = false
+var chew: Tween
 
 func again():
+	if chew:
+		chew.kill()
+	if bite_mark:
+		bite_mark.hide()
 	if is_instance_valid(brim):
 		brim.queue_free()
 	if is_instance_valid(ball) and not ball.bounced.is_connected(off_the_brim):
@@ -46,13 +54,13 @@ func again():
 	if is_instance_valid(tiles):
 		for tile in tiles.get_children():
 			tile_on(tile, true)
-	Dim.set_flat(true, 0.0, 0.0)
+			tile.get_node("mesh").transform = Transform3D.IDENTITY
 
 func thresholds():
-	return [0.66, 0.33, 0.12]
+	return [0.5, 0.36, 0.26]
 
 func hand_home(i):
-	var reach = 2.85 if phase >= 2 else 3.7
+	var reach = 2.85 if phase >= 1 else 3.7
 	return Vector3(-reach if i == 0 else reach, 1.28, 1.8)
 
 func ready_move(dt):
@@ -65,29 +73,24 @@ func ready_move(dt):
 func pick():
 	eye = false
 	beat = 0
-	var list = PLANS[mini(phase, 2)]
-	if phase >= 3:
-		list = LAST
+	var list = PLANS[phase]
+	if not next_tile() and phase > 0:
+		list = PLANS[0]
 	var next = list[turn % list.size()]
 	turn += 1
 	hand = 0 if feet().x < 0.0 else 1
 	match next:
 		"slam":
-			cue(next, "shut", "rumble", 1.05, 0.54, 3.3)
+			cue(next, "shut", "rumble", 1.05, 0.54, 2.75)
 			palms[hand].get_node("pic").play("fist")
 		"clap":
-			cue(next, "roar", "clang", 1.14, 0.58, 3.05)
+			cue(next, "roar", "clang", 1.14, 0.58, 2.65)
 			for palm in palms:
 				palm.get_node("pic").play("slap")
-		"laser":
-			cue(next, "shut", "bolt", 1.15, 0.6, 3.1)
-			palms[hand].get_node("pic").play("point")
-		"rain":
-			cue(next, "roar", "click", 1.13, 1.33, 3.0)
 		"breath":
-			cue(next, "roar", "rumble", 1.03, 1.23, 3.1)
+			cue(next, "roar", "rumble", 1.03, 1.0, 2.7)
 		"eat":
-			cue(next, "roar", "scrape", 1.3, 0.66, 3.1)
+			cue(next, "roar", "scrape", 1.3, 0.45, 2.75)
 
 func tell(dt):
 	if move == "slam" and t < wind - 0.46:
@@ -103,22 +106,15 @@ func tell(dt):
 			"clap":
 				aim.x = clampf(aim.x, -4.0, 4.0)
 				lane_mark(Vector3(minf(-3.7, aim.x - 1.32), 0, aim.z), Vector3(maxf(3.7, aim.x + 1.32), 0, aim.z), 1.15)
-			"laser":
-				aim.z = 0.0 if Dim.flat else clampf(aim.z * 0.7, -3.5, 3.5)
-				lane_mark(Vector3(-11.8, 0, aim.z), Vector3(11.8, 0, aim.z), 0.68)
-			"rain":
-				spots = [aim - Vector3.RIGHT * 2.7, aim, aim + Vector3.RIGHT * 2.7]
-				for at in spots:
-					at.x = clampf(at.x, -11.1, 11.1)
-					circle(at, 1.17)
 			"breath":
 				aim.x = clampf(aim.x * 0.72, -4.5, 4.5)
 				lane_mark(Vector3(aim.x, 0, -4.6), Vector3(aim.x, 0, 4.6), 2.35)
 			"eat":
 				var block = next_tile()
 				if block:
-					var at = floor_at(block.global_position)
-					lane_mark(at - Vector3.BACK * 4.3, at + Vector3.BACK * 4.3, 1.4)
+					bite_mark.global_position = block.global_position
+					bite_mark.show()
+					bite_mark.reset_physics_interpolation()
 	if move == "slam" and is_instance_valid(mark):
 		mark.global_position = aim + Vector3.UP * 0.055
 
@@ -128,17 +124,10 @@ func cast():
 	match move:
 		"slam":
 			circle(aim, 2.2)
-		"laser":
-			var line = lane_mark(Vector3(-11.8, 0, aim.z), Vector3(11.8, 0, aim.z), 0.63)
-			line.beam()
-			Snd.play("bolt", 0.62)
-		"rain":
-			for at in spots:
-				circle(at, 1.17)
 		"eat":
-			if next_tile():
-				eat(next_tile())
-				bites += 1
+			var tile = next_tile()
+			if tile:
+				eat(tile)
 		"breath":
 			Snd.play("rumble", 0.58)
 			Fx.bump(0.4)
@@ -162,15 +151,6 @@ func act(dt):
 			if beat == 0 and k >= 1.0:
 				beat = 1
 				impact(aim, 0.6)
-		"laser":
-			sweep(Vector3(-11.8, 0, aim.z), Vector3(11.8, 0, aim.z), 0.69, 1.63, 19)
-		"rain":
-			if beat < spots.size() and t >= 0.05 + beat * 0.32:
-				var at = spots[beat]
-				at.x = clampf(at.x, -11.1, 11.1)
-				shot("stamp", at + Vector3.UP * 5.5, Vector3.DOWN * 13.0, 16)
-				Snd.play("click", 0.85 + beat * 0.1)
-				beat += 1
 		"breath":
 			var d = feet() - floor_at(global_position)
 			if absf(feet().x - aim.x) < 2.35:
@@ -181,14 +161,28 @@ func act(dt):
 func next_tile():
 	if not is_instance_valid(tiles):
 		return null
-	var order = [0, 6, 1, 5, 2, 4]
-	return tiles.get_child(order[bites]) if bites < order.size() else null
+	var order = ["tile6", "tile5", "tile0", "tile1"]
+	return tiles.get_node(order[bites]) if bites < order.size() else null
 
 func eat(tile):
-	var at = floor_at(tile.global_position)
+	var mesh = tile.get_node("mesh")
+	var at = global_position + Vector3(0, 2.45, 1.6)
+	chew = create_tween()
+	chew.tween_property(mesh, "position:x", 0.1, 0.04)
+	chew.tween_property(mesh, "position:x", -0.08, 0.04)
+	chew.tween_property(mesh, "position:x", 0.0, 0.04)
+	chew.tween_callback(bite_mark.hide)
+	chew.tween_property(mesh, "global_position", at, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	chew.parallel().tween_property(mesh, "rotation", Vector3(0.25, -0.18, 0.9 if tile.position.x > 0.0 else -0.9), 0.18)
+	chew.tween_callback(swallow.bind(tile, at))
+
+func swallow(tile, at):
 	tile_on(tile, false)
-	Fx.bits(at, Color("525679"), 18, 8.0)
+	pose("shut")
 	impact(at, 0.54)
+	bites += 1
+	if bites == 1:
+		first_bite.emit()
 
 func tile_on(tile, on):
 	tile.visible = on
@@ -216,21 +210,9 @@ func took_hit():
 func change_phase():
 	eye = false
 	pose("shut")
-	Snd.play("click")
-	match phase:
-		1:
-			Dim.set_flat(false, 0.0)
-			view.emit(false)
-			notice.emit("get up on a hand when it stops")
-		2:
-			Dim.set_flat(true, 0.0)
-			view.emit(true)
-			notice.emit("hes taking the floor")
-		3:
-			brim = spawn_hat()
-			pose("roar")
-			hat_fell.emit()
-			notice.emit("hold jump into the brim, then let go")
+	if phase == 3:
+		brim = spawn_hat()
+		pose("roar")
 
 func spawn_hat():
 	var item = HAT.instantiate()
@@ -240,22 +222,24 @@ func spawn_hat():
 	item.get_node("anim").play("fall")
 	pic.sprite_frames = BARE
 	pic.position.y = 3.38
-	item.get_node("anim").animation_finished.connect(settle_hat, CONNECT_ONE_SHOT)
 	return item
 
-func settle_hat(_name):
+func settle_hat():
 	if not is_instance_valid(brim) or brim.is_queued_for_deletion():
 		return
 	brim.get_node("brim").collision_layer = 1
 	if is_instance_valid(tiles):
-		eat(tiles.get_child(3))
+		tile_on(tiles.get_node("tile3"), false)
+	Snd.play("hard", 0.8)
 	if phase >= 3 and hp > 0:
 		rest = 4.8
 		recover()
+		hat_landed.emit()
 
 func take(who):
 	if phase >= 3 and weakness():
-		lose(who, 24, true)
+		brim_jump = false
+		lose(who, 19, true)
 		return "hit"
 	return super(who)
 
