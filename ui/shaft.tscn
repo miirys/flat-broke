@@ -208,6 +208,18 @@ material = SubResource("Unlit")
 scale = Vector2(2, 2)
 position = Vector2(0, 1)
 
+[node name="Candle" type="PointLight2D" parent="."]
+position = Vector2(1148, 282)
+texture = ExtResource("light")
+texture_filter = 2
+texture_scale = 2.4
+energy = 1.3
+color = Color(1.0, 0.62, 0.3, 1.0)
+height = 40.0
+range_layer_min = -512
+range_layer_max = 512
+range_item_cull_mask = 1
+
 [node name="Lids" type="AnimationPlayer" parent="."]
 libraries = {
 &"": SubResource("Eyelids")

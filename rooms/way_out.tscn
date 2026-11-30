@@ -125,9 +125,6 @@ radial_segments = 8
 [sub_resource type="BoxShape3D" id="s18"]
 size = Vector3(2.6, 4, 0.4)
 
-[sub_resource type="BoxShape3D" id="s19"]
-size = Vector3(2, 6, 5)
-
 [sub_resource type="BoxShape3D" id="s20"]
 size = Vector3(3, 4, 1.5)
 
@@ -818,16 +815,6 @@ autoplay = "idle"
 flip_h = false
 script = ExtResource("r9")
 
-[node name="door_spot" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2, 0)
-collision_layer = 0
-collision_mask = 2
-script = ExtResource("r12")
-kind = "cue"
-
-[node name="shape" type="CollisionShape3D" parent="door_spot"]
-shape = SubResource("s19")
-
 [node name="through" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.3, 3, -7.4)
 collision_layer = 0
@@ -842,8 +829,6 @@ shape = SubResource("s20")
 libraries = {
 &"": SubResource("s22")
 }
-
-[connection signal="entered" from="door_spot" to="." method="_on_door_spot"]
 
 [connection signal="entered" from="through" to="." method="_on_through"]
 

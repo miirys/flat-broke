@@ -8,7 +8,7 @@ var above = false:
 			return
 		above = on
 		Dim.place(false, on, lane)
-		helmet_view(on)
+		overhead(on)
 var thin = 0.0:
 	set(k):
 		thin = k
@@ -49,7 +49,7 @@ func warm():
 	var hand = auditor.get_node("hands/stamp_hand")
 	var seal = hand.get_node("seal")
 	hand.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	var props = [$helmet, crack.get_node("top"), crack.get_node("face"), hand, seal, $ledger]
+	var props = [crack.get_node("top"), crack.get_node("face"), hand, seal, $ledger]
 	var old = []
 	var rect = get_viewport().get_visible_rect().size
 	auditor.show()
@@ -68,7 +68,6 @@ func warm():
 	crack.hide()
 	hand.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	seal.hide()
-	$helmet.hide()
 	$ledger.hide()
 
 func cue(n):
@@ -78,12 +77,36 @@ func cue(n):
 			auditor.reset_physics_interpolation()
 			auditor.show()
 			create_tween().tween_property(auditor, "global_position", auditor.home, 0.52).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		"eyes_at_door":
+			Snd.play("blink", 0.8)
+		"stamp_return":
+			auditor.pose("up")
+		"hat_lift":
+			anim.play("lift")
+		"giant_brace":
+			anim.play("brace")
+		"floor_taken":
+			rumble(0.8, 0.3)
+		"brim_drop":
+			if is_instance_valid(giant.brim):
+				Fx.bits(giant.brim.get_node("brim").global_position, Color("86715f"), 10, 4.0)
+		"brim_settle":
+			if is_instance_valid(giant.brim):
+				var t = create_tween()
+				t.tween_property(giant.brim.get_node("brim/pic"), "rotation:z", 0.08, 0.15)
+				t.tween_property(giant.brim.get_node("brim/pic"), "rotation:z", 0.0, 0.25)
+		"giant_slide":
+			Talk.hold()
+			anim.play("sink")
+			await anim.animation_finished
+			Talk.go()
 
 func meet():
 	ball.frozen = true
 	cam.shot = $look
 	cam.shot_k = 1.0 if Set.reduce_motion else 0.001
 	await wait(0.8)
+	await Talk.say("door")
 	Talk.here = ["auditor"]
 	await Talk.say("auditor")
 	Snd.play("click")
@@ -138,18 +161,11 @@ func _process(dt):
 	super(dt)
 	if above:
 		$front.hide()
-		var at = ball.get_global_transform_interpolated().origin
-		$helmet.global_position = at + Vector3.UP * 0.38
-		$helmet.frame = 2 if ball.stuck or ball.hp <= 0 or ball.squash > 0.32 else int(ball.squash > 0.13)
-		$helmet.visible = ball.pic.visible
 
-func helmet_view(on):
+func overhead(on):
 	var bill = BaseMaterial3D.BILLBOARD_ENABLED if on else BaseMaterial3D.BILLBOARD_FIXED_Y
 	for item in [auditor.pic, auditor.get_node("book"), auditor.get_node("hands/free_hand"), auditor.get_node("hands/stamp_hand")]:
 		item.billboard = bill
-	ball.pic.layers = 0 if on else 1
-	ball.get_node("trail").visible = not on
-	$helmet.visible = on
 
 func fight(who):
 	game.pike = who
@@ -204,6 +220,8 @@ func _on_auditor_beaten():
 	for palm in giant.palms:
 		palm.collision_layer = 1
 	await Talk.say("giant")
+	if anim.is_playing():
+		await anim.animation_finished
 	fight(giant)
 
 func _on_giant_half():
@@ -221,8 +239,6 @@ func _on_giant_beaten():
 	game.pike = null
 	for palm in giant.palms:
 		palm.collision_layer = 0
-	anim.play("sink")
-	await anim.animation_finished
 	await Talk.say("giant_down")
 	finish()
 
@@ -233,7 +249,3 @@ func rumble(pitch, shake):
 func ledger_lands():
 	Snd.play("scrape", 1.45)
 
-func _exit_tree():
-	if above and is_instance_valid(ball):
-		ball.pic.layers = 1
-		ball.get_node("trail").show()

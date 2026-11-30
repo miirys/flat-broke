@@ -16,10 +16,18 @@ func start():
 
 func cue(n):
 	match n:
-		"hand_at_window", "up_return":
+		"hand_at_window":
 			Snd.play("scrape", 0.8)
 		"sidefall":
 			Fx.bump(0.4)
+			lane = $fight.global_position.z
+			safe_flat = true
+			cam.shot = null
+			Dim.set_flat(true, lane)
+		"up_return":
+			Snd.play("scrape", 0.8)
+			safe_flat = false
+			Dim.set_flat(false, lane)
 		"hand_wave":
 			hand.pose("point")
 			Snd.play("click", 0.7)
@@ -42,7 +50,7 @@ func meet():
 	hand.waiting = false
 
 func look_at_it():
-	cam.shot = $look
+	cam.shot = null if Dim.flat else $look
 	cam.yaw = 0.0
 	ball.wide_view = true
 

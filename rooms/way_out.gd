@@ -13,8 +13,6 @@ func start():
 
 func cue(n):
 	match n:
-		"eyes_at_door":
-			Snd.play("blink", 0.8)
 		"hanne_unflat":
 			hanne.go("mad")
 			hanne.squish = Vector2(1.5, 0.15)
@@ -39,11 +37,6 @@ func cue(n):
 
 func head():
 	return hanne.global_position + Vector3.UP * 3.1
-
-func _on_door_spot():
-	ball.frozen = true
-	await Talk.say("door")
-	ball.frozen = false
 
 func _process(dt):
 	super(dt)

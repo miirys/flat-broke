@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://giant.tscn" id="r5"]
 [ext_resource type="Script" path="res://rooms/counting.gd" id="r6"]
 
-[ext_resource type="Texture2D" path="res://fx/boss_helmet.png" id="helmet"]
 [ext_resource type="Texture2D" path="res://fx/boss_ledger.png" id="ledger"]
 
 [ext_resource type="Texture2D" path="res://fx/boss_scrape.png" id="scrape"]
@@ -133,8 +132,28 @@ tracks/6/type = "method"
 tracks/6/path = NodePath(".")
 tracks/6/keys = {"times": PackedFloat32Array(0.08, 0.74), "values": [{"method": &"rumble", "args": [0.5, 0.45]}, {"method": &"ledger_lands", "args": []}]}
 
+[sub_resource type="Animation" id="lift"]
+resource_name = "lift"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/path = NodePath("giant/right:position")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.25, 0.6), "values": [Vector3(3.7, 1.28, 1.8), Vector3(3.4, 3.6, 1.8), Vector3(2.9, 5, 1.8)]}
+
+[sub_resource type="Animation" id="brace"]
+resource_name = "brace"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/path = NodePath("giant/right:position")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.3, 0.5), "values": [Vector3(2.9, 5, 1.8), Vector3(3.7, 1, 1.8), Vector3(3.7, 1.28, 1.8)]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("giant/left:position")
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.2, 0.3, 0.5), "values": [Vector3(-3.7, 1.28, 1.8), Vector3(-3.7, 1.6, 1.8), Vector3(-3.7, 1, 1.8), Vector3(-3.7, 1.28, 1.8)]}
+tracks/2/type = "method"
+tracks/2/path = NodePath(".")
+tracks/2/keys = {"times": PackedFloat32Array(0.3), "values": [{"method": &"rumble", "args": [0.7, 0.6]}]}
+
 [sub_resource type="AnimationLibrary" id="beats"]
-_data = {&"open": SubResource("open"), &"side": SubResource("side"), &"top": SubResource("top"), &"down": SubResource("down"), &"rise": SubResource("rise"), &"sink": SubResource("sink")}
+_data = {&"open": SubResource("open"), &"side": SubResource("side"), &"top": SubResource("top"), &"down": SubResource("down"), &"rise": SubResource("rise"), &"sink": SubResource("sink"), &"lift": SubResource("lift"), &"brace": SubResource("brace")}
 
 [node name="counting" type="Node3D"]
 script = ExtResource("r6")
@@ -458,15 +477,6 @@ rotation = Vector3(-1.5707963, 0, 0)
 fov = 30.0
 
 [node name="fold" type="Camera3D" parent="."]
-
-[node name="helmet" type="Sprite3D" parent="."]
-visible = false
-rotation = Vector3(-1.5707963, 0, 0)
-pixel_size = 0.0416667
-texture_filter = 0
-alpha_cut = 1
-hframes = 3
-texture = ExtResource("helmet")
 
 [node name="ledger" type="Sprite3D" parent="."]
 visible = false
