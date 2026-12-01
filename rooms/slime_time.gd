@@ -61,8 +61,7 @@ func hop_to(rimmy, to):
 			Snd.play("slop", randf_range(0.9, 1.1), -6.0)
 
 func _input(e):
-	var f = e is InputEventKey and e.pressed and (e.keycode == KEY_F or e.physical_keycode == KEY_F)
-	if waiting and not e.is_echo() and (f or (e is InputEventAction and e.is_action_pressed("hit"))):
+	if waiting and not e.is_echo() and e.is_action_pressed("hit"):
 		get_viewport().set_input_as_handled()
 		waiting = false
 		clicked.emit()

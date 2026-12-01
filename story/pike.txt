@@ -13,4 +13,4 @@ pike ok: then stand on the mark
 helmet ok: wait one more thing, why is there a dent in my helmet
 pike ok: she hit me with it
 pike ok: good arm on her
-hint: when he lifts the sword, get out of the way, then hit him while it's stuck
+hint: when he lifts the axe, get out of the way, then hit him while it's stuck
