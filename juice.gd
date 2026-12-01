@@ -1,7 +1,5 @@
 extends CanvasLayer
 
-# hits, shakes, sparks
-
 const RING = preload("res://fx/ring.tscn")
 const SLASH = preload("res://fx/slash.tscn")
 const STAR = preload("res://fx/star.tscn")

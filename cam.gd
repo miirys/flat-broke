@@ -1,7 +1,5 @@
 extends Camera3D
 
-# deep: follows behind. flat: goes round to the side, squashes, then turns into a proper 2d camera
-
 const PX = 24.0
 
 var ball
@@ -20,16 +18,24 @@ var last_shot = null
 var shot_k = 0.0
 var tall = 10.0
 var close = 0.0
+var box = AABB()
+var face = 0.0
+var turn = PI
+var lift = 0.0
+var clear_t = 0.0
+var hands_off = 0.0
+
+@export var swing = 0.8
 
 func _unhandled_input(e):
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not shot and not Dim.flat:
 		yaw -= e.relative.x * Set.mouse * 0.0026
 		pitch = clamp(pitch - e.relative.y * Set.mouse * 0.0026, -1.1, 0.4)
+		hands_off = 1.5
 
 func snap():
 	spot = ball.global_position
 	flat_at = Vector2(spot.x, spot.y + 1.6)
-	# keeps the rooms shot if it has one, just stops easing into it
 	shot_k = 1.0 if shot else 0.0
 
 func _process(dt):
@@ -38,6 +44,10 @@ func _process(dt):
 	t += dt
 	var p = ball.get_global_transform_interpolated().origin
 	spot = spot.lerp(p, minf(14 * dt, 1.0))
+	hands_off -= dt
+	if not shot and Dim.k < 0.01 and fall <= 0.0 and not ball.wide_view and not ball.frozen and hands_off <= 0.0:
+		lazy(dt)
+	yaw = face + clamp(angle_difference(face, yaw), -turn, turn)
 	ball.yaw = yaw
 	side_spot(p, dt)
 	var k = Dim.k
@@ -54,10 +64,12 @@ func side_spot(p, dt):
 	ahead = lerp(ahead, clamp(ball.vel.x * 0.25, -2.0, 2.0), 2 * dt)
 	flat_at.x = lerp(flat_at.x, p.x + ahead, 6 * dt)
 	flat_at.y = lerp(flat_at.y, p.y + 1.6, 5 * dt)
-	flat_at.x = clamp(flat_at.x, left_end + wide, max(left_end + wide, right_end - wide))
+	if right_end - left_end < wide * 2:
+		flat_at.x = (left_end + right_end) / 2
+	else:
+		flat_at.x = clamp(flat_at.x, left_end + wide, right_end - wide)
 	flat_at.y = max(flat_at.y, low + tall / 2 - 1.5)
 
-# real 2d, everything lands on whole pixels
 func flat_cam():
 	projection = PROJECTION_ORTHOGONAL
 	size = tall * lerpf(1.0, 0.57, close)
@@ -76,11 +88,11 @@ func deep_cam(p, k, dt):
 	projection = PROJECTION_PERSPECTIVE
 	near = 0.08 if k < 0.5 else 1.0
 	far = 220.0
-	# pulls away as it zooms in, so he stays the same size and the room goes thin
+	# dolly zoom. dont touch
 	var f = lerp(64.0, 5.0, pow(k, 0.4))
 	var half = lerp(3.7, tall / 2, k)
 	var d = half / tan(deg_to_rad(f / 2))
-	var dir = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3.BACK
+	var dir = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, clamp(pitch - lift, -1.2, 0.4)) * Vector3.BACK
 	var mid = spot + Vector3.UP * 0.8
 	if k < 0.3:
 		d = room_behind(mid, dir, d)
@@ -91,6 +103,11 @@ func deep_cam(p, k, dt):
 		dir = dir.slerp(Vector3.BACK, smoothstep(0.0, 0.8, k))
 		mid = mid.lerp(Vector3(flat_at.x, flat_at.y, Dim.lane), k)
 	var at = mid + dir.normalized() * d
+	# dont leave the room
+	if box.size != Vector3.ZERO:
+		at = at.lerp(at.clamp(box.position, box.end), 1.0 - smoothstep(0.0, 0.3, k))
+	if k < 0.3 and not shot:
+		see_him(at, p, dt)
 	var b = Basis.looking_at(mid - at, Vector3.UP)
 	if fall > 0.0:
 		at = at.lerp(p + Vector3(0, 5.5, 1.2), fall)
@@ -109,6 +126,26 @@ func deep_cam(p, k, dt):
 	at += b * Vector3(sin(t * 71.0), sin(t * 83.0), 0) * s
 	global_transform = Transform3D(b, at)
 	fov = f
+
+func lazy(dt):
+	var v = Vector3(ball.vel.x, 0, ball.vel.z)
+	if v.length() < 2.0 or ball.lunge > 0.0 or ball.stuck or is_instance_valid(ball.target):
+		return
+	var want = atan2(-v.x, -v.z)
+	if abs(angle_difference(yaw, want)) > 2.2:
+		return
+	yaw = lerp_angle(yaw, want, swing * dt * min(v.length() / 8.0, 1.0))
+
+# comes down slow or it bobs
+func see_him(at, p, dt):
+	var q = PhysicsRayQueryParameters3D.create(at, p, 1)
+	if get_world_3d().direct_space_state.intersect_ray(q):
+		clear_t = 0.0
+		lift = move_toward(lift, 0.9, dt * 1.6)
+	else:
+		clear_t += dt
+		if clear_t > 1.0:
+			lift = move_toward(lift, 0.0, dt * 0.3)
 
 func room_behind(mid, dir, d):
 	var q = PhysicsRayQueryParameters3D.create(mid, mid + dir * (d + 0.4), 1)

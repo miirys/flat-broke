@@ -27,13 +27,19 @@ func cue(n):
 			give_way()
 
 func drop_in():
+	Talk.hold()
 	ball.global_position = $spawn.global_position + Vector3(-1.5, 5.0, 0)
+	game.hud.fade(1.0, 0.0)
 	Snd.play("clang", 0.8)
+	await wait(0.9)
 	game.hud.fade(0.0, 0.6)
 	var t = create_tween()
 	t.tween_property(ball, "global_position", $spawn.global_position, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	t.tween_callback(Snd.play.bind("hard", 0.9))
 	t.tween_callback(Fx.bump.bind(0.3))
+	await t.finished
+	await wait(0.7)
+	Talk.go()
 
 func give_way():
 	while Talk.open:
@@ -67,7 +73,6 @@ func _physics_process(dt):
 		if ball.steer().length() > 0.3:
 			rocking += dt
 	if falling:
-		# steady at first then it gets away from you
 		var top = lerp(-12.0, -22.0, clamp(-ball.global_position.y / 90.0, 0.0, 1.0))
 		ball.vel.y = max(ball.vel.y, top)
 

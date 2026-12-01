@@ -43,6 +43,10 @@ var naming = false
 var mouse_mode = Input.MOUSE_MODE_VISIBLE
 var hint_t = 0.0
 var hint_room
+var skipping = false
+var skip_t = 0.0
+var card_t = 0.0
+var old_mouse = Input.MOUSE_MODE_VISIBLE
 
 @onready var ui = $Ui
 @onready var box = $Ui/Line
@@ -55,10 +59,13 @@ var hint_room
 @onready var field = $Ui/Line/NameBox/Pad/Row/Field
 @onready var hint = $Ui/Hint
 @onready var hint_text = $Ui/Hint/Text
+@onready var cards = $Ui/Cards
+@onready var card_text = $Ui/Cards/Text
 
 func _ready():
 	words.spoke.connect(talk)
 	words.accent.connect(accent)
+	card_text.spoke.connect(card_beep)
 
 func stop():
 	run += 1
@@ -71,6 +78,8 @@ func stop():
 	box.hide()
 	next.hide()
 	clear_hint()
+	if cards.visible:
+		end_cards()
 	if naming:
 		close_name()
 		named.emit()
@@ -104,7 +113,12 @@ func say(key):
 	while me == run and i >= 0 and i < lines.size():
 		var s = lines[i]
 		i += 1
-		if s.begins_with("@cue "):
+		if cards.visible and not s.begins_with("card: "):
+			end_cards()
+		if s.begins_with("card: "):
+			if not skipping:
+				await card(s.substr(6))
+		elif s.begins_with("@cue "):
 			cue.emit(s.substr(5).strip_edges())
 			if held:
 				box.hide()
@@ -140,6 +154,61 @@ func say(key):
 	open = false
 	here = []
 	ui.visible = hint_t > 0.0
+
+# the black bit at the start of a new game
+func card(line):
+	var me = run
+	if not cards.visible:
+		skipping = false
+		skip_t = 0.0
+		cards.show()
+		card_text.hide()
+		$Ui/Cards/Skip.visible = FileAccess.file_exists("user://seen_intro")
+		$Ui/Cards/Skip.modulate.a = 0.6
+		var room = get_tree().get_first_node_in_group("room")
+		if room:
+			room.game.hud.menu.playing = false
+		old_mouse = Input.mouse_mode
+		unlock_mouse()
+		$Cards.play("black")
+		await get_tree().create_timer(0.8).timeout
+		if me != run or skipping:
+			return
+	card_text.put(line)
+	var w = 0.0
+	for g in card_text.pages[0]:
+		w = maxf(w, g.at.x + g.w)
+	card_text.position.x = roundf((cards.size.x - w) / 2)
+	card_text.modulate.a = 1.0
+	card_text.show()
+	card_text.show_page(0)
+	card_t = 1.4 + line.length() * 0.02
+	reading = true
+	await more
+	reading = false
+	if me != run or skipping:
+		return
+	$Cards.play("fade")
+	await get_tree().create_timer(0.85).timeout
+
+func card_beep(on):
+	voiced += 1
+	if on and voiced % 2 == 1:
+		Snd.blip("sys")
+
+func end_cards():
+	cards.hide()
+	skipping = false
+	reading = false
+	$Cards.stop()
+	var room = get_tree().get_first_node_in_group("room")
+	if room:
+		room.game.hud.menu.playing = room.game.playing
+		if old_mouse == Input.MOUSE_MODE_CAPTURED:
+			room.game.hud.menu.capture()
+	var f = FileAccess.open("user://seen_intro", FileAccess.WRITE)
+	if f:
+		f.store_string("yes")
 
 func player():
 	return Set.player_name if not Set.player_name.is_empty() else "you"
@@ -214,7 +283,13 @@ func speaker(name, mood):
 	var react = last_mood != mood
 	who = name
 	last_mood = mood
-	$Ui/Line/Name.text = {"helmet": player(), "wall": "behind the wall", "far": "???"}.get(who, who)
+	$Ui/Line/Name.text = who
+	if who == "helmet":
+		$Ui/Line/Name.text = player()
+	elif who == "wall":
+		$Ui/Line/Name.text = "behind the wall"
+	elif who == "far":
+		$Ui/Line/Name.text = "???"
 	$Ui/Line/Name.visible = not who.is_empty()
 	$Ui/Line/Tab.visible = not who.is_empty()
 	var seen = who in here
@@ -222,7 +297,7 @@ func speaker(name, mood):
 	$Ui/Line/Tab.position.x = 250 if portrait.visible else 23
 	$Ui/Line/Name.position.x = 266 if portrait.visible else 39
 	$Ui/Line/Tab.size.x = $Ui/Line/Name.get_minimum_size().x + 34
-	words.modulate = Color(0.78, 0.81, 0.86) if who.is_empty() else Color.WHITE
+	words.paper = Color("bdbfc0") if who.is_empty() else words.PAPER
 	if not portrait.visible or not (enter or react):
 		return
 	face.texture = FACES[who]
@@ -278,6 +353,16 @@ func read(line):
 		if me != run:
 			return
 
+func show_key():
+	next.show()
+	$Key.stop()
+	next.frame = 0
+	next.scale = Vector2(2, 2)
+	next.modulate.a = 1.0
+	if not Set.reduce_motion:
+		$Key.play("pop")
+		$Key.queue("press")
+
 func talk(on):
 	if not on:
 		mouth = 0
@@ -307,6 +392,12 @@ func accent(tag):
 		$Border.play(tag)
 
 func advance():
+	if cards.visible:
+		if not card_text.done():
+			card_text.finish()
+		else:
+			more.emit()
+		return
 	if not words.done():
 		if tap_at >= 0.0 and clock - tap_at <= 0.3:
 			words.finish()
@@ -408,13 +499,32 @@ func _process(dt):
 	var fixed = Set.reduce_motion
 	if naming:
 		unlock_mouse()
+	if cards.visible:
+		card_text.tick(dt, Set.text_speed, fixed)
+		if reading and card_text.done():
+			card_t -= dt
+			if card_t <= 0.0:
+				more.emit()
+		if Input.is_key_pressed(KEY_ESCAPE):
+			skip_t += dt
+			$Ui/Cards/Skip.modulate.a = 1.0
+			if skip_t > 0.6 and not skipping:
+				skipping = true
+				more.emit()
+		else:
+			skip_t = 0.0
+			$Ui/Cards/Skip.modulate.a = 0.6
 	if box.visible:
 		words.tick(dt, Set.text_speed, fixed)
 		if words.done():
 			mouth = 0
 			if reading and ready_at < 0.0:
 				ready_at = clock + 0.25
-		next.visible = reading and ready_at >= 0.0 and clock >= ready_at
+		var up = reading and ready_at >= 0.0 and clock >= ready_at
+		if up and not next.visible:
+			show_key()
+		elif not up:
+			next.hide()
 		if portrait.visible:
 			if clock > blink_at + 0.14:
 				blink_at = clock + randf_range(2.5, 5.0)

@@ -24,6 +24,7 @@ tune = "rest"
 goal = "have a sit"
 face = -1.5707963267948966
 dead_below = -9.0
+cam_box = AABB(-8.3, 0.6, -4.3, 13.6, 5, 8.6)
 
 [node name="stone" type="Node3D" parent="."]
 

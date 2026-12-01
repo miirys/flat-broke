@@ -12,6 +12,9 @@ class_name Room
 @export var light = 1.0
 @export var face = 0.0
 @export var hold_player = false
+# empty = anywhere
+@export var cam_box = AABB()
+@export var cam_turn = PI
 
 signal done
 
@@ -37,7 +40,6 @@ func enter():
 func start():
 	pass
 
-# spots that were about to flip the room check falls first
 func go_back():
 	falls += 1
 	Dim.set_flat(safe_flat, lane, 0.0)
@@ -54,6 +56,5 @@ func finish():
 		over = true
 		done.emit()
 
-# near wall gets out of the way when its flat
 func _process(_dt):
 	$front.visible = Dim.k < 0.35

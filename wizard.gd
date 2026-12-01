@@ -1,7 +1,5 @@
 extends Bones
 
-# bolts bounce off walls twice. blinks away when you get too close to him
-
 const ZAP = preload("res://zap.tscn")
 
 var blink_wait = 0.0
@@ -41,13 +39,15 @@ func blink():
 	var q = PhysicsRayQueryParameters3D.create(middle(), middle() + away, 1)
 	var hit = get_world_3d().direct_space_state.intersect_ray(q)
 	if hit:
-		# wall behind him so he hops over you
 		away = to_ball().normalized() * (to_ball().length() + 4.0)
 	global_position += away
 	Fx.bits(middle(), Color("b26eff"), 12, 5.0)
 
 func shoot():
-	for i in [-1, 1] if hp < full / 2 else [0]:
+	var spread = [0]
+	if hp < full / 2:
+		spread = [-1, 1]
+	for i in spread:
 		var z = ZAP.instantiate()
 		z.boss = self
 		get_parent().add_child(z)

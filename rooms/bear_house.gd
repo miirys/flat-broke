@@ -1,7 +1,5 @@
 extends Room
 
-# cosy bit. ida doesnt fight
-
 func start():
 	$meet.entered.connect(sit)
 

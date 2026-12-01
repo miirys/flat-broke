@@ -144,7 +144,7 @@ func grip():
 	return global_position + Vector3.UP * 1.4
 
 func release_grab():
-	if is_instance_valid(ball) and ball.held_by == self:
+	if ball.held_by == self:
 		ball.held_by = null
 		ball.mash = 0
 

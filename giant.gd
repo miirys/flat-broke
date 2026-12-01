@@ -16,9 +16,8 @@ const PLANS = [
 @export var tiles_path: NodePath
 @export var bite_mark_path: NodePath
 @onready var palms = [$left, $right]
-@onready var tiles = get_node_or_null(tiles_path) if not tiles_path.is_empty() else null
-
-@onready var bite_mark = get_node_or_null(bite_mark_path)
+@onready var tiles = get_node(tiles_path)
+@onready var bite_mark = get_node(bite_mark_path)
 
 var hand = 0
 var from = Vector3.ZERO
@@ -28,17 +27,18 @@ var bites = 0
 var brim = null
 var brim_jump = false
 var eye = false
-var chew: Tween
+var chew
+
+func _ready():
+	super()
+	ball.bounced.connect(off_the_brim)
 
 func again():
 	if chew:
 		chew.kill()
-	if bite_mark:
-		bite_mark.hide()
+	bite_mark.hide()
 	if is_instance_valid(brim):
 		brim.queue_free()
-	if is_instance_valid(ball) and not ball.bounced.is_connected(off_the_brim):
-		ball.bounced.connect(off_the_brim)
 	super()
 	brim = null
 	brim_jump = false
@@ -51,10 +51,9 @@ func again():
 		palms[i].position = hand_home(i)
 		palms[i].reset_physics_interpolation()
 		palms[i].get_node("pic").play("idle")
-	if is_instance_valid(tiles):
-		for tile in tiles.get_children():
-			tile_on(tile, true)
-			tile.get_node("mesh").transform = Transform3D.IDENTITY
+	for tile in tiles.get_children():
+		tile_on(tile, true)
+		tile.get_node("mesh").transform = Transform3D.IDENTITY
 
 func thresholds():
 	return [0.5, 0.36, 0.26]
@@ -64,8 +63,6 @@ func hand_home(i):
 	return Vector3(-reach if i == 0 else reach, 1.28, 1.8)
 
 func ready_move(dt):
-	if not ball.bounced.is_connected(off_the_brim):
-		ball.bounced.connect(off_the_brim)
 	for i in palms.size():
 		palms[i].position = palms[i].position.lerp(hand_home(i), 5 * dt)
 	return true
@@ -159,8 +156,6 @@ func act(dt):
 					hurt(12, global_position)
 
 func next_tile():
-	if not is_instance_valid(tiles):
-		return null
 	var order = ["tile6", "tile5", "tile0", "tile1"]
 	return tiles.get_node(order[bites]) if bites < order.size() else null
 
@@ -215,21 +210,20 @@ func change_phase():
 		pose("roar")
 
 func spawn_hat():
-	var item = HAT.instantiate()
-	add_child(item)
-	item.top_level = true
-	item.global_position = Vector3(0, 3.65, 0)
-	item.get_node("anim").play("fall")
+	var hat = HAT.instantiate()
+	add_child(hat)
+	hat.top_level = true
+	hat.global_position = Vector3(0, 3.65, 0)
+	hat.get_node("anim").play("fall")
 	pic.sprite_frames = BARE
 	pic.position.y = 3.38
-	return item
+	return hat
 
 func settle_hat():
-	if not is_instance_valid(brim) or brim.is_queued_for_deletion():
+	if not is_instance_valid(brim):
 		return
 	brim.get_node("brim").collision_layer = 1
-	if is_instance_valid(tiles):
-		tile_on(tiles.get_node("tile3"), false)
+	tile_on(tiles.get_node("tile3"), false)
 	Snd.play("hard", 0.8)
 	if phase >= 3 and hp > 0:
 		rest = 4.8

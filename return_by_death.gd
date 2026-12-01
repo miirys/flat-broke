@@ -11,32 +11,10 @@ var layer
 
 func _ready():
 	bus = AudioServer.get_bus_index("Music")
-	layer = CanvasLayer.new()
-	layer.layer = 5
+	layer = preload("res://grey.tscn").instantiate()
 	add_child(layer)
-	pane = ColorRect.new()
-	pane.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pane.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var grab = BackBufferCopy.new()
-	grab.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
-	layer.add_child(grab)
-	var shader = Shader.new()
-	shader.code = """
-shader_type canvas_item;
-render_mode blend_disabled;
-uniform sampler2D screen : hint_screen_texture, filter_nearest, repeat_disable;
-uniform float grey = 0.0;
-
-void fragment() {
-	vec3 rgb = texture(screen, SCREEN_UV).rgb;
-	float y = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
-	COLOR = vec4(mix(rgb, vec3(y), grey), 1.0);
-}
-"""
-	var mat = ShaderMaterial.new()
-	mat.shader = shader
-	pane.material = mat
-	layer.add_child(pane)
+	pane = layer.get_node("pane")
+	# dont ask
 	await get_tree().process_frame
 	await get_tree().process_frame
 	layer.hide()
@@ -49,9 +27,9 @@ func go():
 	var at = ball.global_position
 	var ray = PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 8.0, 5)
 	var hit = ball.get_world_3d().direct_space_state.intersect_ray(ray)
-	var floor_pos = hit.position + Vector3.UP * ball.R if hit else ball.floor_at
+	var to = hit.position + Vector3.UP * ball.R if hit else ball.floor_at
 	if not hit:
-		ball.put(floor_pos)
+		ball.put(to)
 		game.cam.snap()
 	ball.vel = Vector3.ZERO
 	ball.get_node("trail").hide()
@@ -68,7 +46,7 @@ func go():
 	layer.show()
 	pane.material.set_shader_parameter("grey", 1.0)
 	t = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale()
-	t.tween_property(ball, "global_position", floor_pos, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(ball, "global_position", to, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(pic, "scale", Vector3(1.22, 0.11, 1.0), 0.17)
 	t.parallel().tween_property(pic, "position:y", -0.42, 0.17)
 	t.tween_interval(0.50)

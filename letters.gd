@@ -5,14 +5,11 @@ signal slammed
 signal accent(tag)
 
 const FONT = preload("res://fonts/PixelifySans-Medium.ttf")
-const TAGS = ["shake", "wave", "drip", "big", "small", "glitch", "gold", "red", "cold", "slam", "i"]
+const TAGS = ["shake", "wave", "drip", "big", "small", "glitch", "gold", "red", "cold", "slam", "i", "pink", "slime"]
 const PAPER = Color("f4ebdf")
 const BLUE = Color("36a9ee")
 const ICE = Color("7fd4ff")
-const GOLD = Color("fff2b8")
 const RED = Color("ef8f8f")
-const STEP = 35
-const ACCENTS = ["slam", "drip", "cold", "shake"]
 
 var pages = []
 var glyphs = []
@@ -23,6 +20,7 @@ var drops = []
 var reduce = false
 var animated = false
 var settle = 0.0
+var paper = PAPER
 
 func put(words):
 	pages.clear()
@@ -57,7 +55,7 @@ func put(words):
 			pages.append(page)
 			page = []
 			row = 0
-		g.at = Vector2(roundf(x), 29 + row * STEP)
+		g.at = Vector2(roundf(x), 29 + row * 35)
 		page.append(g)
 		x += g.w
 		i += 1
@@ -119,7 +117,7 @@ func finish():
 	queue_redraw()
 
 func check_motion(tags):
-	for tag in ["wave", "shake", "drip", "glitch", "cold"]:
+	for tag in ["wave", "shake", "drip", "glitch", "cold", "slime"]:
 		if tag in tags:
 			animated = true
 	if "slam" in tags or "big" in tags:
@@ -128,7 +126,7 @@ func check_motion(tags):
 func feel(index):
 	var tags = glyphs[index].tags
 	var prev = glyphs[index - 1].get("tags", []) if index > 0 else []
-	for tag in ACCENTS:
+	for tag in ["slam", "drip", "cold", "shake"]:
 		if tag in tags and tag not in prev:
 			accent.emit(tag)
 			if tag == "slam":
@@ -150,11 +148,13 @@ func tick(dt, speed, still):
 				continue
 			g.born = clock
 			check_motion(g.tags)
-			wait += 0.026
+			wait += 0.03
 			var voice = g.c not in " \t.,!?…:;"
 			spoke.emit(voice)
 			if g.c in ".,!?…":
-				wait += 0.055 if g.c == "," else 0.14
+				wait += 0.085 if g.c == "," else 0.16
+			if shown < glyphs.size() and glyphs[shown].at.y > g.at.y:
+				wait += 0.07
 			if "cold" in g.tags:
 				wait += 0.03
 			feel(shown - 1)
@@ -177,15 +177,19 @@ func _draw():
 			continue
 		var tags = g.tags
 		var at = g.at
-		var tint = PAPER
+		var tint = paper
 		var letter = g.c
 		var age = maxf(0.0, clock - g.born) if g.born >= 0.0 else 1.0
 		var stretch = Vector2.ONE
 		var skew = 0.0
 		if "gold" in tags:
-			tint = GOLD
+			tint = Color("fff2b8")
 		if "red" in tags:
 			tint = RED
+		if "pink" in tags:
+			tint = Color("f5a8c8")
+		if "slime" in tags:
+			tint = ICE
 		if "drip" in tags:
 			tint = BLUE.lerp(ICE, 0.55)
 			stretch.y = 1.09 if reduce else 1.12 + sin(clock * 7.0 + i * 0.5) * 0.12
@@ -201,13 +205,18 @@ func _draw():
 				at.y += (int(clock * 35.0) + i * 2) % 5 - 2
 			if "wave" in tags:
 				at.y += roundf(sin(clock * 7.0 + i * 0.45) * 4.0)
+			if "slime" in tags:
+				at.y += roundf(sin(clock * 2.6 + i * 0.8) * 1.4)
 			if "cold" in tags:
 				tint.a = lerpf(0.35, 1.0, minf(age * 4.0, 1.0))
 				if age < 0.25:
 					draw_rect(Rect2(at.x + g.w - 2, at.y - 22, 2, 2), ICE)
 					draw_rect(Rect2(at.x - 2, at.y - 7, 2, 2), tint)
 			if "big" in tags:
-				stretch *= ease_out_pop(age)
+				if age < 0.09:
+					stretch *= lerpf(0.7, 1.17, age / 0.09)
+				else:
+					stretch *= lerpf(1.17, 1.0, minf((age - 0.09) / 0.13, 1.0))
 			if "slam" in tags:
 				at.y -= roundf(14.0 * maxf(0.0, 1.0 - age * 11.0))
 			if "glitch" in tags and (int(clock * 18.0) + i) % 13 < 2:
@@ -229,8 +238,3 @@ func _draw():
 			var fade = Color(ICE, 1.0 - drop.fall / 0.65)
 			draw_rect(Rect2(drop.at.x - spread, bottom - 3, 3, 3), fade)
 			draw_rect(Rect2(drop.at.x + spread, bottom - 5, 3, 3), fade)
-
-func ease_out_pop(age):
-	if age < 0.09:
-		return lerpf(0.7, 1.17, age / 0.09)
-	return lerpf(1.17, 1.0, minf((age - 0.09) / 0.13, 1.0))

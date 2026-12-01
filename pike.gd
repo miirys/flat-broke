@@ -23,17 +23,14 @@ func again():
 
 func ready_move(dt):
 	var d = feet() - global_position
-	if d.length() > 4.1 and t < 2.0:
-		pose_walk(d, dt)
-		return false
-	return true
-
-func pose_walk(d, dt):
+	if d.length() <= 4.1 or t >= 2.0:
+		return true
 	if pic.animation != "walk":
 		pose("walk")
 	pic.flip_h = d.x < 0.0
 	global_position += d.normalized() * (4.8 if deep else 4.1) * dt
 	global_position = keep(global_position)
+	return false
 
 func pick():
 	var list = DEEP if deep else FLAT
@@ -83,11 +80,11 @@ func tell(_dt):
 	if move == "feint" and t > 0.63 and pic.animation != "up":
 		go_feint()
 	if move == "feint":
-		parry_window(0.28)
+		parry_window()
 
 func go_feint():
-	for warning in warnings:
-		warning.queue_free()
+	for w in warnings:
+		w.queue_free()
 	warnings.clear()
 	center = floor_at(global_position)
 	face = center.direction_to(feet())
@@ -96,8 +93,7 @@ func go_feint():
 	Snd.play("clang")
 
 func rush_end():
-	var to = center + face * 9.2
-	return keep(to)
+	return keep(center + face * 9.2)
 
 func cast():
 	from = global_position

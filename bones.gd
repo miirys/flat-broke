@@ -57,12 +57,10 @@ func open_now():
 func to_ball():
 	return (ball.global_position - global_position) * Vector3(1, 0, 1)
 
-# which way he looks on screen
 func turn(d):
-	var cam = get_viewport().get_camera_3d()
-	if not cam or d.length() < 0.1:
+	if d.length() < 0.1:
 		return
-	var x = cam.global_basis.x.dot(d)
+	var x = get_viewport().get_camera_3d().global_basis.x.dot(d)
 	if abs(x) > 0.15:
 		side = sign(x)
 	pic.flip_h = side < 0
@@ -121,7 +119,6 @@ func think(dt):
 				return d.normalized() * speed
 		WINDUP:
 			turn(d)
-			# last bit of it is when you can send it back
 			if t > windup - 0.3 and not open:
 				flash()
 			if t > windup:
@@ -150,7 +147,6 @@ func swing():
 	if d.length() < reach + 0.4 and abs(ball.global_position.y - middle().y) < tall + 0.8 and ball.can_see(middle()):
 		ball.hurt(dmg, global_position)
 
-# the helmet calls this when it connects and wants to know how it went
 func take(who):
 	if open:
 		open = false

@@ -8,7 +8,6 @@ var focus_k = 0.0
 var light_at = 0.0
 var sun_at = 0.0
 var lights = {}
-var tag
 var door
 var wall
 
@@ -21,19 +20,45 @@ func start():
 	rimmy.hide()
 	rimmy.global_position = $slime_from.global_position
 	rimmy.aim = rimmy.global_position
-	set_door()
+	door = $door
+	wall = $plug
+	wall.material_override = $stone/wall6.get_node("mesh").material_override
 	while ball.global_position.y > 0.6:
 		await get_tree().physics_frame
 	$anim.play("thud")
 	var t = create_tween()
 	t.tween_property(cam, "fall", 0.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	Fx.bits(ball.global_position, Color("3f4167"), 24, 8.0)
+	await t.finished
 	cam.shot = $look
-	await wait(2.1)
+	await wait(1.2)
+	# rimmy lets himself in
+	$anim.play("door_open")
+	await wait(0.3)
+	rimmy.show()
+	rimmy.land()
+	rimmy.pace = 3.0
+	await hop_to(rimmy, Vector3(26.25, 0, -1.6))
+	$anim.play("door_shut")
+	rimmy.pace = 4.5
+	rimmy.aim = Vector3(ball.global_position.x + 3.5, 0, lane)
+	await wait(0.6)
 	cam.shot = null
+	while cam.shot_k > 0.0:
+		await get_tree().process_frame
+	# skip the walk, hes off screen
+	rimmy.global_position.x = minf(rimmy.global_position.x, ball.global_position.x + 12.0)
+	rimmy.land()
 	Dim.set_flat(true, lane, 0.9)
-	await wait(1.0)
 	meet(rimmy)
+
+func hop_to(rimmy, to):
+	rimmy.aim = Vector3(to.x, rimmy.global_position.y, to.z)
+	while Vector2(rimmy.global_position.x - to.x, rimmy.global_position.z - to.z).length() > 0.45:
+		var was = sin(rimmy.hop)
+		await get_tree().process_frame
+		if was > 0.0 and sin(rimmy.hop) <= 0.0:
+			Snd.play("slop", randf_range(0.9, 1.1), -6.0)
 
 func _input(e):
 	var f = e is InputEventKey and e.pressed and (e.keycode == KEY_F or e.physical_keycode == KEY_F)
@@ -45,13 +70,7 @@ func _input(e):
 func meet(rimmy):
 	Snd.music("halls", 2.0)
 	rimmy.show()
-	rimmy.pace = 4.8
-	rimmy.aim = Vector3(ball.global_position.x + 3.5, rimmy.global_position.y, lane)
-	while abs(rimmy.global_position.x - rimmy.aim.x) > 0.5:
-		var was = sin(rimmy.hop)
-		await get_tree().process_frame
-		if was > 0.0 and sin(rimmy.hop) <= 0.0:
-			Snd.play("slop", randf_range(0.9, 1.1), -6.0)
+	await hop_to(rimmy, Vector3(ball.global_position.x + 3.5, 0, lane))
 	rimmy.aim = rimmy.global_position
 	rimmy.pace = 1.5
 	ball.vel = Vector3.ZERO
@@ -68,10 +87,10 @@ func meet(rimmy):
 	Snd.play("alert", 0.8, -6.0)
 	var t = create_tween().set_ignore_time_scale()
 	t.tween_method(focus, 0.0, 1.0, 0.40).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tag = make_tag()
+	game.hud.force = rimmy
 	waiting = true
 	await clicked
-	tag.hide()
+	game.hud.force = null
 	t.kill()
 	t = create_tween().set_ignore_time_scale()
 	t.tween_method(focus, focus_k, 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -108,39 +127,10 @@ func stop_slow():
 func _exit_tree():
 	if slow:
 		stop_slow()
-		if is_instance_valid(game.get_node_or_null("sun")):
-			game.get_node("sun").light_energy = sun_at
-		if is_instance_valid(game.rimmy.pic):
-			game.rimmy.pic.tint = Color.WHITE
+		game.get_node("sun").light_energy = sun_at
+		game.rimmy.pic.tint = Color.WHITE
 	if Talk.held and Talk.cue.is_connected(cue):
 		Talk.go()
-
-func make_tag():
-	var tag_at = Node3D.new()
-	add_child(tag_at)
-	tag_at.global_position = ball.global_position + Vector3(0.55, 1.05, 0.05)
-	var cap = Sprite3D.new()
-	cap.texture = preload("res://ui/frame.png")
-	cap.pixel_size = 0.0039
-	cap.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	cap.no_depth_test = true
-	tag_at.add_child(cap)
-	for word in ["F", "attack"]:
-		var label = Label3D.new()
-		label.text = word
-		label.font = preload("res://fonts/pixel.ttf")
-		label.font_size = 22
-		label.pixel_size = 0.012
-		label.modulate = Color("ffe4b4")
-		label.outline_size = 0
-		label.no_depth_test = true
-		label.render_priority = 1
-		label.position = Vector3(0, 0, 0.01)
-		if word == "attack":
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			label.position.x = 0.25
-		tag_at.add_child(label)
-	return tag_at
 
 func go_at(rimmy):
 	ball.look = Vector3.RIGHT
@@ -161,47 +151,13 @@ func go_at(rimmy):
 	Fx.bump(0.4)
 	ball.lunge = 0.0
 
-func set_door():
-	var at = $painting.position
-	door = MeshInstance3D.new()
-	var box = BoxMesh.new()
-	box.size = Vector3(2.48, 3.48, 0.38)
-	var mat = StandardMaterial3D.new()
-	mat.albedo_texture = preload("res://tex/door.png")
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	door.mesh = box
-	door.material_override = mat
-	add_child(door)
-	door.position = at + Vector3(0, 0, 0.64)
-	var knob = MeshInstance3D.new()
-	var grip = BoxMesh.new()
-	grip.size = Vector3(0.17, 0.22, 0.12)
-	var brass = StandardMaterial3D.new()
-	brass.albedo_color = Color("b38849")
-	knob.mesh = grip
-	knob.material_override = brass
-	knob.position = Vector3(0.86, 0, 0.24)
-	door.add_child(knob)
-	wall = MeshInstance3D.new()
-	var stone = BoxMesh.new()
-	stone.size = Vector3(2.49, 3.49, 0.12)
-	wall.mesh = stone
-	wall.material_override = $stone/wall6.get_node("mesh").material_override
-	add_child(wall)
-	wall.position = at - Vector3(0, 0, 0.08)
-	wall.hide()
-	var paint = Sprite3D.new()
-	paint.texture = mat.albedo_texture
-	paint.pixel_size = 0.029
-	paint.position.z = 0.012
-	paint.shaded = true
-	paint.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	$painting.add_child(paint)
-
 func cue(n):
 	if n != "door":
 		return
 	Talk.hold()
+	# flat cam into a shot goes into the void. 3d first
+	Dim.set_flat(false, lane, 0.6)
+	await wait(0.65)
 	cam.shot = $look_flat
 	$look_flat.position = Vector3(24.2, 4.25, 4.5)
 	$look_flat.look_at($painting.global_position + Vector3.UP * 0.25)
@@ -226,5 +182,8 @@ func cue(n):
 	bulb.albedo_color = Color("473820")
 	await $anim.animation_finished
 	cam.shot = null
+	while cam.shot_k > 0.0:
+		await get_tree().process_frame
+	Dim.set_flat(true, lane, 0.6)
 	await wait(0.8)
 	Talk.go()

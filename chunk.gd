@@ -1,8 +1,6 @@
 @tool
 extends StaticBody3D
 
-# a box of stone. textures come from where it is in the world so they line up
-
 const SKINS = {
 	"wall": ["wall", "trim"],
 	"low": ["wall_low", "trim"],

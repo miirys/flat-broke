@@ -102,6 +102,10 @@ func load_room(n):
 	cam.right_end = room.right_end
 	cam.low = room.low
 	cam.yaw = room.face
+	cam.face = room.face
+	cam.turn = room.cam_turn
+	cam.box = room.cam_box
+	cam.lift = 0.0
 	cam.pitch = -0.3
 	cam.shot = null
 	cam.fall = 0.0

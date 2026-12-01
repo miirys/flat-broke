@@ -1,7 +1,5 @@
 extends Bones
 
-# hangs about up there. grabs you if you walk under
-
 @export var drop = 4.0
 
 var got = false

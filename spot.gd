@@ -1,7 +1,5 @@
 extends Area3D
 
-# walk in, something happens
-
 @export_enum("exit", "save", "flat", "deep", "talk", "hint", "mutter", "cue", "stairs") var kind = "exit"
 @export var word = ""
 @export var lane = 0.0

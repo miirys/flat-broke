@@ -1,7 +1,5 @@
 extends Bones
 
-# gets back up once unless you land on the pile
-
 var ups = 1
 var pile = false
 
@@ -48,6 +46,5 @@ func die():
 
 func _physics_process(dt):
 	super(dt)
-	# diving on the pile counts even if it isnt a target
 	if pile and ball.diving and ball.global_position.distance_to(global_position) < 1.6:
 		stomped()

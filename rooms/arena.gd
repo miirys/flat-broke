@@ -41,7 +41,6 @@ func again():
 	pike.again()
 	safe_flat = not halfway
 	if halfway:
-		# second half is a checkpoint, nobody wants the first half twice
 		pike.hp = roundi(pike.full * 0.5)
 		pike.phase = 1
 		pike.change_phase()

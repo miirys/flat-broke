@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://spot.gd" id="r6"]
 [ext_resource type="PackedScene" path="res://stash.tscn" id="r7"]
 [ext_resource type="Script" path="res://rooms/slime_time.gd" id="r8"]
+[ext_resource type="Texture2D" path="res://tex/door.png" id="r9"]
 
 [sub_resource type="QuadMesh" id="s1"]
 size = Vector2(4, 0.6667)
@@ -147,12 +148,79 @@ tracks/3/keys = {
 "values": [true, false]
 }
 
+[sub_resource type="Animation" id="open"]
+resource_name = "door_open"
+length = 0.7
+tracks/0/type = "value"
+tracks/0/path = NodePath("door:rotation:y")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.5, 0.7),
+"transitions": PackedFloat32Array(2, 0.5, 1, 1),
+"update": 0,
+"values": [0.0, -0.08, -1.42, -1.36]
+}
+tracks/1/type = "method"
+tracks/1/path = NodePath("/root/Snd")
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": ["click", 0.8],
+"method": &"play"
+}, {
+"args": ["scrape", 0.6],
+"method": &"play"
+}]
+}
+
+[sub_resource type="Animation" id="shut"]
+resource_name = "door_shut"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/path = NodePath("door:rotation:y")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.4, 0.5),
+"transitions": PackedFloat32Array(2.5, 1, 1, 1),
+"update": 0,
+"values": [-1.36, 0.0, -0.05, 0.0]
+}
+tracks/1/type = "method"
+tracks/1/path = NodePath("/root/Snd")
+tracks/1/keys = {
+"times": PackedFloat32Array(0.3),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": ["hard", 0.75],
+"method": &"play"
+}]
+}
+
 [sub_resource type="AnimationLibrary" id="s17"]
 _data = {
 "thud": SubResource("s14"),
 "meet": SubResource("s15"),
-"door_goes_flat": SubResource("s16")
+"door_goes_flat": SubResource("s16"),
+"door_open": SubResource("open"),
+"door_shut": SubResource("shut")
 }
+
+[sub_resource type="BoxMesh" id="slab"]
+size = Vector3(2.48, 3.48, 0.38)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_texture = ExtResource("r9")
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="grip"]
+size = Vector3(0.17, 0.22, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.702, 0.5333, 0.2863, 1)
+
+[sub_resource type="BoxMesh" id="plug"]
+size = Vector3(2.49, 3.49, 0.12)
 
 [sub_resource type="BoxShape3D" id="s18"]
 size = Vector3(1.2, 4, 4)
@@ -607,6 +675,12 @@ size = Vector3(54, 62, 1)
 skin = "big"
 dark = 0.4
 
+[node name="lip" parent="front" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -1.25, 6.2)
+size = Vector3(46, 2.5, 7.4)
+skin = "ground"
+solid = false
+
 [node name="lamp" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 6.85, -2.6)
 cable = 0.1
@@ -702,7 +776,7 @@ initial_velocity_max = 12.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 36, 0)
 
 [node name="slime_from" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 1.5, -6.4)
 
 [node name="look" type="Camera3D" parent="."]
 transform = Transform3D(0.8981, 0.0082, -0.4396, 0, 0.9998, 0.0187, 0.4397, -0.0168, 0.898, 21.5, 3.2, 4.6)
@@ -727,6 +801,31 @@ visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 3.25, -4.9)
 mesh = SubResource("s12")
 material_override = SubResource("s13")
+
+[node name="paint" type="Sprite3D" parent="painting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+pixel_size = 0.029
+shaded = true
+texture_filter = 0
+texture = ExtResource("r9")
+
+[node name="door" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.01, 3.25, -4.26)
+
+[node name="slab" type="MeshInstance3D" parent="door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.24, 0, 0)
+mesh = SubResource("slab")
+material_override = SubResource("wood")
+
+[node name="knob" type="MeshInstance3D" parent="door/slab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0, 0.24)
+mesh = SubResource("grip")
+material_override = SubResource("brass")
+
+[node name="plug" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 3.25, -4.98)
+mesh = SubResource("plug")
 
 [node name="anim" type="AnimationPlayer" parent="."]
 libraries = {

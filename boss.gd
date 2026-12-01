@@ -62,13 +62,9 @@ func again():
 	pose("idle")
 
 func _physics_process(dt):
-	if not is_instance_valid(ball):
-		ball = get_tree().get_first_node_in_group("helmet")
-	if not ball or waiting or ball.frozen or state == DONE:
+	if waiting or ball.frozen or state == DONE:
 		return
 	t += dt
-	effects = effects.filter(is_instance_valid)
-	warnings = warnings.filter(is_instance_valid)
 	match state:
 		READY:
 			if ready_move(dt) and t >= 0.5:
@@ -94,12 +90,10 @@ func go(s):
 	marked = false
 	landed = false
 	hits = 0
-	if is_instance_valid(mark):
-		mark.queue_free()
-		mark = null
-	for warning in warnings:
-		if is_instance_valid(warning):
-			warning.queue_free()
+	mark = null
+	for w in warnings:
+		if is_instance_valid(w):
+			w.queue_free()
 	warnings.clear()
 
 func ready_move(_dt):
@@ -127,26 +121,25 @@ func recover():
 func recover_pose():
 	pose("hurt")
 
-func cue(name, pose_name, noise, windup, duration, recovery):
+func cue(n, look, noise, wind_up, how_long, rest_for):
 	go(TELL)
-	move = name
-	wind = windup
-	active = duration
-	rest = recovery
+	move = n
+	wind = wind_up
+	active = how_long
+	rest = rest_for
 	aim = floor_at(ball.global_position)
 	center = floor_at(global_position)
 	face = (aim - center).normalized()
-	if face.is_zero_approx():
+	if face == Vector3.ZERO:
 		face = Vector3.RIGHT
-	var cam = get_viewport().get_camera_3d()
-	pic.flip_h = face.dot(cam.global_basis.x if cam else Vector3.RIGHT) < 0
-	pose(pose_name)
-	if not noise.is_empty():
+	pic.flip_h = face.dot(get_viewport().get_camera_3d().global_basis.x) < 0
+	pose(look)
+	if noise != "":
 		Snd.play(noise, 0.9, -4.0)
 
-func pose(name, rate = 1.0):
+func pose(n, rate = 1.0):
 	pic.stop()
-	pic.play(name, rate)
+	pic.play(n, rate)
 
 func floor_at(p):
 	p.y = home.y
@@ -167,19 +160,19 @@ func flash():
 	anim.play("flash")
 	Snd.play("alert", 1.0, -8.0)
 
-func parry_window(seconds = 0.28):
-	if not open and t >= wind - seconds:
+func parry_window():
+	if not open and t >= wind - 0.28:
 		open = true
 		flash()
 
 func spawn(scene, at):
-	var item = scene.instantiate()
-	add_child(item)
-	item.top_level = true
-	item.global_position = at
-	item.reset_physics_interpolation()
-	effects.append(item)
-	return item
+	var o = scene.instantiate()
+	add_child(o)
+	o.top_level = true
+	o.global_position = at
+	o.reset_physics_interpolation()
+	effects.append(o)
+	return o
 
 func circle(at, size):
 	mark = spawn(MARK, at + Vector3.UP * 0.055)
@@ -187,21 +180,18 @@ func circle(at, size):
 	warnings.append(mark)
 	return mark
 
-func lane_mark(from, to, width):
-	var line = spawn(MARK, from + Vector3.UP * 0.055)
-	line.line(from, to, width)
-	warnings.append(line)
-	return line
+func lane_mark(from, to, wide):
+	var m = spawn(MARK, from + Vector3.UP * 0.055)
+	m.line(from, to, wide)
+	warnings.append(m)
 
-func shot(kind, at, vel, damage, returns = 0):
-	var item = spawn(SHOT, at)
-	item.start(self, kind, vel, damage, returns)
-	return item
+func shot(kind, at, vel, n, back = 0):
+	spawn(SHOT, at).start(self, kind, vel, n, back)
 
 func clear_fx():
-	for item in effects:
-		if is_instance_valid(item):
-			item.queue_free()
+	for o in effects:
+		if is_instance_valid(o):
+			o.queue_free()
 	effects.clear()
 
 func impact(at, pitch = 0.8):

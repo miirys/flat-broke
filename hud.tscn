@@ -5,7 +5,10 @@
 [ext_resource type="PackedScene" path="res://menu.tscn" id="menu"]
 [ext_resource type="PackedScene" path="res://ui/corners.tscn" id="corners"]
 [ext_resource type="PackedScene" path="res://ui/flame.tscn" id="fire"]
-[ext_resource type="Texture2D" path="res://ui/coin_slot.png" id="coin"]
+[ext_resource type="Texture2D" path="res://ui/cell_under.png" id="glass"]
+[ext_resource type="Texture2D" path="res://ui/cell_full.png" id="juice"]
+[ext_resource type="Texture2D" path="res://ui/talk_key.png" id="key"]
+[ext_resource type="FontFile" path="res://fonts/PixelifySans-Medium.ttf" id="pixel"]
 [ext_resource type="Texture2D" path="res://ui/plate.png" id="plate"]
 [sub_resource type="Animation" id="notice"]
 resource_name = "notice"
@@ -37,6 +40,87 @@ tracks/0/keys = {
 
 [sub_resource type="AnimationLibrary" id="Anims"]
 _data = {&"notice": SubResource("notice"), &"goal": SubResource("goal")}
+
+[sub_resource type="Animation" id="jiggle"]
+resource_name = "jiggle"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/path = NodePath("stats/Cell:scale")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.14, 0.22, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(2, 2), Vector2(2.25, 1.75), Vector2(1.85, 2.15), Vector2(2.06, 1.95), Vector2(2, 2)]
+}
+
+[sub_resource type="AnimationLibrary" id="CellAnims"]
+_data = {&"jiggle": SubResource("jiggle")}
+
+[sub_resource type="Animation" id="tag_in"]
+resource_name = "in"
+length = 0.18
+tracks/0/type = "value"
+tracks/0/path = NodePath("tag:scale")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.18),
+"transitions": PackedFloat32Array(0.6, 1, 1),
+"update": 0,
+"values": [Vector2(0.55, 0.55), Vector2(1.12, 1.12), Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("tag:modulate:a")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.08),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("tag:visible")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="tag_out"]
+resource_name = "out"
+length = 0.13
+tracks/0/type = "value"
+tracks/0/path = NodePath("tag:scale")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.13),
+"transitions": PackedFloat32Array(2, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(0.7, 0.7)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("tag:modulate:a")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.13),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("tag:visible")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.13),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="AnimationLibrary" id="TagAnims"]
+_data = {&"in": SubResource("tag_in"), &"out": SubResource("tag_out")}
 
 [sub_resource type="StyleBoxFlat" id="BossBack"]
 bg_color = Color(0.1804, 0.1255, 0.2314, 1.0)
@@ -118,14 +202,19 @@ text = "100 hp"
 theme_override_font_sizes/font_size = 21
 theme_override_colors/font_color = Color(0.7765, 0.7176, 0.7333, 1.0)
 
-[node name="Slot" type="TextureRect" parent="stats"]
-offset_left = 0
-offset_top = 47
-offset_right = 54
-offset_bottom = 73
+[node name="Cell" type="TextureProgressBar" parent="stats"]
+offset_left = 14
+offset_top = 53
+offset_right = 42
+offset_bottom = 65
+scale = Vector2(2, 2)
+pivot_offset = Vector2(14, 6)
 mouse_filter = 2
-texture = ExtResource("coin")
-expand_mode = 1
+max_value = 99.0
+step = 0.0
+value = 31.0
+texture_under = ExtResource("glass")
+texture_progress = ExtResource("juice")
 
 [node name="Mana" type="Label" parent="stats"]
 theme_override_constants/outline_size = 2
@@ -219,26 +308,29 @@ vertical_alignment = 1
 text_overrun_behavior = 3
 theme_override_colors/font_color = Color(0.8157, 0.7608, 0.7608, 1.0)
 
-[node name="tag" parent="." instance=ExtResource("corners")]
+[node name="tag" type="Node2D" parent="."]
 visible = false
-modulate = Color(1.0, 0.9412, 0.7412, 1.0)
+texture_filter = 1
 
-[node name="Key" type="Label" parent="tag"]
-offset_left = 0
-offset_top = 0
-offset_right = 0
-offset_bottom = 25
+[node name="Key" type="Sprite2D" parent="tag"]
+position = Vector2(-36, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("key")
+hframes = 2
+
+[node name="Word" type="Label" parent="tag"]
+offset_left = -16
+offset_top = -16
+offset_right = 90
+offset_bottom = 16
 mouse_filter = 2
-text = "F"
-theme_override_font_sizes/font_size = 20
-anchor_right = 1.0
-anchor_top = 1.0
-anchor_bottom = 1.0
-horizontal_alignment = 1
-theme = ExtResource("theme")
-theme_override_colors/font_outline_color = Color(0.0353, 0.0196, 0.0706, 1.0)
-theme_override_constants/outline_size = 5
-theme_override_colors/font_color = Color(1.0, 0.949, 0.7216, 1.0)
+text = "attack"
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("pixel")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9569, 0.9216, 0.8745, 1.0)
+theme_override_colors/font_outline_color = Color(0.0196, 0.0118, 0.0588, 1.0)
+theme_override_constants/outline_size = 7
 
 [node name="boss" type="Control" parent="."]
 offset_left = -398
@@ -305,4 +397,10 @@ libraries = {&"": SubResource("Anims")}
 
 [node name="Quest" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("Anims")}
+
+[node name="Cell" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("CellAnims")}
+
+[node name="TagPop" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("TagAnims")}
 

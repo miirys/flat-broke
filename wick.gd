@@ -1,7 +1,5 @@
 extends Bones
 
-# walks up to you and goes off. hit him and he goes off somewhere else
-
 var fuse = -1.0
 var kicked = false
 

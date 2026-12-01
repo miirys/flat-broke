@@ -14,7 +14,7 @@ helmet ok: i dont know what i am
 rimmy ok: thats ok, i didnt either when i first woke up
 rimmy ok: what should i call you then
 @name
-rimmy ok: ok, (name). i can [i][p=0.18]probably[/i] remember that
+rimmy ok: ok, (name). i can [i][slime][p=0.18]probably[/slime][/i] remember that
 @cue door
 helmet ok: what just happened to the door
 rimmy ok: it got written off

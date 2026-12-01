@@ -1,7 +1,13 @@
 @cue shaft_voice
-far ok: wait here. ill come back
+card: this dungeon used to make its money off adventurers
+card: they paid mana at the gate, and the mana kept every room standing up
+card: then they stopped coming
+card: now whatever it cant pay for gets written off
+card: and written off stuff goes flat, like a picture
+card: a while ago somebody threw a helmet down the lost property chute
 @cue shaft_drop
 @cue shaft_rock
-think: who was that
+think: ow
+think: where is this
 think: i cant sit up. i can tip though
 @cue shaft_fall

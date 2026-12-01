@@ -1,6 +1,6 @@
 extends MeshInstance3D
 
-# left middle right. only if its one that looks at you
+# left mid right
 @export var looks: Array[Texture2D] = []
 
 var ball

@@ -1,7 +1,5 @@
 extends Node3D
 
-# follows you about. no collision, he just keeps up
-
 var ball
 var hop = 0.0
 var pace = 1.5
@@ -28,21 +26,23 @@ func _process(dt):
 	var to = (aim - global_position) * Vector3(1, 0, 1)
 	var moving = to.length() > 0.4 and (not Talk.open or not follow)
 	if moving:
-		hop += dt * (7.5 if follow else 4.0)
+		hop += dt * 7.5
 		var speed = pace
 		if follow:
 			speed = clamp(to.length() * 2.2, 1.5, 11.0)
 		global_position += to.normalized() * min(speed * dt * max(0.1, sin(hop)) * 1.6, to.length())
 	else:
 		hop = 0.0
-	# stays on whatever floor is under him, no walking on air
 	var down = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.5, global_position + Vector3.DOWN * 4.0, 1)
 	var hit = get_world_3d().direct_space_state.intersect_ray(down)
 	if hit:
 		global_position.y = lerp(global_position.y, hit.position.y, minf(14 * dt, 1.0))
 	elif follow:
 		global_position.y = lerp(global_position.y, aim.y, 10 * dt)
-	pic.position.y = max(0.0, sin(hop)) * 0.45
+	if moving:
+		pic.position.y = max(0.0, sin(hop)) * 0.45
+	else:
+		pic.position.y = lerp(pic.position.y, 0.0, minf(12 * dt, 1.0))
 	if mood != "":
 		pic.go(mood)
 	else:
@@ -50,6 +50,14 @@ func _process(dt):
 	var cam = get_viewport().get_camera_3d()
 	if cam:
 		pic.flip_h = cam.global_basis.x.dot(to if moving else ball.global_position - global_position) < 0
+
+func land():
+	var down = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.5, global_position + Vector3.DOWN * 4.0, 1)
+	var hit = get_world_3d().direct_space_state.intersect_ray(down)
+	if hit:
+		global_position.y = hit.position.y
+	pic.position.y = 0.0
+	hop = 0.0
 
 func keep_up():
 	var off = Vector3(-1.9 * sign(ball.look.x + 0.01), 0, 0)

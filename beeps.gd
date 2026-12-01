@@ -15,6 +15,7 @@ func _ready():
 			bank[n.get_basename()] = load("res://sound/" + n)
 	for i in 14:
 		var p = AudioStreamPlayer.new()
+		p.bus = "Sfx"
 		add_child(p)
 		voices.append(p)
 
@@ -35,7 +36,6 @@ func blip(who):
 		n = "blip_you"
 	play(n, randf_range(0.94, 1.06), -7.0)
 
-# both boss tracks run together so i can swap between them
 func music(n, fade = 1.2):
 	if n == now:
 		return
@@ -48,6 +48,7 @@ func music(n, fade = 1.2):
 		var p = AudioStreamPlayer.new()
 		p.stream = load("res://music/%s.ogg" % n)
 		p.stream.loop = true
+		p.bus = "Music"
 		add_child(p)
 		tunes[n] = p
 	var p = tunes[n]

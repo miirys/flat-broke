@@ -1,7 +1,5 @@
 extends RigidBody3D
 
-# box that breaks if you hit it hard
-
 @export var tough = 8.0
 
 func bonk(who, into, n):

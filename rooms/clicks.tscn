@@ -41,6 +41,7 @@ left_end = -28.0
 right_end = 28.0
 low = -3.0
 dead_below = -9.0
+cam_box = AABB(-28, 0.6, -5, 56, 9, 9.3)
 
 [node name="stone" type="Node3D" parent="."]
 

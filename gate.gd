@@ -1,7 +1,5 @@
 extends StaticBody3D
 
-# opens when everyone in the list is dead
-
 @export var who: Array[NodePath] = []
 
 var left = 0

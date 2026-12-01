@@ -3,6 +3,8 @@ extends Room
 # hand lives up here
 
 var started = false
+var dropping = false
+var high = 0.0
 
 @onready var hand = $hand
 
@@ -48,6 +50,28 @@ func meet():
 	Snd.music("pike2", 0.4)
 	ball.frozen = false
 	hand.waiting = false
+
+# fell off the climb
+func _physics_process(_dt):
+	if started or dropping or ball.frozen or safe.y < 5.0:
+		return
+	var y = ball.global_position.y
+	if ball.ground > 0.1:
+		high = max(high, y)
+		return
+	if y < 1.2 and high > 6.0:
+		drop_back()
+	high = y
+
+func drop_back():
+	dropping = true
+	ball.frozen = true
+	await game.hud.fade(1.0, 0.25).finished
+	go_back()
+	cam.snap()
+	game.hud.fade(0.0, 0.35)
+	ball.frozen = false
+	dropping = false
 
 func look_at_it():
 	cam.shot = null if Dim.flat else $look

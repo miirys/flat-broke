@@ -1,7 +1,5 @@
 extends Area3D
 
-# petty cash somebody hid from the auditor. gives the dungeon a bit back
-
 @export var line = ""
 
 func _ready():

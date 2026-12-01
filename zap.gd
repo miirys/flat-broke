@@ -1,7 +1,5 @@
 extends Area3D
 
-# counts as a foe so you can lunge at it
-
 var vel = Vector3.ZERO
 var boss = null
 var girth = 0.35

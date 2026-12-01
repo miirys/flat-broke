@@ -75,7 +75,6 @@ func slam(at):
 	await Talk.say("open")
 	cam.shot = null
 	if riding:
-		# she walks you out, you dont get a say in it
 		hanne.go("idle")
 		var walk = create_tween()
 		walk.tween_property(hanne, "global_position", $through.global_position + Vector3(0, -1.5, 1.2), 3.2)
