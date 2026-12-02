@@ -434,9 +434,19 @@ size = Vector3(1.5, 5.2, 2)
 skin = "big"
 
 [node name="wood3" parent="stone" instance=ExtResource("r1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 13.95, -2)
-size = Vector3(3.6, 0.5, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 13.95, -1.4)
+size = Vector3(3.8, 0.5, 4.4)
 skin = "wood"
+
+[node name="iron33" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 13.5, -1.9)
+size = Vector3(0.5, 0.4, 2.8)
+skin = "iron"
+
+[node name="iron34" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 13.5, -1.9)
+size = Vector3(0.5, 0.4, 2.8)
+skin = "iron"
 
 [node name="ground11" parent="stone" instance=ExtResource("r1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 15.75, 1.6)
@@ -489,8 +499,8 @@ size = Vector3(10.5, 0.2, 0.4)
 skin = "trim"
 
 [node name="iron28" parent="stone" instance=ExtResource("r1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 19.8, 0)
-size = Vector3(9.6, 0.8, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 19.8, 0)
+size = Vector3(9, 0.8, 1)
 skin = "iron"
 
 [node name="iron29" parent="stone" instance=ExtResource("r1")]
@@ -615,6 +625,19 @@ cable = 0.3
 power = 3.4
 far = 8
 
+[node name="lamp7" parent="." instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 15.7, 0.3)
+cable = 0.6
+power = 3.8
+far = 7
+
+[node name="lamp8" parent="." instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 24.3, 0)
+visible = false
+cable = 0.6
+power = 4.2
+far = 9
+
 [node name="spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 1.5, 0)
 
@@ -697,7 +720,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("r6")
 kind = "hint"
-word = "push into a wall and tap space, kicks you up"
+word = "push into a wall and tap (bounce), kicks you up"
 
 [node name="shape" type="CollisionShape3D" parent="tip"]
 shape = SubResource("s7")

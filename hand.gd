@@ -1,8 +1,8 @@
 extends Boss
 
 const WAVE = preload("res://fx/boss_wave.tscn")
-const FIRST = ["slap", "drop", "flick", "grab", "drum", "eye"]
-const SECOND = ["thumb", "flick", "drop", "eye", "grab", "drum", "slap"]
+const FIRST = ["slap", "grab", "flick", "drop", "grab", "eye"]
+const SECOND = ["thumb", "grab", "drum", "eye", "grab", "drop"]
 
 var from = Vector3.ZERO
 var beat = 0
@@ -96,7 +96,7 @@ func act(_dt):
 					ball.held_by = self
 					ball.mash = 0
 					ball.stuck = false
-					notice.emit("mash to wriggle out")
+					notice.emit("hold (hit) to wriggle out")
 				elif move == "grab":
 					recover()
 				else:

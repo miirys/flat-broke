@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://crate.gd" id="1"]
+[ext_resource type="PackedScene" path="res://chunk.tscn" id="2"]
+
+[sub_resource type="BoxShape3D" id="1"]
+size = Vector3(1.7, 0.2, 2)
+
+[node name="lid" type="RigidBody3D"]
+freeze = true
+script = ExtResource("1")
+tough = 40.0
+
+[node name="shape" type="CollisionShape3D" parent="."]
+shape = SubResource("1")
+
+[node name="plank" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0, 0)
+size = Vector3(0.8, 0.2, 2)
+skin = "wood"
+solid = false
+
+[node name="plank2" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.43, -0.02, 0)
+size = Vector3(0.78, 0.17, 2)
+skin = "wood"
+solid = false

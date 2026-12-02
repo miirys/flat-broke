@@ -10,6 +10,16 @@ func start():
 	ball.slammed.connect(slam)
 	$through.monitoring = false
 	Talk.cue.connect(cue)
+	warm()
+
+# look through the far cam once while its still black, the sky and rain hitch the first time
+func warm():
+	cam.shot = $look_flat
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not put_in:
+		cam.shot = null
+		cam.snap()
 
 func cue(n):
 	match n:
@@ -50,6 +60,10 @@ func _process(dt):
 func slam(at):
 	if put_in or abs(at.x - $painting.global_position.x) > 3.4:
 		return
+	if ball.dive_from - at.y < 2.6:
+		rattle()
+		return
+	clack()
 	put_in = true
 	safe = Vector3(23, 3, 0)
 	safe_flat = false
@@ -83,6 +97,18 @@ func slam(at):
 		return
 	ball.frozen = false
 	$through.monitoring = true
+
+# not hard enough, cell just shakes in the slot
+func rattle():
+	$anim.stop()
+	$anim.play("rattle")
+	Fx.bump(0.25)
+	Fx.bits($cell.global_position, Color("70769c"), 4, 2.0)
+
+func clack():
+	Snd.play("hard", 1.25)
+	Snd.play("clang", 0.6, -4.0)
+	Fx.bump(0.6)
 
 func _on_through():
 	ball.frozen = true

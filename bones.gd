@@ -119,7 +119,7 @@ func think(dt):
 				return d.normalized() * speed
 		WINDUP:
 			turn(d)
-			if t > windup - 0.3 and not open:
+			if t > windup - (0.42 if Set.easy else 0.3) and not open:
 				flash()
 			if t > windup:
 				open = false

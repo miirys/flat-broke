@@ -648,6 +648,16 @@ size = Vector3(120, 10.4, 6.4)
 skin = "big"
 dark = 0.4
 
+[node name="wood29" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 3.05, -1.45)
+size = Vector3(1.6, 0.3, 4.1)
+skin = "wood"
+
+[node name="iron17" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 2.7, -3.1)
+size = Vector3(1.2, 0.4, 0.4)
+skin = "iron"
+
 [node name="lamp" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.5, -1.8)
 cable = 0.3
@@ -819,6 +829,9 @@ material_override = SubResource("s8")
 [node name="painting5" parent="." instance=ExtResource("r9")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 3.5, -4.1)
 material_override = SubResource("s9")
+
+[node name="stash2" parent="." instance=ExtResource("r16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 3.75, 0)
 
 [node name="stash" parent="." instance=ExtResource("r16")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.85, 0)

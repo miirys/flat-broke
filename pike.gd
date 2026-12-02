@@ -3,8 +3,8 @@ extends Boss
 const LEFTOVER = preload("res://leftover.tscn")
 const WAVE = preload("res://fx/boss_wave.tscn")
 
-const FLAT = ["chop", "rush", "stamp", "call", "leap", "axe"]
-const DEEP = ["spin", "axe", "call", "leap", "chop", "rush", "stamp"]
+const FLAT = ["chop", "rush", "leap", "axe"]
+const DEEP = ["spin", "call", "leap", "spin", "rush", "axe"]
 var deep = false
 var called = false
 var feinted = false
@@ -158,6 +158,11 @@ func act(dt):
 			if d.length() < 7.0 and not ball.held_by:
 				ball.vel += d.normalized() * 17.0 * dt
 			disk(center, 3.15, 1.65, 18)
+
+func take(who):
+	# armour. same clink as the helmet just lower
+	Snd.play("bounce", 0.55, -3.0)
+	return super(who)
 
 func weakness():
 	return super() and hits < 2

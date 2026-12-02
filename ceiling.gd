@@ -58,7 +58,7 @@ func grab():
 	pic.again("shut")
 	Snd.play("grab")
 	Fx.bump(0.5)
-	get_parent().game.hud.hint("mash (bounce)")
+	get_parent().game.hud.hint("hold (bounce) to wriggle out")
 
 func let_me_go():
 	got = false

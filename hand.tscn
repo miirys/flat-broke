@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://hand.gd" id="script"]
 [ext_resource type="SpriteFrames" path="res://sprites/bighand.tres" id="frames"]
+[ext_resource type="SpriteFrames" path="res://sprites/giant_right.tres" id="nail"]
 
 [sub_resource type="Animation" id="flash"]
 length = 0.38
@@ -40,7 +41,7 @@ _data = {&"climb": SubResource("climb")}
 [node name="hand" type="Node3D" groups=["foes"]]
 script = ExtResource("script")
 title = "the hand"
-full = 350
+full = 215
 girth = 0.64
 tall = 1.65
 
@@ -50,7 +51,7 @@ pixel_size = 0.033
 billboard = 2
 texture_filter = 0
 alpha_cut = 1
-sprite_frames = ExtResource("frames")
+sprite_frames = ExtResource("nail")
 animation = &"idle"
 
 

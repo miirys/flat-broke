@@ -47,6 +47,7 @@ var stairs = 0
 # hitting things
 var lunge = 0.0
 var diving = false
+var dive_from = 0.0
 var spinning = 0.0
 var spin_wait = 0.0
 var charged = true
@@ -54,7 +55,7 @@ var target = null
 var combo = 0
 var combo_t = 0.0
 var held_by = null
-var mash = 0
+var mash = 0.0
 var taken = ""
 var wind = 0.0
 var dash = 0.0
@@ -113,32 +114,36 @@ func _unhandled_input(e):
 		held = true
 		held_for = 0.0
 		fresh = 0.0
-		if held_by:
-			wiggle()
-		elif ground < coyote:
+		if not held_by and ground < coyote + (0.06 if Set.easy else 0.0):
 			hop()
 	if e.is_action_released("squash"):
 		if held:
 			let_go = 0.0
 		held = false
-	if e.is_action_pressed("hit") and not e.is_echo():
-		if held_by:
-			wiggle()
-		else:
-			attack()
+	if e.is_action_pressed("hit") and not e.is_echo() and not held_by:
+		attack()
 	if e.is_action_pressed("spin") and not e.is_echo():
 		whirl()
 
-func wiggle():
-	mash += 1
-	squash = 0.3
-	Snd.play("bounce", 1.3, -6.0)
-	if mash > 6:
+# hold to get out, about a second
+func wiggle(dt):
+	var was = mash
+	if Input.is_action_pressed("hit") or Input.is_action_pressed("squash"):
+		mash += dt * (1.5 if Set.easy else 1.0)
+	else:
+		mash = max(0.0, mash - dt * 1.5)
+		return
+	if int(was * 7.0) != int(mash * 7.0):
+		squash = 0.2 + mash * 0.25
+		squash_n = Vector3.UP
+		Snd.play("bounce", 1.1 + mash * 0.5, -8.0)
+	if mash >= 1.0:
 		held_by.let_me_go()
 		held_by = null
 		mash = 0
 		vel = Vector3(0, 6, 0)
 		ghost = 0.8
+		Snd.play("jump", 1.2, -4.0)
 
 func hop():
 	if taken == "jump":
@@ -172,6 +177,8 @@ func _physics_process(dt):
 		if is_instance_valid(held_by):
 			global_position = held_by.grip()
 			vel = Vector3.ZERO
+			if not frozen:
+				wiggle(dt)
 		else:
 			held_by = null
 		return
@@ -273,6 +280,7 @@ func go_dash():
 		Fx.bits(global_position + Vector3.DOWN * R * 0.8, Color("525679"), 5, 3.0)
 		return
 	diving = true
+	dive_from = global_position.y
 	vel = Vector3(vel.x * 0.4, -21.0, vel.z * 0.4) + steer() * 5.0
 	squash_n = Vector3.UP
 	squash = -0.3
@@ -346,7 +354,7 @@ func strike():
 		vel.y = 11.5
 	Fx.slash(mid, to, combo)
 	Fx.star(mid, 3.6 if how == "parry" else 2.4)
-	Fx.time_out(130 if how == "parry" else 70)
+	Fx.time_out(110 if how == "parry" else 60)
 	Fx.bump(0.9 if how == "parry" else 0.55)
 	struck.emit(f, how)
 
@@ -432,6 +440,10 @@ func pop_up(n):
 	if hit.is_empty() or hit.normal.y < 0.7 or hit.position.y < p.y - R + 0.05:
 		return false
 	var need = hit.position.y + R + 0.05 - p.y
+	# no room to get up there, dont pin us to the ceiling
+	var head = PhysicsRayQueryParameters3D.create(p, p + Vector3.UP * (need + R), 1)
+	if not get_world_3d().direct_space_state.intersect_ray(head).is_empty():
+		return false
 	vel.y = max(vel.y, sqrt(2.0 * FALL * max(need, 0.05)))
 	return true
 
@@ -448,7 +460,7 @@ func floor_hit(o, n, into, rel, ov, at):
 		squash_n = n
 		squash = 0.5
 		return
-	if taken != "jump" and let_go < 0.1 and held_for > 0.08 and into > 3.0:
+	if taken != "jump" and let_go < (0.18 if Set.easy else 0.1) and held_for > 0.08 and into > 3.0:
 		let_go = 9.0
 		kick(into, true)
 		return
@@ -459,6 +471,8 @@ func floor_hit(o, n, into, rel, ov, at):
 		stuck_t = 0.0
 		squash_n = n
 		vel = Vector3.ZERO
+		# let go now
+		Snd.play("clang", 2.3, -9.0)
 		return
 	var out = into * 0.5
 	if stairs > 0 or into < 4.0:
@@ -476,7 +490,7 @@ func floor_hit(o, n, into, rel, ov, at):
 	elif into > 6.0:
 		Fx.bits(at, Color("525679"), 3, 2.0)
 	# buffer
-	if taken != "jump" and fresh < buffer:
+	if taken != "jump" and fresh < buffer + (0.06 if Set.easy else 0.0):
 		hop()
 
 func walls():
@@ -484,8 +498,8 @@ func walls():
 		return
 	if ground < 0.12 or steer().dot(wall_n) > -0.5:
 		return
-	var long_hold = held_for > 0.1 and let_go < 0.07
-	if fresh > 0.09 and not long_hold:
+	var long_hold = held_for > 0.1 and let_go < (0.12 if Set.easy else 0.07)
+	if fresh > (0.14 if Set.easy else 0.09) and not long_hold:
 		return
 	if not good_wall():
 		return
@@ -657,6 +671,8 @@ func draw_me(dt):
 		row = "squash" if squash > 0.3 else "hot"
 	if lunge > 0.0 or diving or spinning > 0.0 or dash > 0.0 or wind > 0.0:
 		row = "hot"
+	if stuck and stuck_t < 0.13:
+		row = "glint"
 	pic.animation = row
 	pic.frame = way
 	if not spin_tw or not spin_tw.is_running():
@@ -664,6 +680,8 @@ func draw_me(dt):
 	pic.lean = flip
 	if vel.x > 0:
 		pic.lean = -flip
+	if held_by:
+		pic.lean = sin(Time.get_ticks_msec() * 0.03) * (0.08 + mash * 0.3)
 	if Dim.flat:
 		pic.lean += clamp(-vel.x * 0.03, -0.3, 0.3)
 	elif (dash > 0.0 or lunge > 0.0) and cam:

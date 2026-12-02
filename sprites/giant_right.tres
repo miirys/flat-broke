@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=19 format=3]
+[gd_resource type="SpriteFrames" load_steps=27 format=3]
 
 [ext_resource type="Texture2D" path="res://sprites/giant_right.png" id="1"]
 
@@ -74,6 +74,34 @@ region = Rect2(450, 300, 150, 150)
 atlas = ExtResource("1")
 region = Rect2(0, 450, 150, 150)
 
+[sub_resource type="AtlasTexture" id="a19"]
+atlas = ExtResource("1")
+region = Rect2(150, 450, 150, 150)
+
+[sub_resource type="AtlasTexture" id="a20"]
+atlas = ExtResource("1")
+region = Rect2(300, 450, 150, 150)
+
+[sub_resource type="AtlasTexture" id="a21"]
+atlas = ExtResource("1")
+region = Rect2(450, 450, 150, 150)
+
+[sub_resource type="AtlasTexture" id="a22"]
+atlas = ExtResource("1")
+region = Rect2(0, 600, 150, 150)
+
+[sub_resource type="AtlasTexture" id="a23"]
+atlas = ExtResource("1")
+region = Rect2(150, 600, 150, 150)
+
+[sub_resource type="AtlasTexture" id="a24"]
+atlas = ExtResource("1")
+region = Rect2(300, 600, 150, 150)
+
+[sub_resource type="AtlasTexture" id="a25"]
+atlas = ExtResource("1")
+region = Rect2(450, 600, 150, 150)
+
 [resource]
 animations = [{
 "frames": [{
@@ -145,8 +173,42 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("a18")
+}, {
+"duration": 1.0,
+"texture": SubResource("a19")
+}, {
+"duration": 1.0,
+"texture": SubResource("a20")
+}, {
+"duration": 1.0,
+"texture": SubResource("a21")
+}],
+"loop": true,
+"name": &"hurt",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a22")
+}, {
+"duration": 1.0,
+"texture": SubResource("a23")
+}, {
+"duration": 1.0,
+"texture": SubResource("a24")
+}, {
+"duration": 1.0,
+"texture": SubResource("a25")
 }],
 "loop": false,
-"name": &"hurt",
-"speed": 8.0
+"name": &"point",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a19")
+}],
+"loop": false,
+"name": &"sill",
+"speed": 5.0
 }]

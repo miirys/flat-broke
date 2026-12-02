@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://gate.gd" id="r5"]
 [ext_resource type="PackedScene" path="res://stash.tscn" id="r6"]
 [ext_resource type="Script" path="res://rooms/arena.gd" id="r7"]
+[ext_resource type="Texture2D" path="res://sprites/tally.png" id="r8"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(1.6, 6, 9)
@@ -433,6 +434,15 @@ shape = SubResource("s1")
 
 [node name="fight" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.2, 0)
+
+[node name="tally" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, -0.45, -6.47)
+pixel_size = 0.035
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("r8")
+hframes = 9
 
 [node name="pike" parent="." instance=ExtResource("r4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -1, 0)

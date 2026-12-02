@@ -22,7 +22,7 @@ _data = {&"flash": SubResource("flash"), &"hit": SubResource("hit")}
 [node name="pike" type="Node3D" groups=["foes"]]
 script = ExtResource("script")
 title = "pike"
-full = 525
+full = 360
 girth = 0.63
 tall = 1.84
 

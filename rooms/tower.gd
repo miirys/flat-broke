@@ -31,8 +31,15 @@ func cue(n):
 			safe_flat = false
 			Dim.set_flat(false, lane)
 		"hand_wave":
+			Talk.hold()
+			# leans the bent one on the sill first
+			hand.pose("sill")
+			Snd.play("scrape", 1.4, -10.0)
+			await wait(0.8)
 			hand.pose("point")
 			Snd.play("click", 0.7)
+			await wait(0.9)
+			Talk.go()
 
 func meet():
 	ball.frozen = true
@@ -86,6 +93,8 @@ func again():
 func _on_hand_beaten():
 	ball.frozen = true
 	Snd.cut()
+	Fx.time_out(300)
+	Fx.star(hand.middle(), 4.0)
 	game.hud.boss(null)
 	game.pike = null
 	await wait(1.2)
@@ -97,3 +106,4 @@ func _on_hand_beaten():
 	game.hud.goal("through the door")
 	ball.frozen = false
 	$door.open()
+	$lamp8.show()

@@ -36,6 +36,7 @@ func meet():
 var halfway = false
 
 func again():
+	$tally.frame = mini($tally.frame + 1, $tally.hframes - 1)
 	if not started or pike.hp <= 0:
 		return
 	pike.again()
@@ -72,7 +73,7 @@ func _on_half():
 func _on_beaten():
 	ball.frozen = true
 	Snd.cut()
-	Fx.time_out(400)
+	Fx.time_out(300)
 	Fx.star(pike.middle(), 5.0)
 	await wait(1.4)
 	Snd.play("win")

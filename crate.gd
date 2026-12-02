@@ -7,6 +7,9 @@ func bonk(who, into, n):
 		Snd.play("bones", 0.7, -4.0)
 		Fx.bits(global_position, Color("a9713c"), 14, 5.0)
 		queue_free()
+	elif into > 4.0:
+		Snd.play("bones", 1.4, -12.0)
+		Fx.bits(global_position, Color("a9713c"), 3, 2.0)
 
 func _physics_process(_dt):
 	if Dim.flat:

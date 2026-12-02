@@ -161,7 +161,7 @@ func flash():
 	Snd.play("alert", 1.0, -8.0)
 
 func parry_window():
-	if not open and t >= wind - 0.28:
+	if not open and t >= wind - (0.4 if Set.easy else 0.28):
 		open = true
 		flash()
 
