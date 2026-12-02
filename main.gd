@@ -17,7 +17,17 @@ const SOON = [
 	preload("res://wick.tscn"), preload("res://ceiling.tscn"), preload("res://zap.tscn"),
 	preload("res://fx/slash.tscn"), preload("res://fx/star.tscn"), preload("res://fx/ring.tscn"),
 	preload("res://fx/bits.tscn"), preload("res://fx/number.tscn"),
+	preload("res://fx/boss_mark.tscn"), preload("res://fx/boss_shot.tscn"), preload("res://fx/boss_wave.tscn"),
+	preload("res://fx/giant_hat.tscn"),
 ]
+
+const TUNES = ["calm", "halls", "tower", "march", "pike2", "pike3", "rest", "out"]
+const SAVE = "user://save.cfg"
+
+# keeps the rooms loaded so going through a door doesnt load anything
+static var scenes = {}
+static var songs = []
+static var warmed = false
 
 @onready var ball = $boing
 @onready var cam = $cam
@@ -38,6 +48,7 @@ var last_at = Vector3.ZERO
 var stopped = {}
 var fade
 var moving = false
+var can_skip = OS.is_debug_build() or "skips" in OS.get_cmdline_user_args()
 
 func _ready():
 	process_mode = PROCESS_MODE_ALWAYS
@@ -59,23 +70,71 @@ func _ready():
 	hud.fade(0.0, 1.4)
 
 # draw everything once so nothing hitches the first time you hit something
+# webgl makes each shader the first time it gets drawn and the game freezes. so do it all here
+# a bit each frame tho or chrome thinks the page died
 func warm():
-	var old = []
-	for s in SOON:
-		var o = s.instantiate()
-		o.process_mode = PROCESS_MODE_DISABLED
-		if o.is_in_group("foes"):
-			o.remove_from_group("foes")
-		room.add_child(o)
-		o.global_position = cam.global_position - cam.global_basis.z * 8.0 + cam.global_basis.x * (old.size() - 5)
-		old.append(o)
+	if warmed:
+		return
+	room.hide()
+	await get_tree().process_frame
 	Dim.show_k(0.02)
-	await get_tree().create_timer(0.5).timeout
-	for o in old:
-		if is_instance_valid(o):
-			o.queue_free()
+	# the helmet and rimmy have bits that only show up later (trail, faces) so they go too
+	for s in SOON + [load("res://boing.tscn"), load("res://rimmy.tscn")]:
+		await draw_once(s)
+	for i in ROOMS.size():
+		var path = "res://rooms/%s.tscn" % ROOMS[i]
+		if not scenes.has(path):
+			ResourceLoader.load_threaded_request(path)
+			while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				await get_tree().process_frame
+			var got = ResourceLoader.load_threaded_get(path)
+			if got == null:
+				got = load(path)
+			scenes[path] = got
+		await draw_once(scenes[path])
+	# Snd loads these when they play, holding them here means its already loaded by then
+	for t in TUNES:
+		songs.append(load("res://music/%s.ogg" % t))
+		await get_tree().process_frame
 	if not Dim.flat:
 		Dim.show_k(0.0)
+	room.show()
+	warmed = true
+	await get_tree().process_frame
+
+# shrinks a copy down in front of the camera and turns everything in it on
+# a few things a frame. the loading screen is over all of it
+func draw_once(scene):
+	var r = scene.instantiate()
+	r.process_mode = PROCESS_MODE_DISABLED
+	add_child(r)
+	for g in r.get_groups():
+		r.remove_from_group(g)
+	r.scale = Vector3.ONE * 0.02
+	r.global_position = cam.global_position - cam.global_basis.z * 6.0
+	r.reset_physics_interpolation()
+	var bits = []
+	for n in [r] + r.find_children("*", "Node3D", true, false):
+		n.show()
+		if n != r:
+			n.top_level = false
+		if n is CPUParticles3D:
+			n.one_shot = false
+			n.process_mode = PROCESS_MODE_ALWAYS
+			n.emitting = true
+		if n is VisualInstance3D:
+			n.hide()
+			bits.append(n)
+	for i in bits.size():
+		if is_instance_valid(bits[i]):
+			bits[i].show()
+		if i % 4 == 3:
+			await get_tree().process_frame
+	# two so its for sure been drawn
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(r):
+		r.queue_free()
 
 func load_room(n):
 	at = n
@@ -90,7 +149,10 @@ func load_room(n):
 	rimmy.feel("")
 	rimmy.saying += 1
 	rimmy.bubble.hide()
-	room = load("res://rooms/%s.tscn" % ROOMS[n]).instantiate()
+	var path = "res://rooms/%s.tscn" % ROOMS[n]
+	if not scenes.has(path):
+		scenes[path] = load(path)
+	room = scenes[path].instantiate()
 	room.game = self
 	room.ball = ball
 	room.cam = cam
@@ -123,6 +185,20 @@ func load_room(n):
 	ball.frozen = not playing or room.hold_player
 	if playing:
 		Snd.music(room.tune)
+		if n > 0:
+			save()
+
+# only at doors. dying or quitting mid room puts you back at the door
+func save():
+	var f = ConfigFile.new()
+	f.set_value("run", "room", ROOMS[at])
+	f.set_value("run", "mana", mana)
+	f.set_value("run", "deaths", $return_by_death.deaths)
+	f.set_value("run", "clock", clock)
+	f.save(SAVE)
+
+func wipe():
+	DirAccess.remove_absolute(SAVE)
 
 func beat(n):
 	if BEATS.has(n):
@@ -155,7 +231,7 @@ func next():
 	moving = false
 
 func _input(e):
-	if playing and e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F9 or e.physical_keycode == KEY_F9):
+	if playing and can_skip and e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F9 or e.physical_keycode == KEY_F9):
 		get_viewport().set_input_as_handled()
 		skip.call_deferred()
 
@@ -176,7 +252,26 @@ func skip():
 func begin():
 	playing = true
 	hud.menu.hide_title()
-	room.begin()
+	var f = ConfigFile.new()
+	var n = -1
+	if f.load(SAVE) == OK:
+		n = ROOMS.find(f.get_value("run", "room", ""))
+	# 0 is never saved, the drop is a new game
+	if n <= 0:
+		room.begin()
+		return
+	mana = f.get_value("run", "mana", mana)
+	$return_by_death.deaths = f.get_value("run", "deaths", 0)
+	clock = f.get_value("run", "clock", 0.0)
+	# he turns up in the landing, landing hides him again itself
+	rimmy.show()
+	await hud.fade(1.0, 0.0).finished
+	load_room(n)
+	fade = hud.fade(0.0, 0.8)
+
+func fresh():
+	wipe()
+	begin()
 
 func _process(dt):
 	if playing and not get_tree().paused:
@@ -246,4 +341,5 @@ func stop_foes():
 
 func the_end():
 	playing = false
+	wipe()
 	$end.start(clock, $return_by_death.deaths, mana)

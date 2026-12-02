@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://ui/frame.png" id="frame"]
 [ext_resource type="Theme" path="res://ui/stone.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://ui/corners.tscn" id="corners"]
-[ext_resource type="Texture2D" path="res://ui/talk_key.png" id="key"]
+[ext_resource type="PackedScene" path="res://ui/keycap.tscn" id="key"]
 [ext_resource type="Texture2D" path="res://ui/fracture.png" id="fracture"]
 [ext_resource type="Texture2D" path="res://ui/wet.png" id="wet"]
 [ext_resource type="Texture2D" path="res://ui/frost.png" id="frost"]
@@ -398,11 +398,9 @@ offset_bottom = 154
 mouse_filter = 2
 script = ExtResource("letters")
 
-[node name="Next" type="Sprite2D" parent="Ui/Line"]
+[node name="Next" parent="Ui/Line" instance=ExtResource("key")]
 position = Vector2(836, 118)
 scale = Vector2(2, 2)
-texture = ExtResource("key")
-hframes = 2
 visible = false
 
 [node name="Choices" type="VBoxContainer" parent="Ui/Line"]

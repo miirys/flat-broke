@@ -45,7 +45,7 @@ func give_way():
 	while Talk.open:
 		await get_tree().process_frame
 	ball.frozen = false
-	game.hud.hint("wasd", 3.0)
+	game.hud.hint("(move)", 3.0)
 	var tired = get_tree().create_timer(10.0, false)
 	while rocking < 1.5 and tired.time_left > 0.0:
 		await get_tree().process_frame
@@ -78,7 +78,7 @@ func _physics_process(dt):
 
 func _on_chain():
 	Snd.play("chain", 0.7)
-	game.hud.hint("wasd", 3.0)
+	game.hud.hint("(move)", 3.0)
 
 func _on_hand():
 	$hand.reach()

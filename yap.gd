@@ -182,6 +182,8 @@ func card(line):
 	card_text.modulate.a = 1.0
 	card_text.show()
 	card_text.show_page(0)
+	if Set.instant:
+		card_text.finish()
 	card_t = 1.4 + line.length() * 0.02
 	reading = true
 	await more
@@ -248,7 +250,7 @@ func show_hint(line, top = false):
 	hint.anchor_top = 0.0 if top else 1.0
 	hint.anchor_bottom = hint.anchor_top
 	hint.offset_top = 125.0 if top else -158.0
-	hint_text.text = line.replace("(name)", player())
+	hint_text.text = Set.fill(line).replace("(name)", player())
 	hint.offset_bottom = hint.offset_top + hint_text.get_minimum_size().y + 32.0
 	hint_t = 8.0
 
@@ -339,12 +341,14 @@ func clear_border():
 
 func read(line):
 	show_box()
-	words.put(line.replace("(name)", player().replace("[", "[[i][/i]")))
+	words.put(Set.fill(line).replace("(name)", player().replace("[", "[[i][/i]")))
 	voiced = 0
 	var me = run
 	for i in words.pages.size():
 		clear_border()
 		words.show_page(i)
+		if Set.instant:
+			words.finish()
 		ready_at = -1.0
 		tap_at = -1.0
 		reading = true
@@ -421,7 +425,9 @@ func pick(opts):
 	for i in opts.size():
 		var parts = opts[i].substr(2).rsplit(" > ", true, 1)
 		var row = CHOICE.instantiate()
-		row.text = parts[0].replace("(name)", player())
+		row.text = Set.fill(parts[0]).replace("(name)", player())
+		if Set.big_text:
+			row.add_theme_font_size_override("font_size", 29)
 		choices.add_child(row)
 		rows.append({"row": row, "jump": parts[1]})
 		row.mouse_entered.connect(select.bind(i))

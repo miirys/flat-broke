@@ -3,5 +3,5 @@
 @cue ledger_open
 helmet ok: rimmy his book
 rimmy ok: its... empty?
-helmet ok: so everything he wrote off
-rimmy ok: gets [wave]un[/wave] written off!!
+@cue frame_drop
+rimmy ok: did everything just get [wave]un[/wave] written off

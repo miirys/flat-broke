@@ -5,6 +5,7 @@ signal resume
 signal restart_room
 signal to_title
 signal got_up
+signal new_game
 
 const PAPER = Color("e8dcc8")
 const AMBER = Color("ffd18a")
@@ -23,6 +24,8 @@ var ember = 1.0
 var paused_here = false
 var bound = null
 var can_restart = true
+var back_to = "title"
+var waiting = null
 
 @onready var ui = $Ui
 @onready var stage = $Ui/Stage
@@ -35,7 +38,7 @@ var settings = Set
 func _ready():
 	ui.resized.connect(place)
 	title_ui.get_node("quit").visible = not OS.has_feature("web")
-	for branch in [title_ui, panel.get_node("pause"), panel.get_node("settings"), panel.get_node("controls"), panel.get_node("credits"), panel.get_node("death")]:
+	for branch in [title_ui, panel.get_node("pause"), panel.get_node("settings"), panel.get_node("access"), panel.get_node("controls"), panel.get_node("credits"), panel.get_node("death")]:
 		for b in branch.get_children():
 			if not b is Button:
 				continue
@@ -57,7 +60,16 @@ func _ready():
 				value.button_up.connect(release)
 			if value:
 				value.mouse_entered.connect(hover.bind(b))
+	settings.changed.connect(func(k):
+		if k == "keys":
+			show_keys())
+	show_keys()
 	place()
+
+func show_keys():
+	for b in panel.get_node("controls").get_children():
+		if b.has_meta("bind"):
+			b.get_node("Readout").text = settings.key_name(b.get_meta("bind"))
 
 func place():
 	var fit = minf(ui.size.x / 1280.0, ui.size.y / 720.0)
@@ -71,7 +83,17 @@ func title():
 	thaw()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	shaft.park()
+	stack()
 	show_page("title")
+
+# new game only shows up once theres a save. shove the rest up so theres no hole
+func stack():
+	title_ui.get_node("new_game").visible = FileAccess.file_exists("user://save.cfg")
+	var y = 363
+	for b in title_ui.get_children():
+		if b is Button and b.visible:
+			b.position.y = y
+			y += 54
 
 func hide_title():
 	close()
@@ -149,7 +171,9 @@ func show_page(which):
 	panel.visible = not on_title
 	$Ui/Shade.visible = not on_title
 	ui.show()
-	for p in ["pause", "settings", "controls", "credits", "death"]:
+	waiting = null
+	show_keys()
+	for p in ["pause", "settings", "access", "controls", "credits", "death"]:
 		panel.get_node(p).visible = page == p
 	panel.get_node("pause/Row1").disabled = not can_restart
 	rows.clear()
@@ -253,6 +277,10 @@ func activate(b):
 			hide_title()
 			capture()
 			start.emit()
+		"new_game":
+			hide_title()
+			capture()
+			new_game.emit()
 		"resume":
 			close()
 			capture()
@@ -264,9 +292,15 @@ func activate(b):
 		"to_title":
 			title()
 			to_title.emit()
-		"settings", "controls", "credits":
+		"settings", "access", "controls", "credits":
 			Snd.play("window")
+			back_to = page if page == "settings" else home
 			show_page(b.get_meta("action"))
+		"bind":
+			waiting = b
+			b.get_node("Readout").text = "press a key"
+		"reset_keys":
+			settings.reset_keys()
 		"back":
 			back()
 		"get_up":
@@ -288,9 +322,12 @@ func back():
 	match page:
 		"pause":
 			activate(rows[0])
-		"settings", "controls", "credits":
+		"settings":
 			Snd.play("next")
 			show_page(home)
+		"access", "controls", "credits":
+			Snd.play("next")
+			show_page(back_to)
 
 func _input(e):
 	var key = 0
@@ -303,6 +340,20 @@ func _input(e):
 		return
 	if $Loading.visible:
 		get_viewport().set_input_as_handled()
+		return
+	if waiting:
+		if (e is InputEventKey and e.pressed and not e.echo) or (e is InputEventMouseButton and e.pressed):
+			get_viewport().set_input_as_handled()
+			var code = 0
+			if e is InputEventKey:
+				code = e.physical_keycode if e.physical_keycode != 0 else e.keycode
+			if code != 0 and code != KEY_ESCAPE:
+				settings.bind(waiting.get_meta("bind"), code)
+				Snd.play("pick")
+			else:
+				Snd.play("next")
+			waiting = null
+			show_keys()
 		return
 	if page == "title" and e is InputEventMouse:
 		var at = stage.get_global_transform().affine_inverse() * e.position

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://ui/stone.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://ui/talk_key.png" id="key"]
+[ext_resource type="PackedScene" path="res://ui/keycap.tscn" id="key"]
 
 [node name="Choice" type="Button"]
 custom_minimum_size = Vector2(0, 47)
@@ -14,8 +14,9 @@ theme_override_font_sizes/font_size = 24
 text_overrun_behavior = 3
 texture_filter = 1
 
-[node name="Key" type="TextureRect" parent="."]
+[node name="Key" type="Control" parent="."]
 visible = false
+layout_mode = 1
 anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
@@ -27,7 +28,8 @@ offset_bottom = 14.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-texture_filter = 1
-texture = ExtResource("key")
-expand_mode = 1
-stretch_mode = 5
+
+[node name="Cap" parent="Key" instance=ExtResource("key")]
+position = Vector2(28, 14)
+scale = Vector2(2, 2)
+right = true

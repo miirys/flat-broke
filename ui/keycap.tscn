@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/keycap.gd" id="script"]
+[ext_resource type="Texture2D" path="res://ui/talk_key.png" id="key"]
+[ext_resource type="FontFile" path="res://fonts/keys.png" id="font"]
+
+[node name="Keycap" type="Node2D"]
+texture_filter = 1
+script = ExtResource("script")
+
+[node name="Cap" type="NinePatchRect" parent="."]
+offset_left = -6.0
+offset_top = -7.0
+offset_right = 7.0
+offset_bottom = 7.0
+mouse_filter = 2
+texture = ExtResource("key")
+region_rect = Rect2(0, 0, 13, 14)
+patch_margin_left = 1
+patch_margin_right = 2
+
+[node name="Letter" type="Label" parent="."]
+offset_left = -1.0
+offset_top = -4.0
+offset_right = 3.0
+offset_bottom = 2.0
+mouse_filter = 2
+text = "F"
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 6
+theme_override_colors/font_color = Color(0.1412, 0.1255, 0.2745, 1)

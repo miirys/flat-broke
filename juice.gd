@@ -28,6 +28,8 @@ func put(scene, at):
 	return n
 
 func star(at, size = 2.0):
+	if Set.reduce_motion:
+		size *= 0.6
 	put(STAR, at).start(size)
 
 func ring(at, color, size):
@@ -51,4 +53,4 @@ func number(at, text, color = Color.WHITE, size = 1.0):
 	n.scale = Vector3.ONE * size
 
 func red():
-	$anim.play("hurt")
+	$anim.play("hurt_soft" if Set.reduce_motion else "hurt")

@@ -3,6 +3,8 @@ extends Node
 var bank = {}
 var voices = []
 var next = 0
+var mouths = []
+var said = 0
 var tunes = {}
 var now = ""
 var quiet = false
@@ -18,6 +20,11 @@ func _ready():
 		p.bus = "Sfx"
 		add_child(p)
 		voices.append(p)
+	for i in 3:
+		var p = AudioStreamPlayer.new()
+		p.bus = "Voices"
+		add_child(p)
+		mouths.append(p)
 
 func play(n, pitch = 1.0, db = 0.0):
 	var stream = bank[n]
@@ -32,9 +39,21 @@ func play(n, pitch = 1.0, db = 0.0):
 
 func blip(who):
 	var n = "blip_" + who
-	if not bank.has(n):
+	var pitch = randf_range(0.94, 1.06)
+	if who == "auditor":
+		# flat and low, no wobble. hes a form not a guy
+		n = "blip_sys"
+		pitch = 0.72
+	elif not bank.has(n):
 		n = "blip_you"
-	play(n, randf_range(0.94, 1.06), -7.0)
+	if quiet:
+		return
+	var p = mouths[said]
+	said = (said + 1) % mouths.size()
+	p.stream = bank[n]
+	p.pitch_scale = pitch
+	p.volume_db = -12.0
+	p.play()
 
 func music(n, fade = 1.2):
 	if n == now:
@@ -49,6 +68,8 @@ func music(n, fade = 1.2):
 		p.stream = load("res://music/%s.ogg" % n)
 		p.stream.loop = true
 		p.bus = "Music"
+		# web decodes the whole song first otherwise. calm froze for like 7 sec
+		p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		add_child(p)
 		tunes[n] = p
 	var p = tunes[n]

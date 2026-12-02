@@ -25,6 +25,8 @@ var paper = PAPER
 func put(words):
 	pages.clear()
 	var tokens = read_tags(words)
+	var line_h = 40 if Set.big_text else 35
+	var top = 31 if Set.big_text else 29
 	var page = []
 	var x = 0.0
 	var row = 0
@@ -55,7 +57,7 @@ func put(words):
 			pages.append(page)
 			page = []
 			row = 0
-		g.at = Vector2(roundf(x), 29 + row * 35)
+		g.at = Vector2(roundf(x), top + row * line_h)
 		page.append(g)
 		x += g.w
 		i += 1
@@ -87,6 +89,8 @@ func read_tags(words):
 					continue
 		var c = words[i]
 		var px = 36 if "big" in tags else 21 if "small" in tags else 28
+		if Set.big_text:
+			px = roundi(px * 1.2)
 		var width = FONT.get_char_size(c.unicode_at(0), px).x
 		tokens.append({"c": c, "tags": tags.duplicate(), "px": px, "w": width, "born": -1.0})
 		i += 1

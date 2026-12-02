@@ -31,6 +31,7 @@ func set_flat(on, at_lane = 0.0, secs = 0.8):
 		tear(0.0)
 		return
 	Snd.play("flat" if on else "deep", 1.0, -2.0)
+	Snd.play("fold", 1.0, -6.0)
 	t = create_tween().set_ignore_time_scale()
 	t.tween_method(show_k, k, to, secs).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN_OUT)
 	t.parallel().tween_method(tear, 0.0, 1.0, secs * 0.45)

@@ -15,8 +15,8 @@ auditor ok: Please put the cell down. I'll be taking the helmet as well. It was 
 ? put the cell down > down
 ? no > fight
 # down
-auditor ok: Thank you.
-helmet ok: ...actually no
+auditor ok: Thank you. And the helmet, please.
+helmet ok: oh. ok no
 # fight
 auditor ok: Very well.
 hint: hit his stamps back at him. stay off the floor when he takes it

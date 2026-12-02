@@ -85,6 +85,8 @@ func cue(n):
 			anim.play("lift")
 		"giant_brace":
 			anim.play("brace")
+		"frame_drop":
+			Snd.play("clang", 0.62, -14.0)
 		"floor_taken":
 			rumble(0.8, 0.3)
 		"brim_drop":

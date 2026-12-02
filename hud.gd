@@ -27,12 +27,11 @@ func start(g):
 	cam = g.cam
 	menu.bound = game
 	menu.start.connect(game.begin)
+	menu.new_game.connect(game.fresh)
 	menu.restart_room.connect(restart)
 	menu.to_title.connect(to_title)
 	loading = true
-	loader.show()
-	if not Set.reduce_motion:
-		loader.get_node("Hop").play("hop")
+	loader.start(Set.reduce_motion)
 	menu.title()
 
 func restart():
@@ -58,7 +57,7 @@ func goal(s):
 		$quest.modulate.a = 1.0
 
 func hint(s, secs = 5.0):
-	tip.get_node("Text").text = s
+	tip.get_node("Text").text = Set.fill(s)
 	hint_t = secs
 	if not Set.reduce_motion:
 		$Notice.stop()

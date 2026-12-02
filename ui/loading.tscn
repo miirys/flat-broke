@@ -1,49 +1,76 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/loading.gd" id="script"]
-[ext_resource type="Theme" path="res://ui/stone.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://ui/logo_lit.png" id="logo"]
-[ext_resource type="Texture2D" path="res://ui/helmet.png" id="helmet"]
-[ext_resource type="Texture2D" path="res://ui/shadow.png" id="shadow"]
+[ext_resource type="FontVariation" path="res://fonts/pixel_ui.tres" id="font"]
+[ext_resource type="SpriteFrames" path="res://sprites/hat.tres" id="hat"]
+
+[sub_resource type="CanvasItemMaterial" id="Unlit"]
+light_mode = 1
 
 [sub_resource type="Animation" id="hop"]
 resource_name = "hop"
-length = 0.9
+length = 1.2
 loop_mode = 1
+step = 0.1
 tracks/0/type = "value"
-tracks/0/path = NodePath("Sheet/Page/Helm:position")
-tracks/0/interp = 1
+tracks/0/path = NodePath("Sheet/Corner/Spot/Helm:animation")
+tracks/0/interp = 0
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.08, 0.38, 0.7, 0.9),
-"transitions": PackedFloat32Array(1, 0.5, 2, 1, 1),
-"update": 0,
-"values": [Vector2(8, 278), Vector2(8, 272), Vector2(8, 238), Vector2(8, 278), Vector2(8, 278)]
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.4, 0.6, 0.7, 0.8, 0.9, 1, 1.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [&"squash", &"hot", &"a", &"b", &"c", &"squash", &"a", &"b", &"c", &"b"]
 }
 tracks/1/type = "value"
-tracks/1/path = NodePath("Sheet/Page/Helm:scale")
-tracks/1/interp = 1
+tracks/1/path = NodePath("Sheet/Corner/Spot/Helm:position")
+tracks/1/interp = 0
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.07, 0.16, 0.66, 0.77, 0.9),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
-"update": 0,
-"values": [Vector2(1.15, 0.8), Vector2(0.92, 1.1), Vector2(1, 1), Vector2(0.96, 1.05), Vector2(1.15, 0.8), Vector2(1.15, 0.8)]
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(0, 0), Vector2(0, -6), Vector2(0, -11), Vector2(0, -14), Vector2(0, -14), Vector2(0, -11), Vector2(0, -6), Vector2(0, 0)]
 }
-tracks/2/type = "value"
-tracks/2/path = NodePath("Sheet/Page/Shadow:scale")
-tracks/2/interp = 1
-tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.38, 0.7, 0.9),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+
+[sub_resource type="Animation" id="still"]
+resource_name = "still"
+length = 0.1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sheet/Corner/Spot/Helm:animation")
+tracks/0/interp = 0
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [&"a"]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Sheet/Corner/Spot/Helm:position")
+tracks/1/interp = 0
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="out"]
+resource_name = "out"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sheet:modulate")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector2(1.1, 1.1), Vector2(0.6, 0.6), Vector2(1.1, 1.1), Vector2(1.1, 1.1)]
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
 }
 
 [sub_resource type="AnimationLibrary" id="Anims"]
-_data = {&"hop": SubResource("hop")}
+_data = {&"hop": SubResource("hop"), &"still": SubResource("still")}
 
-[sub_resource type="AtlasTexture" id="helm"]
-atlas = ExtResource("helmet")
-region = Rect2(0, 0, 44, 44)
+[sub_resource type="AnimationLibrary" id="FadeAnims"]
+_data = {&"out": SubResource("out")}
 
 [node name="Loading" type="CanvasLayer"]
 layer = 31
@@ -51,55 +78,45 @@ process_mode = 3
 script = ExtResource("script")
 
 [node name="Sheet" type="Control" parent="."]
-mouse_filter = 2
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource("theme")
+mouse_filter = 2
 texture_filter = 1
 
 [node name="Black" type="ColorRect" parent="Sheet"]
-mouse_filter = 2
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.0275, 0.0235, 0.051, 1)
-
-[node name="Page" type="Control" parent="Sheet"]
-offset_left = 74
-offset_right = 686
-offset_bottom = 310
 mouse_filter = 2
-anchor_top = 0.22
-anchor_bottom = 0.22
+material = SubResource("Unlit")
+color = Color(0.0196, 0.0118, 0.0588, 1)
 
-[node name="Name" type="TextureRect" parent="Sheet/Page"]
-texture_filter = 1
-offset_right = 500.0
-offset_bottom = 224.0
-mouse_filter = 2
-texture = ExtResource("logo")
-expand_mode = 1
+[node name="Corner" type="Node2D" parent="Sheet"]
 
-[node name="Shadow" type="TextureRect" parent="Sheet/Page"]
-texture_filter = 1
-offset_left = 16.0
-offset_top = 358.0
-offset_right = 88.0
-offset_bottom = 374.0
-pivot_offset = Vector2(36, 8)
+[node name="Word" type="Label" parent="Sheet/Corner"]
+offset_right = 300.0
+offset_bottom = 30.0
 mouse_filter = 2
-texture = ExtResource("shadow")
-expand_mode = 1
+material = SubResource("Unlit")
+theme_override_colors/font_color = Color(0.9098, 0.8627, 0.7843, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 22
+text = "loading"
+horizontal_alignment = 2
 
-[node name="Helm" type="TextureRect" parent="Sheet/Page"]
-texture_filter = 1
-offset_left = 8.0
-offset_top = 278.0
-offset_right = 96.0
-offset_bottom = 366.0
-pivot_offset = Vector2(44, 88)
-mouse_filter = 2
-texture = SubResource("helm")
-expand_mode = 1
+[node name="Spot" type="Node2D" parent="Sheet/Corner"]
+
+[node name="Helm" type="AnimatedSprite2D" parent="Sheet/Corner/Spot"]
+material = SubResource("Unlit")
+sprite_frames = ExtResource("hat")
+animation = &"a"
+centered = false
 
 [node name="Hop" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("Anims")}
+
+[node name="Fade" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("FadeAnims")}

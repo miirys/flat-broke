@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://ui/flame.tscn" id="fire"]
 [ext_resource type="Texture2D" path="res://ui/cell_under.png" id="glass"]
 [ext_resource type="Texture2D" path="res://ui/cell_full.png" id="juice"]
-[ext_resource type="Texture2D" path="res://ui/talk_key.png" id="key"]
+[ext_resource type="PackedScene" path="res://ui/keycap.tscn" id="key"]
 [ext_resource type="FontFile" path="res://fonts/PixelifySans-Medium.ttf" id="pixel"]
 [ext_resource type="Texture2D" path="res://ui/plate.png" id="plate"]
 [sub_resource type="Animation" id="notice"]
@@ -312,11 +312,10 @@ theme_override_colors/font_color = Color(0.8157, 0.7608, 0.7608, 1.0)
 visible = false
 texture_filter = 1
 
-[node name="Key" type="Sprite2D" parent="tag"]
-position = Vector2(-36, 0)
+[node name="Key" parent="tag" instance=ExtResource("key")]
+position = Vector2(-23, 0)
 scale = Vector2(2, 2)
-texture = ExtResource("key")
-hframes = 2
+right = true
 
 [node name="Word" type="Label" parent="tag"]
 offset_left = -16
