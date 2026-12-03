@@ -10,8 +10,8 @@ const PAPER = Color("f4ebdf")
 const BLUE = Color("36a9ee")
 const ICE = Color("7fd4ff")
 const RED = Color("ef8f8f")
-const DEEP = Color("15519e")
 const HANG = 0.32
+const DRIP = preload("res://fx/drip.png")
 
 var pages = []
 var glyphs = []
@@ -164,9 +164,9 @@ func tick(dt, speed, still):
 			if "cold" in g.tags:
 				wait += 0.03
 			feel(shown - 1)
-			if "drip" in g.tags and voice and not reduce and shown % 3 == 0 and drops.size() < 3:
-				var p = roundi(g.px / 14.0)
-				var top = g.at.y + 1
+			var top = g.at.y + 1
+			var p = maxi(1, roundi(g.px / 14.0))
+			if "drip" in g.tags and voice and not reduce and shown % 3 == 0 and drops.size() < 3 and top + 12 * p < size.y - 8:
 				var floor_y = size.y - 8
 				var land = HANG + sqrt(maxf(0.0, floor_y - top - 6 * p) / 300.0)
 				drops.append({"x": roundf(g.at.x + g.w * 0.5), "y": top, "p": p, "t": 0.0, "land": land})
@@ -175,8 +175,9 @@ func tick(dt, speed, still):
 	redraw = redraw or not drops.is_empty()
 	for drop in drops:
 		drop.t += dt
-	while not drops.is_empty() and drops[0].t > drops[0].land + 0.42:
-		drops.pop_front()
+	for i in range(drops.size() - 1, -1, -1):
+		if drops[i].t > drops[i].land + 0.42:
+			drops.remove_at(i)
 	if redraw or before != shown or (not reduce and (animated or clock - dt < settle)):
 		queue_redraw()
 
@@ -239,46 +240,17 @@ func _draw():
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 	for drop in drops:
 		var p = drop.p
-		var floor_y = size.y - 8
 		var t = drop.t
+		var frame = 0
+		var y = drop.y
 		if t < HANG:
-			var h = t / HANG
-			if h < 0.3:
-				blob(drop.x, drop.y, [".bbb.", "..d.."], p)
-			elif h < 0.65:
-				blob(drop.x, drop.y, ["..b..", ".bbb.", ".ibd.", "..d.."], p)
-			else:
-				blob(drop.x, drop.y, ["..b..", "..b..", ".bbb.", "bibbd", "bbbdd", ".ddd."], p)
+			frame = 0 if t < HANG * 0.3 else 1 if t < HANG * 0.65 else 2
 		elif t < drop.land:
 			var f = t - HANG
-			var bottom = roundf(drop.y + 6 * p + 300.0 * f * f)
-			if f < 0.07:
-				blob(drop.x, bottom - 5 * p, ["..b..", ".bbb.", "bibbd", "bibdd", ".ddd."], p)
-			else:
-				blob(drop.x, bottom - 6 * p, ["..b..", "..b..", ".bbb.", "bibbd", "bibdd", ".ddd."], p)
+			frame = 3 if f < 0.07 else 4
+			y = roundf(drop.y + 300.0 * f * f)
 		else:
 			var s = t - drop.land
-			if s < 0.06:
-				blob(drop.x, floor_y - 3 * p, ["...b...", ".bbibd.", "bbbbbdd"], p)
-			elif s < 0.13:
-				blob(drop.x, floor_y - 3 * p, ["b.....d", ".......", ".bbbbd."], p)
-			elif s < 0.21:
-				blob(drop.x, floor_y - 2 * p, ["i.......d", "..bbbbd.."], p)
-			elif s < 0.32:
-				blob(drop.x, floor_y - p, ["d..bbd..d"], p)
-			elif s < 0.42:
-				blob(drop.x, floor_y - p, ["..dbd.."], p)
-
-func blob(x, y, rows, p):
-	var left = roundf(x - rows[0].length() * p * 0.5)
-	for r in rows.size():
-		for c in rows[r].length():
-			var ch = rows[r][c]
-			if ch == ".":
-				continue
-			var col = BLUE
-			if ch == "i":
-				col = ICE
-			elif ch == "d":
-				col = DEEP
-			draw_rect(Rect2(left + c * p, y + r * p, p, p), col)
+			frame = 5 if s < 0.06 else 6 if s < 0.13 else 7 if s < 0.21 else 8 if s < 0.32 else 9
+			y = size.y - 8 - 6 * p
+		draw_texture_rect_region(DRIP, Rect2(roundf(drop.x - 4.5 * p), y, 9 * p, 6 * p), Rect2(frame * 9, 0, 9, 6))

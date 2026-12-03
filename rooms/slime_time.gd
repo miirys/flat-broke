@@ -33,19 +33,25 @@ func start():
 	cam.shot = $look
 	await wait(1.2)
 	$anim.play("door_open")
-	await wait(0.3)
+	await wait(0.45)
 	rimmy.show()
 	rimmy.land()
-	rimmy.pace = 3.0
-	await hop_to(rimmy, Vector3(26.25, 0, -1.6))
+	rimmy.careful = true
+	rimmy.pace = 2.8
+	# has to be well out of the door swing or it shuts thru him
+	await hop_to(rimmy, Vector3(26.5, 0, -0.6))
+	while rimmy.hop > 0.0:
+		await get_tree().process_frame
+	await wait(0.35)
 	$anim.play("door_shut")
-	rimmy.pace = 4.5
+	await wait(0.3)
+	rimmy.pace = 3.6
 	rimmy.aim = Vector3(ball.global_position.x + 3.5, 0, lane)
-	await wait(0.6)
+	await wait(0.45)
 	cam.shot = null
 	while cam.shot_k > 0.0:
 		await get_tree().process_frame
-	rimmy.global_position.x = minf(rimmy.global_position.x, ball.global_position.x + 12.0)
+	rimmy.global_position.x = minf(rimmy.global_position.x, ball.global_position.x + 11.0)
 	rimmy.land()
 	Dim.set_flat(true, lane, 0.9)
 	meet(rimmy)
@@ -91,13 +97,13 @@ func meet(rimmy):
 	t.kill()
 	t = create_tween().set_ignore_time_scale()
 	t.tween_method(focus, focus_k, 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	await t.finished
-	stop_slow()
+	t.tween_callback(stop_slow)
 	await go_at(rimmy)
 	Talk.cue.connect(cue)
 	await Talk.say("landing")
 	Talk.cue.disconnect(cue)
 	rimmy.feel("")
+	rimmy.careful = false
 	rimmy.follow = true
 	ball.set_physics_process(true)
 	ball.vel = Vector3(-2, 6, 0)
@@ -122,6 +128,7 @@ func stop_slow():
 	ball.pic.shaded = true
 
 func _exit_tree():
+	game.rimmy.careful = false
 	if slow:
 		stop_slow()
 		game.get_node("sun").light_energy = sun_at
@@ -131,22 +138,46 @@ func _exit_tree():
 
 func go_at(rimmy):
 	ball.look = Vector3.RIGHT
+	ball.vel = Vector3.ZERO
 	var from = ball.global_position
 	var to = Vector3(rimmy.global_position.x - 1.2, from.y, lane)
-	ball.squash_n = Vector3.RIGHT
-	ball.squash = 0.3
-	Snd.play("scrape", 1.3, -6.0)
 	var t = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	var back = from + Vector3(-0.22, 0.04, 0)
-	t.tween_method(ball.slide_to, from, back, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	t.tween_callback(Snd.play.bind("lunge"))
-	t.tween_property(ball, "lunge", 1.0, 0.0)
-	t.tween_method(ball.slide_to, back, to, 0.16).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	if Set.reduce_motion:
+		Snd.play("lunge")
+		rimmy.feel("scared")
+		t.tween_method(ball.slide_to, from, to, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		ball.squash_n = Vector3.RIGHT
+		ball.wind = 1.0
+		Snd.play("scrape", 1.3, -6.0)
+		var back = from + Vector3(-0.4, 0.03, 0)
+		var held = back + Vector3(-0.06, 0, 0)
+		# same speed where they meet so it doesnt jerk
+		var mid = held.lerp(to, 0.2 / 0.38)
+		t.tween_method(ball.slide_to, from, back, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_method(ball.slide_to, back, held, 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		t.tween_callback(lunge_now)
+		t.tween_method(ball.slide_to, held, mid, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_callback(skid)
+		t.tween_method(ball.slide_to, mid, to, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await t.finished
-	rimmy.feel("scared")
-	Snd.play("hard", 1.4, -4.0)
-	Fx.bump(0.4)
 	ball.lunge = 0.0
+	ball.wind = 0.0
+
+func lunge_now():
+	Snd.play("lunge")
+	game.rimmy.feel("scared")
+	ball.wind = 0.0
+	ball.lunge = 1.0
+
+func skid():
+	ball.lunge = 0.0
+	ball.squash_n = Vector3.RIGHT
+	ball.squash = 0.34
+	ball.squash_v = 0.0
+	Snd.play("scrape", 1.1, -2.0)
+	Fx.bits(ball.global_position + Vector3.DOWN * 0.5, Color("6b625a"), 6, 3.0)
+	Fx.bump(0.15)
 
 func cue(n):
 	if n != "door":

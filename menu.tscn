@@ -620,9 +620,9 @@ metadata/action = "controls"
 
 [node name="Back" type="Button" parent="Ui/Stage/Panel/settings"]
 offset_left = 18
-offset_top = 516
+offset_top = 498
 offset_right = 509
-offset_bottom = 554
+offset_bottom = 536
 mouse_filter = 0
 text = "back"
 alignment = 0
@@ -856,9 +856,9 @@ material = SubResource("Unlit")
 
 [node name="Back" type="Button" parent="Ui/Stage/Panel/access"]
 offset_left = 18
-offset_top = 516
+offset_top = 498
 offset_right = 509
-offset_bottom = 554
+offset_bottom = 536
 mouse_filter = 0
 text = "back"
 alignment = 0
@@ -887,9 +887,9 @@ theme_override_colors/font_color = Color(0.902, 0.8235, 0.7059, 1.0)
 
 [node name="forward" type="Button" parent="Ui/Stage/Panel/controls"]
 offset_left = 18
-offset_top = 111
+offset_top = 109
 offset_right = 509
-offset_bottom = 151
+offset_bottom = 149
 mouse_filter = 0
 text = "move forward"
 alignment = 0
@@ -914,9 +914,9 @@ theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
 
 [node name="left" type="Button" parent="Ui/Stage/Panel/controls"]
 offset_left = 18
-offset_top = 155
+offset_top = 151
 offset_right = 509
-offset_bottom = 195
+offset_bottom = 191
 mouse_filter = 0
 text = "move left"
 alignment = 0
@@ -941,9 +941,9 @@ theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
 
 [node name="backwards" type="Button" parent="Ui/Stage/Panel/controls"]
 offset_left = 18
-offset_top = 199
+offset_top = 193
 offset_right = 509
-offset_bottom = 239
+offset_bottom = 233
 mouse_filter = 0
 text = "move back"
 alignment = 0
@@ -968,9 +968,9 @@ theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
 
 [node name="right" type="Button" parent="Ui/Stage/Panel/controls"]
 offset_left = 18
-offset_top = 243
+offset_top = 235
 offset_right = 509
-offset_bottom = 283
+offset_bottom = 275
 mouse_filter = 0
 text = "move right"
 alignment = 0
@@ -995,9 +995,9 @@ theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
 
 [node name="squash" type="Button" parent="Ui/Stage/Panel/controls"]
 offset_left = 18
-offset_top = 287
+offset_top = 277
 offset_right = 509
-offset_bottom = 327
+offset_bottom = 317
 mouse_filter = 0
 text = "jump / drop"
 alignment = 0
@@ -1022,9 +1022,9 @@ theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
 
 [node name="hit" type="Button" parent="Ui/Stage/Panel/controls"]
 offset_left = 18
-offset_top = 331
+offset_top = 319
 offset_right = 509
-offset_bottom = 371
+offset_bottom = 359
 mouse_filter = 0
 text = "hit"
 alignment = 0
@@ -1049,9 +1049,9 @@ theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
 
 [node name="spin" type="Button" parent="Ui/Stage/Panel/controls"]
 offset_left = 18
-offset_top = 375
+offset_top = 361
 offset_right = 509
-offset_bottom = 415
+offset_bottom = 401
 mouse_filter = 0
 text = "spin"
 alignment = 0
@@ -1076,9 +1076,9 @@ theme_override_colors/font_color = Color(0.8941, 0.7059, 0.5176, 1.0)
 
 [node name="reset" type="Button" parent="Ui/Stage/Panel/controls"]
 offset_left = 18
-offset_top = 419
+offset_top = 403
 offset_right = 509
-offset_bottom = 459
+offset_bottom = 443
 mouse_filter = 0
 text = "reset to default"
 alignment = 0
@@ -1089,9 +1089,9 @@ metadata/action = "reset_keys"
 
 [node name="Note" type="Label" parent="Ui/Stage/Panel/controls"]
 offset_left = 36
-offset_top = 465
+offset_top = 447
 offset_right = 511
-offset_bottom = 493
+offset_bottom = 475
 mouse_filter = 2
 text = "arrows and mouse buttons work too"
 theme_override_font_sizes/font_size = 19
@@ -1100,9 +1100,9 @@ material = SubResource("Unlit")
 
 [node name="Back" type="Button" parent="Ui/Stage/Panel/controls"]
 offset_left = 18
-offset_top = 516
+offset_top = 498
 offset_right = 509
-offset_bottom = 554
+offset_bottom = 536
 mouse_filter = 0
 text = "back"
 alignment = 0

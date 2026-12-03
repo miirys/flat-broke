@@ -94,11 +94,13 @@ func _process(dt):
 	tip.visible = on and hint_t > 0.0
 	$boss.visible = on and is_instance_valid(foe)
 	var word = ""
+	var near = null
 	if force and game.playing and not Talk.open and not menu.is_open:
 		word = "attack"
+		near = force.middle()
 	elif on and is_instance_valid(ball.target) and ball.charged:
 		word = "parry" if ball.target.open_now() else "attack"
-	point_at(word)
+	point_at(word, near)
 	if not on:
 		return
 	var last = ceili(ball.hp / 10.0) - 1
@@ -126,8 +128,12 @@ func _process(dt):
 	if $boss.visible:
 		$boss/bar.value = lerpf($boss/bar.value, float(foe.hp), minf(9.0 * dt, 1.0))
 
-func point_at(word):
+func point_at(word, near = null):
 	var p = ball.global_position + Vector3.UP * 1.45
+	if near != null:
+		# sit between the helmet and the thing, on the helmet side
+		var side = (ball.global_position - near) * Vector3(1, 0, 1)
+		p = near + side.normalized() * 0.85
 	if word != "" and cam.is_position_behind(p):
 		word = ""
 	if word == "":
@@ -140,11 +146,19 @@ func point_at(word):
 				$TagPop.play("out")
 		return
 	var at = cam.unproject_position(p)
-	var top = cam.unproject_position(ball.global_position + Vector3.UP * 0.5)
-	at.y = minf(at.y, top.y - 34.0)
-	var edge = get_viewport().get_visible_rect().grow(-40)
-	tag.position = at.clamp(edge.position, edge.end).round()
 	tag.get_node("Word").text = word
+	var edge = get_viewport().get_visible_rect().grow(-40)
+	if near != null:
+		var right = tag.get_node("Word").offset_left + tag.get_node("Word").get_minimum_size().x
+		if cam.unproject_position(near).x > at.x:
+			at.x -= right + 8.0
+		else:
+			at.x += 44.0
+		edge.end.x -= right
+	else:
+		var top = cam.unproject_position(ball.global_position + Vector3.UP * 0.5)
+		at.y = minf(at.y, top.y - 34.0)
+	tag.position = at.clamp(edge.position, edge.end).round()
 	$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.1)
 	if tag_word == "":
 		tag.show()
