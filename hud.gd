@@ -140,13 +140,11 @@ func point_at(word):
 				$TagPop.play("out")
 		return
 	var at = cam.unproject_position(p)
-	# clear the horn
 	var top = cam.unproject_position(ball.global_position + Vector3.UP * 0.5)
 	at.y = minf(at.y, top.y - 34.0)
 	var edge = get_viewport().get_visible_rect().grow(-40)
 	tag.position = at.clamp(edge.position, edge.end).round()
 	tag.get_node("Word").text = word
-	# slowmo in landing
 	$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.1)
 	if tag_word == "":
 		tag.show()

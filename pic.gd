@@ -25,7 +25,6 @@ func go(n):
 		play(n)
 
 func again(n):
-	# not all of them are drawn
 	if not sprite_frames.has_animation(n):
 		hit = 1.0
 		return

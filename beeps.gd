@@ -41,7 +41,6 @@ func blip(who):
 	var n = "blip_" + who
 	var pitch = randf_range(0.94, 1.06)
 	if who == "auditor":
-		# flat and low, no wobble. hes a form not a guy
 		n = "blip_sys"
 		pitch = 0.72
 	elif not bank.has(n):
@@ -68,7 +67,7 @@ func music(n, fade = 1.2):
 		p.stream = load("res://music/%s.ogg" % n)
 		p.stream.loop = true
 		p.bus = "Music"
-		# web decodes the whole song first otherwise. calm froze for like 7 sec
+		# web decodes the whole song first otherwise
 		p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		add_child(p)
 		tunes[n] = p

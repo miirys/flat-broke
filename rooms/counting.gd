@@ -44,31 +44,46 @@ func start():
 func warm():
 	if DisplayServer.get_name() == "headless":
 		return
+	warming = true
 	await RenderingServer.frame_pre_draw
 	var crack = $tiles/tile3/crack
 	var hand = auditor.get_node("hands/stamp_hand")
 	var seal = hand.get_node("seal")
-	hand.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	var props = [crack.get_node("top"), crack.get_node("face"), hand, seal, $ledger]
+	# top down billboards hitch the first time, do them now while its black
+	overhead(true)
+	var was = cam.shot
+	$stone/roof.rotation.x = -PI / 2
+	cam.shot = $above
+	cam.snap()
+	auditor.show()
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	var props = [crack.get_node("top"), crack.get_node("face"), hand, auditor.pic, auditor.get_node("book"), auditor.get_node("hands/free_hand"), seal, $ledger, $print]
 	var old = []
 	var rect = get_viewport().get_visible_rect().size
-	auditor.show()
 	crack.show()
 	for i in props.size():
 		var pic = props[i]
 		old.append(pic.transform)
-		pic.global_transform = Transform3D(cam.global_basis, cam.project_position(rect * Vector2(0.22 + 0.11 * i, 0.47), 3.0))
+		pic.global_transform = Transform3D(cam.global_basis, cam.project_position(rect * Vector2(0.14 + 0.09 * i, 0.47), 3.0))
 		pic.show()
 		pic.reset_physics_interpolation()
-	await RenderingServer.frame_post_draw
+	for i in 2:
+		await RenderingServer.frame_post_draw
 	for i in props.size():
 		props[i].transform = old[i]
 		props[i].reset_physics_interpolation()
+	$stone/roof.rotation.x = 0.0
+	cam.shot = was
+	cam.snap()
 	auditor.hide()
 	crack.hide()
-	hand.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	overhead(false)
+	auditor.get_node("book").hide()
 	seal.hide()
 	$ledger.hide()
+	$print.hide()
+	warming = false
 
 func cue(n):
 	match n:
@@ -114,7 +129,9 @@ func meet():
 	Snd.play("click")
 	await wait(0.28)
 	Snd.play("click", 1.15)
-	await wait(0.28)
+	await wait(0.12)
+	crease()
+	await wait(0.16)
 	if not Set.reduce_motion:
 		Snd.play("deep", 1.0, -2.0)
 		cam.shot = $fold
@@ -129,8 +146,9 @@ func meet():
 	fight(auditor)
 
 func turn(mode):
+	Snd.play("flat" if mode != 0 else "deep", 1.0, -2.0)
+	Snd.play("fold", 1.0, -6.0)
 	if not Set.reduce_motion:
-		Snd.play("flat" if mode != 0 else "deep", 1.0, -2.0)
 		if Dim.flat:
 			cam.shot = $wide
 			cam.shot_k = 0.0
@@ -211,6 +229,7 @@ func _on_auditor_beaten():
 	await wait(0.45)
 	await Talk.say("auditor_down")
 	auditor.hide()
+	$ledger/ink.visible = auditor.inked
 	if not Dim.flat:
 		await turn(1)
 	giant.again()
@@ -243,6 +262,9 @@ func _on_giant_beaten():
 		palm.collision_layer = 0
 	await Talk.say("giant_down")
 	finish()
+
+func crease():
+	$crease/anim.play("soft" if Set.reduce_motion else "fold")
 
 func rumble(pitch, shake):
 	Snd.play("rumble", pitch)

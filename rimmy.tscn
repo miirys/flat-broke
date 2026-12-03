@@ -5,7 +5,7 @@
 [ext_resource type="SpriteFrames" path="res://sprites/slime.tres" id="3"]
 [ext_resource type="FontFile" path="res://fonts/pixel.ttf" id="4"]
 
-[node name="rimmy" type="Node3D"]
+[node name="rimmy" type="Node3D" groups=["rimmy"]]
 script = ExtResource("1")
 
 [node name="pic" type="AnimatedSprite3D" parent="."]

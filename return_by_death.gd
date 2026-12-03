@@ -47,12 +47,17 @@ func go():
 	pane.material.set_shader_parameter("grey", 1.0)
 	t = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale()
 	t.tween_property(ball, "global_position", to, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(pic, "scale", Vector3(1.22, 0.11, 1.0), 0.17)
-	t.parallel().tween_property(pic, "position:y", -0.42, 0.17)
+	if not Set.reduce_motion:
+		t.parallel().tween_property(pic, "scale", Vector3(1.22, 0.11, 1.0), 0.17)
+		t.parallel().tween_property(pic, "position:y", -0.42, 0.17)
 	t.tween_interval(0.50)
 	t.tween_callback(back)
-	t.tween_property(pic, "scale", Vector3.ONE, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(pic, "position:y", 0.0, 0.26)
+	if Set.reduce_motion:
+		pic.scale = Vector3.ONE
+		pic.position.y = 0.0
+	else:
+		t.tween_property(pic, "scale", Vector3.ONE, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(pic, "position:y", 0.0, 0.26)
 	t.parallel().tween_method(grey, 1.0, 0.0, 0.34)
 	t.parallel().tween_method(duck, db - 20.0, db, 0.34)
 	await t.finished

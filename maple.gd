@@ -1,7 +1,5 @@
 extends Bones
 
-# max defence. plants the shield and you just come off it
-
 var planted = 0.0
 
 func think(dt):

@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://leftover.tscn" id="r7"]
 [ext_resource type="PackedScene" path="res://stash.tscn" id="r8"]
 [ext_resource type="Script" path="res://room.gd" id="r9"]
+[ext_resource type="Texture2D" path="res://fx/seam_chip.png" id="r10"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(2, 6, 9)
@@ -30,6 +31,13 @@ size = Vector3(1.5, 5, 5)
 
 [sub_resource type="BoxShape3D" id="s7"]
 size = Vector3(1, 3.5, 3)
+
+[sub_resource type="BoxMesh" id="m1"]
+size = Vector3(0.08, 0.08, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+shading_mode = 0
+albedo_color = Color(0.52, 0.44, 0.37, 1)
 
 [node name="clicks" type="Node3D"]
 script = ExtResource("r9")
@@ -549,6 +557,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, 0)
 cable = 0.3
 power = 3.4
 far = 7.2
+spare = true
 
 [node name="lamp5" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6.2, 1.5)
@@ -567,6 +576,74 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 4.8, 0)
 cable = 0.3
 power = 3.4
 far = 7.2
+
+[node name="chip" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, -0.26, 4.51)
+pixel_size = 0.0416667
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("r10")
+
+[node name="top" type="Sprite3D" parent="chip"]
+position = Vector3(0, 0.275, -4.26)
+rotation = Vector3(-1.5708, 0, 0)
+pixel_size = 0.0416667
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("r10")
+
+[node name="dust" type="CPUParticles3D" parent="chip" groups=["seam"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.1, 0.05)
+emitting = false
+amount = 7
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.85
+mesh = SubResource("m1")
+material_override = SubResource("m2")
+emission_shape = 3
+emission_box_extents = Vector3(0.15, 0.02, 0.02)
+direction = Vector3(0, -1, 0)
+spread = 20.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+
+[node name="chip2" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, -0.26, 2.51)
+pixel_size = 0.0416667
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("r10")
+
+[node name="top" type="Sprite3D" parent="chip2"]
+position = Vector3(0, 0.275, -2.26)
+rotation = Vector3(-1.5708, 0, 0)
+pixel_size = 0.0416667
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("r10")
+
+[node name="dust" type="CPUParticles3D" parent="chip2" groups=["seam"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.1, 0.05)
+emitting = false
+amount = 7
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.85
+mesh = SubResource("m1")
+material_override = SubResource("m2")
+emission_shape = 3
+emission_box_extents = Vector3(0.15, 0.02, 0.02)
+direction = Vector3(0, -1, 0)
+spread = 20.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+scale_amount_min = 0.6
+scale_amount_max = 1.2
 
 [node name="spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.6, 1.5, 0)

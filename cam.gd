@@ -103,7 +103,6 @@ func deep_cam(p, k, dt):
 		dir = dir.slerp(Vector3.BACK, smoothstep(0.0, 0.8, k))
 		mid = mid.lerp(Vector3(flat_at.x, flat_at.y, Dim.lane), k)
 	var at = mid + dir.normalized() * d
-	# dont leave the room
 	if box.size != Vector3.ZERO:
 		at = at.lerp(at.clamp(box.position, box.end), 1.0 - smoothstep(0.0, 0.3, k))
 	if k < 0.3 and not shot:
@@ -136,7 +135,6 @@ func lazy(dt):
 		return
 	yaw = lerp_angle(yaw, want, swing * dt * min(v.length() / 8.0, 1.0))
 
-# comes down slow or it bobs
 func see_him(at, p, dt):
 	var q = PhysicsRayQueryParameters3D.create(at, p, 1)
 	if get_world_3d().direct_space_state.intersect_ray(q):

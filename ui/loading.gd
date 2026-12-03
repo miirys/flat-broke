@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-# keep these the same as place() in shell.html or the helmet jumps when godot takes over
+# same as place() in shell.html
 @export var margin = 40.0
 @export var word_size = 22.0
 
@@ -19,24 +19,23 @@ func start(still):
 	place()
 	$Hop.play("still" if still else "hop")
 
-# works in real screen pixels so the helmet stays crisp at any window size
 func place():
 	var win = Vector2(get_window().size)
+	if win.x < 1 or win.y < 1:
+		return
 	var fit = min(win.x / 1280.0, win.y / 720.0)
 	var px = max(1, round(fit * 1.25))
 	var m = round(margin * fit)
 	corner.scale = Vector2.ONE / fit
-	# helmet art stops at 56,56 inside its 64 frame
 	spot.position = Vector2(win.x - m - 56 * px, win.y - m - 56 * px)
 	spot.scale = Vector2(px, px)
 	var size = round(word_size * fit)
 	word.add_theme_font_size_override("font_size", size)
 	var font = word.get_theme_font("font")
-	word.position.x = spot.position.x + 2 * px - word.size.x
+	word.position.x = spot.position.x + 2 * px - font.get_string_size(word.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	word.position.y = round(spot.position.y + 55 * px - font.get_ascent(size))
 
 func done(_still):
-	# the page's own loader is still on top the first time, it fades itself out
 	if OS.has_feature("web") and JavaScriptBridge.eval("window.loaded ? loaded() : false", true):
 		$Hop.stop()
 		hide()

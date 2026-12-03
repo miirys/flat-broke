@@ -7,6 +7,8 @@ var follow = true
 var aim = Vector3.ZERO
 var mood = ""
 var saying = 0
+var flat_t = 0.0
+var wob
 
 @onready var pic = $pic
 @onready var bubble = $bubble
@@ -47,9 +49,27 @@ func _process(dt):
 		pic.go(mood)
 	else:
 		pic.go("hop" if moving else "idle")
+	if flat_t > 0.0:
+		flat_t -= dt
+		pic.go("scared")
+		pic.position.y = 0.0
+		if flat_t <= 0.0:
+			wob = create_tween()
+			if Set.reduce_motion:
+				wob.tween_property(pic, "squish", Vector2.ONE, 0.2)
+			else:
+				wob.tween_property(pic, "squish", Vector2.ONE, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	var cam = get_viewport().get_camera_3d()
 	if cam:
 		pic.flip_h = cam.global_basis.x.dot(to if moving else ball.global_position - global_position) < 0
+
+func squash(at):
+	if not visible or global_position.distance_to(at) > 8.0:
+		return
+	if wob:
+		wob.kill()
+	flat_t = 0.3
+	pic.squish = Vector2(1.6, 0.4)
 
 func land():
 	var down = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.5, global_position + Vector3.DOWN * 4.0, 1)

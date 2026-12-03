@@ -22,6 +22,7 @@ var game
 var ball
 var cam
 var over = false
+var warming = false
 var safe = Vector3.ZERO
 var safe_flat = false
 var falls = 0

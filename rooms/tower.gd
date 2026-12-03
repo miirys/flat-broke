@@ -1,7 +1,5 @@
 extends Room
 
-# hand lives up here
-
 var started = false
 var dropping = false
 var high = 0.0
@@ -32,7 +30,6 @@ func cue(n):
 			Dim.set_flat(false, lane)
 		"hand_wave":
 			Talk.hold()
-			# leans the bent one on the sill first
 			hand.pose("sill")
 			Snd.play("scrape", 1.4, -10.0)
 			await wait(0.8)
@@ -58,7 +55,6 @@ func meet():
 	ball.frozen = false
 	hand.waiting = false
 
-# fell off the climb
 func _physics_process(_dt):
 	if started or dropping or ball.frozen or safe.y < 5.0:
 		return

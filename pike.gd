@@ -160,7 +160,6 @@ func act(dt):
 			disk(center, 3.15, 1.65, 18)
 
 func take(who):
-	# armour. same clink as the helmet just lower
 	Snd.play("bounce", 0.55, -3.0)
 	return super(who)
 

@@ -1,7 +1,5 @@
 extends Room
 
-# paintings are people. dont look too long
-
 var told = false
 
 func start():

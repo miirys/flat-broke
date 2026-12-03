@@ -1,7 +1,5 @@
 extends CanvasLayer
 
-# is the room flat or deep, everyone asks this
-
 signal flipped(flat)
 
 var flat = false

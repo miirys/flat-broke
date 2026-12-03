@@ -760,6 +760,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -4.784)
 cable = 1
 power = 3.4
 far = 8.5
+spare = true
 
 [node name="lamp2" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.784, -20, 0)

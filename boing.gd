@@ -56,6 +56,7 @@ var combo = 0
 var combo_t = 0.0
 var held_by = null
 var mash = 0.0
+var mash_t = 0.0
 var taken = ""
 var wind = 0.0
 var dash = 0.0
@@ -125,15 +126,15 @@ func _unhandled_input(e):
 	if e.is_action_pressed("spin") and not e.is_echo():
 		whirl()
 
-# hold to get out, about a second
 func wiggle(dt):
-	var was = mash
 	if Input.is_action_pressed("hit") or Input.is_action_pressed("squash"):
 		mash += dt * (1.5 if Set.easy else 1.0)
 	else:
 		mash = max(0.0, mash - dt * 1.5)
 		return
-	if int(was * 7.0) != int(mash * 7.0):
+	mash_t -= dt
+	if mash_t <= 0.0:
+		mash_t = 0.14
 		squash = 0.2 + mash * 0.25
 		squash_n = Vector3.UP
 		Snd.play("bounce", 1.1 + mash * 0.5, -8.0)
@@ -240,7 +241,6 @@ func fly(dt):
 	elif abs(vel.y) < 2.0:
 		g = FALL * hang_k
 	vel.y -= g * dt
-	# wall slide
 	if wall_t < 0.06 and vel.y < -3.5 and s.dot(wall_n) < -0.5:
 		vel.y = lerp(vel.y, -3.5, 8 * dt)
 	vel.y = max(vel.y, -26.0)
@@ -272,7 +272,6 @@ func go_dash():
 		squash = -0.35
 		return
 	if ground < 0.3:
-		# barge
 		vel = look.normalized() * 14.0 + Vector3.UP * 3.0
 		dash = 0.22
 		squash_n = look
@@ -409,7 +408,6 @@ func touch(hit):
 	if n.y > 0.5:
 		floor_hit(o, n, into, rel, ov, hit.get_position())
 	elif n.y < -0.5:
-		# corner bonk going up, dont stop dead
 		if vel.y > 0.0 and n.y > -0.95:
 			var out = Vector3(n.x, 0, n.z).normalized()
 			if vel.dot(out) < 0.0:
@@ -440,7 +438,6 @@ func pop_up(n):
 	if hit.is_empty() or hit.normal.y < 0.7 or hit.position.y < p.y - R + 0.05:
 		return false
 	var need = hit.position.y + R + 0.05 - p.y
-	# no room to get up there, dont pin us to the ceiling
 	var head = PhysicsRayQueryParameters3D.create(p, p + Vector3.UP * (need + R), 1)
 	if not get_world_3d().direct_space_state.intersect_ray(head).is_empty():
 		return false
@@ -471,7 +468,6 @@ func floor_hit(o, n, into, rel, ov, at):
 		stuck_t = 0.0
 		squash_n = n
 		vel = Vector3.ZERO
-		# let go now
 		Snd.play("clang", 2.3, -9.0)
 		return
 	var out = into * 0.5
@@ -489,7 +485,6 @@ func floor_hit(o, n, into, rel, ov, at):
 		Fx.bits(at, Color("525679"), 6, 3.0)
 	elif into > 6.0:
 		Fx.bits(at, Color("525679"), 3, 2.0)
-	# buffer
 	if taken != "jump" and fresh < buffer + (0.06 if Set.easy else 0.0):
 		hop()
 

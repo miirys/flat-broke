@@ -155,7 +155,6 @@ func say(key):
 	here = []
 	ui.visible = hint_t > 0.0
 
-# the black bit at the start of a new game
 func card(line):
 	var me = run
 	if not cards.visible:
@@ -484,10 +483,10 @@ func _input(e):
 			return
 		if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			select(sel + (-1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1))
-		elif key in [KEY_UP, KEY_DOWN, KEY_W, KEY_S]:
-			select(sel + (-1 if key in [KEY_UP, KEY_W] else 1))
 		elif hit or enter:
 			choose(sel)
+		elif key in [KEY_UP, KEY_DOWN, KEY_W, KEY_S]:
+			select(sel + (-1 if key in [KEY_UP, KEY_W] else 1))
 		elif key >= KEY_1 and key < KEY_1 + rows.size():
 			choose(key - KEY_1)
 		return

@@ -9,10 +9,12 @@ extends Node2D
 			fit()
 
 func _ready():
-	Set.changed.connect(func(k):
-		if k == "keys":
-			show_key())
+	Set.changed.connect(keys_changed)
 	show_key()
+
+func keys_changed(k):
+	if k == "keys":
+		show_key()
 
 func show_key():
 	$Letter.text = Set.cap(action)

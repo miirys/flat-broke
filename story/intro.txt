@@ -1,13 +1,14 @@
 @cue shaft_voice
-card: this dungeon used to make its money off adventurers
-card: they paid mana at the gate, and the mana kept every room standing up
-card: then they stopped coming
-card: now whatever it cant pay for gets written off
-card: and written off stuff goes flat, like a picture
-card: a while ago somebody threw a helmet down the lost property chute
+card: adventurers used to pay mana at the gate
+card: that mana kept the dungeon in three dimensions
+card: then they stopped coming, and the auditor started writing things off
+card: whatever he writes off goes flat. even people
+card: just before dawn an elf fought him and lost
+card: right before she went flat she put a bit of herself into her helmet
+card: and threw it down the lost property chute
 @cue shaft_drop
 @cue shaft_rock
-think: ow
-think: where is this
-think: i cant sit up. i can tip though
+think: ow. rude
+think: wait is this a junk pile. wheres the rest of me
+think: cant get up... bet i can rock though
 @cue shaft_fall

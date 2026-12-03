@@ -38,8 +38,10 @@ func in_it(o):
 				return
 			var falls = room.falls
 			Snd.play("click")
+			tick()
 			await get_tree().create_timer(0.28, false).timeout
 			Snd.play("click", 1.15)
+			tick()
 			await get_tree().create_timer(0.28, false).timeout
 			if o.hp <= 0 or falls != room.falls:
 				return
@@ -50,3 +52,7 @@ func in_it(o):
 			room.game.rimmy.mutter(word)
 		"hint":
 			room.game.hud.hint(word)
+
+func tick():
+	get_tree().call_group("lamps", "dip")
+	get_tree().call_group("seam", "restart")

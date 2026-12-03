@@ -78,6 +78,8 @@ func _physics_process(dt):
 		if kind == "axe" and not coming_back and not mine:
 			coming_back = true
 		else:
+			if kind == "stamp" and not mine and wall.normal.y > 0.7:
+				boss.print_at(wall.position)
 			queue_free()
 		return
 	global_position = to

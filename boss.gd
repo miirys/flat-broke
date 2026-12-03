@@ -198,6 +198,7 @@ func impact(at, pitch = 0.8):
 	Snd.play("hard", pitch)
 	Fx.bump(0.65)
 	Fx.bits(at, Color("d98558"), 9, 5.0)
+	get_tree().call_group("rimmy", "squash", at)
 
 func hurt(n, from):
 	if not landed and ball.ghost <= 0.0:

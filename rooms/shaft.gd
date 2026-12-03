@@ -1,7 +1,5 @@
 extends Room
 
-# the drop
-
 var falling = false
 var rocking = 0.0
 

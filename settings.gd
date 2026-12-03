@@ -83,7 +83,6 @@ func muffle(on):
 	if not on:
 		muffler.tween_callback(AudioServer.set_bus_effect_enabled.bind(bus, 0, false))
 
-# keys. only the first key of each action changes, arrows and mouse stay
 func bind(action, code):
 	var old = first_key(action)
 	for a in BINDS:
@@ -116,7 +115,6 @@ func apply_keys():
 		for o in old:
 			if not (o is InputEventKey and o.physical_keycode in [mains[a], code]):
 				InputMap.action_add_event(a, o)
-	# one key on two actions fires both, so take it off the other one
 	for a in keys:
 		for b in BINDS:
 			if b == a or keys.get(b) == keys[a]:
@@ -135,25 +133,17 @@ func key_name(action):
 	var e = first_key(action)
 	if not e:
 		return "?"
-	return OS.get_keycode_string(label(e.physical_keycode))
+	return OS.get_keycode_string(e.physical_keycode)
 
-# what goes on the little keycap
 func cap(action):
 	var e = first_key(action)
 	if not e:
 		return "?"
-	var k = label(e.physical_keycode)
+	var k = e.physical_keycode
 	if k > 32 and k < 97:
 		return char(k)
 	return OS.get_keycode_string(k).to_upper().left(5)
 
-# azerty people get their own letters. web and headless cant tell so its qwerty there
-func label(code):
-	if OS.has_feature("pc") and DisplayServer.get_name() != "headless":
-		return DisplayServer.keyboard_get_label_from_physical(code)
-	return code
-
-# for hints and story lines, "hold (bounce)" etc
 func fill(s):
 	if not "(" in s:
 		return s

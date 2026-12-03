@@ -32,7 +32,6 @@ func start():
 	await t.finished
 	cam.shot = $look
 	await wait(1.2)
-	# rimmy lets himself in
 	$anim.play("door_open")
 	await wait(0.3)
 	rimmy.show()
@@ -46,7 +45,6 @@ func start():
 	cam.shot = null
 	while cam.shot_k > 0.0:
 		await get_tree().process_frame
-	# skip the walk, hes off screen
 	rimmy.global_position.x = minf(rimmy.global_position.x, ball.global_position.x + 12.0)
 	rimmy.land()
 	Dim.set_flat(true, lane, 0.9)
@@ -154,7 +152,7 @@ func cue(n):
 	if n != "door":
 		return
 	Talk.hold()
-	# flat cam into a shot goes into the void. 3d first
+	# flat cam into a shot breaks, 3d first
 	Dim.set_flat(false, lane, 0.6)
 	await wait(0.65)
 	cam.shot = $look_flat

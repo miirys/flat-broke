@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://fx/cell.png" id="cellpic"]
 [ext_resource type="PackedScene" path="res://chunk.tscn" id="r1"]
 [ext_resource type="PackedScene" path="res://lamp.tscn" id="r2"]
 [ext_resource type="Material" path="res://tex/moss.tres" id="r3"]
@@ -105,24 +106,6 @@ texture_filter = 0
 [sub_resource type="AtlasTexture" id="s14"]
 atlas = ExtResource("r6")
 region = Rect2(0, 0, 40, 44)
-
-[sub_resource type="CylinderMesh" id="s15"]
-top_radius = 0.28
-bottom_radius = 0.28
-height = 0.8
-radial_segments = 8
-
-[sub_resource type="StandardMaterial3D" id="s16"]
-albedo_color = Color(0.21, 0.66, 0.93, 1)
-emission_enabled = true
-emission = Color(0.12, 0.45, 0.8, 1)
-texture_filter = 0
-
-[sub_resource type="CylinderMesh" id="s17"]
-top_radius = 0.34
-bottom_radius = 0.34
-height = 0.16
-radial_segments = 8
 
 [sub_resource type="BoxShape3D" id="s18"]
 size = Vector3(2.6, 4, 0.4)
@@ -671,6 +654,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 6.85, -2.6)
 cable = 0.1
 power = 3.6
 far = 6.6
+spare = true
 
 [node name="lamp2" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 5.05, -2.1)
@@ -795,25 +779,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.1, 0)
 [node name="stash" parent="." instance=ExtResource("r20")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -0.72, 0)
 
-[node name="cell" type="MeshInstance3D" parent="."]
+[node name="cell" type="Sprite3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3, 0)
-mesh = SubResource("s15")
-material_override = SubResource("s16")
+pixel_size = 0.032
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("cellpic")
 
 [node name="light" type="OmniLight3D" parent="cell"]
 light_color = Color(0.4, 0.75, 1, 1)
 light_energy = 1.4
 omni_range = 4.5
-
-[node name="cap1" type="MeshInstance3D" parent="cell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
-mesh = SubResource("s17")
-material_override = ExtResource("r7")
-
-[node name="cap2" type="MeshInstance3D" parent="cell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
-mesh = SubResource("s17")
-material_override = ExtResource("r7")
 
 [node name="stop" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.25, 3.3, -4.6)
@@ -873,6 +851,11 @@ kind = "cue"
 
 [node name="shape" type="CollisionShape3D" parent="through"]
 shape = SubResource("s20")
+
+[node name="outside" type="Camera3D" parent="."]
+position = Vector3(26, 3.4, 2)
+rotation = Vector3(-0.05, -0.037, 0)
+fov = 46
 
 [node name="anim" type="AnimationPlayer" parent="."]
 libraries = {

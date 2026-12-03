@@ -1,5 +1,9 @@
 extends Boss
 
+signal fold
+
+const PRINT = preload("res://fx/boss_print.tscn")
+
 @export var floor_path: NodePath
 @onready var tile = get_node(floor_path)
 @onready var crack = tile.get_node("crack")
@@ -10,11 +14,19 @@ var beat = 0
 var next_view = 0
 var seizure = 0.0
 var take_floor = false
+var inked = false
+var prints = []
 
 func again():
 	super()
 	mode = 0
 	take_floor = false
+	inked = false
+	$book.animation = "ledger"
+	for o in prints:
+		if is_instance_valid(o):
+			o.queue_free()
+	prints.clear()
 	put_floor_back()
 	$book.hide()
 	rest_stamp()
@@ -59,6 +71,9 @@ func tell(_dt):
 	if move == "view" and beat == 0 and t >= 0.28:
 		beat = 1
 		Snd.play("click", 1.15)
+	if move == "view" and beat == 1 and t >= wind - 0.16:
+		beat = 2
+		fold.emit()
 
 func cast():
 	match move:
@@ -69,6 +84,7 @@ func cast():
 			tile.collision_layer = 0
 			Snd.play("grab", 0.9)
 			Fx.bump(0.35)
+			get_tree().call_group("rimmy", "squash", tile.global_position)
 		"view":
 			mode = next_view
 			view.emit(mode == 1)
@@ -83,6 +99,25 @@ func throw_stamp():
 	pose("stamp")
 	shot("stamp", at, at.direction_to(to) * 6.2, 12, 45)
 	Snd.play("hard", 1.3, -5.0)
+
+func print_at(p):
+	var o = spawn(PRINT, p + Vector3.UP * 0.02)
+	o.get_node("pic").frame = 0 if Dim.flat else 1
+	if Dim.flat:
+		# stick it on the front of the tiles or you cant see it
+		o.global_position = Vector3(p.x, tile.global_position.y + 0.15, tile.global_position.z + tile.size.z / 2 + 0.02)
+		o.get_node("pic").rotation.x = 0.0
+	prints.append(o)
+	if prints.size() > 3:
+		var old = prints.pop_front()
+		if is_instance_valid(old):
+			old.queue_free()
+
+func returned(who, n):
+	if not inked and hp > 0 and not waiting:
+		inked = true
+		$book.animation = "inked"
+	super(who, n)
 
 func put_floor_back():
 	seizure = 0.0

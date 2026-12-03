@@ -23,6 +23,10 @@ _data = {&"flash": SubResource("flash"), &"hit": SubResource("hit")}
 atlas = ExtResource("bits")
 region = Rect2(192, 0, 48, 48)
 
+[sub_resource type="AtlasTexture" id="inked"]
+atlas = ExtResource("bits")
+region = Rect2(336, 0, 48, 48)
+
 [sub_resource type="AtlasTexture" id="free"]
 atlas = ExtResource("bits")
 region = Rect2(240, 0, 48, 48)
@@ -32,7 +36,7 @@ atlas = ExtResource("bits")
 region = Rect2(288, 0, 48, 48)
 
 [sub_resource type="SpriteFrames" id="frames"]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("ledger")}], "loop": true, "name": &"ledger", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("free")}], "loop": true, "name": &"free", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("stamp")}], "loop": true, "name": &"stamp", "speed": 8.0}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("ledger")}], "loop": true, "name": &"ledger", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("inked")}], "loop": true, "name": &"inked", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("free")}], "loop": true, "name": &"free", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("stamp")}], "loop": true, "name": &"stamp", "speed": 8.0}]
 
 [sub_resource type="Animation" id="bob"]
 length = 1.8

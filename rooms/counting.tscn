@@ -8,12 +8,52 @@
 [ext_resource type="Script" path="res://rooms/counting.gd" id="r6"]
 
 [ext_resource type="Texture2D" path="res://fx/boss_ledger.png" id="ledger"]
+[ext_resource type="Texture2D" path="res://fx/boss_print.png" id="ink"]
+[ext_resource type="Texture2D" path="res://fx/crease.png" id="crease"]
+[ext_resource type="PackedScene" path="res://fx/boss_print.tscn" id="print"]
 
 [ext_resource type="Texture2D" path="res://fx/boss_scrape.png" id="scrape"]
 [ext_resource type="PackedScene" path="res://fx/boss_crack.tscn" id="split"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(2, 6, 9)
+
+[sub_resource type="AtlasTexture" id="crease_a"]
+atlas = ExtResource("crease")
+region = Rect2(0, 0, 320, 180)
+
+[sub_resource type="AtlasTexture" id="crease_b"]
+atlas = ExtResource("crease")
+region = Rect2(320, 0, 320, 180)
+
+[sub_resource type="Animation" id="fold_hard"]
+resource_name = "fold"
+length = 0.16
+tracks/0/type = "value"
+tracks/0/path = NodePath("a:visible")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.07), "values": [true, false], "update": 1}
+tracks/1/type = "value"
+tracks/1/path = NodePath("b:visible")
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.07, 0.16), "values": [false, true, false], "update": 1}
+tracks/2/type = "value"
+tracks/2/path = NodePath("a:modulate")
+tracks/2/keys = {"times": PackedFloat32Array(0), "values": [Color(1, 1, 1, 1)], "update": 1}
+
+[sub_resource type="Animation" id="fold_soft"]
+resource_name = "soft"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/path = NodePath("a:visible")
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.3), "values": [true, false], "update": 1}
+tracks/1/type = "value"
+tracks/1/path = NodePath("b:visible")
+tracks/1/keys = {"times": PackedFloat32Array(0), "values": [false], "update": 1}
+tracks/2/type = "value"
+tracks/2/path = NodePath("a:modulate")
+tracks/2/keys = {"times": PackedFloat32Array(0), "values": [Color(1, 1, 1, 0.4)], "update": 1}
+
+[sub_resource type="AnimationLibrary" id="crease_lib"]
+_data = {&"fold": SubResource("fold_hard"), &"soft": SubResource("fold_soft")}
 
 [sub_resource type="Animation" id="open"]
 resource_name = "open"
@@ -376,6 +416,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 7, -3.5)
 cable = 0.3
 power = 3.8
 far = 9.5
+spare = true
 
 [node name="lamp5" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 4, 0)
@@ -486,11 +527,52 @@ alpha_cut = 1
 hframes = 2
 texture = ExtResource("ledger")
 
+[node name="ink" type="Sprite3D" parent="ledger"]
+visible = false
+position = Vector3(0.52, -0.08, 0.01)
+rotation = Vector3(0, 0, 0.1)
+pixel_size = 0.0416667
+texture_filter = 0
+alpha_cut = 1
+hframes = 3
+frame = 2
+texture = ExtResource("ink")
+
+[node name="print" parent="." instance=ExtResource("print")]
+visible = false
+
+[node name="crease" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="a" type="TextureRect" parent="crease"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture_filter = 1
+texture = SubResource("crease_a")
+expand_mode = 1
+
+[node name="b" type="TextureRect" parent="crease"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture_filter = 1
+texture = SubResource("crease_b")
+expand_mode = 1
+
+[node name="anim" type="AnimationPlayer" parent="crease"]
+libraries = {&"": SubResource("crease_lib")}
+
 [node name="anim" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("beats")}
 
 [connection signal="entered" from="meet" to="." method="meet"]
 [connection signal="view" from="auditor" to="." method="auditor_view"]
+[connection signal="fold" from="auditor" to="." method="crease"]
 [connection signal="beaten" from="auditor" to="." method="_on_auditor_beaten"]
 
 [connection signal="first_bite" from="giant" to="." method="_on_giant_half"]

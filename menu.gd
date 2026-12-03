@@ -60,11 +60,13 @@ func _ready():
 				value.button_up.connect(release)
 			if value:
 				value.mouse_entered.connect(hover.bind(b))
-	settings.changed.connect(func(k):
-		if k == "keys":
-			show_keys())
+	settings.changed.connect(keys_changed)
 	show_keys()
 	place()
+
+func keys_changed(k):
+	if k == "keys":
+		show_keys()
 
 func show_keys():
 	for b in panel.get_node("controls").get_children():
@@ -86,7 +88,6 @@ func title():
 	stack()
 	show_page("title")
 
-# new game only shows up once theres a save. shove the rest up so theres no hole
 func stack():
 	title_ui.get_node("new_game").visible = FileAccess.file_exists("user://save.cfg")
 	var y = 363
@@ -334,7 +335,7 @@ func _input(e):
 	if e is InputEventKey and e.pressed and not e.echo:
 		key = e.keycode if e.keycode != 0 else e.physical_keycode
 	if not is_open:
-		if playing and key == KEY_ESCAPE:
+		if playing and key == KEY_ESCAPE and not Talk.cards.visible:
 			get_viewport().set_input_as_handled()
 			pause()
 		return
@@ -396,8 +397,8 @@ func _input(e):
 
 func _process(dt):
 	if not is_open:
-		if playing and DisplayServer.get_name() != "headless":
-			# browsers refuse the lock for a sec after esc, thats not a pause
+		if playing and OS.has_feature("web"):
+			# browsers wont relock for a sec after esc
 			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 				had = true
 				lost = 0.0

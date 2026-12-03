@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://fx/boss_print.png" id="ink"]
+
+[sub_resource type="Animation" id="fade"]
+resource_name = "fade"
+length = 4.6
+tracks/0/type = "value"
+tracks/0/path = NodePath("pic:modulate")
+tracks/0/keys = {"times": PackedFloat32Array(0, 2.2, 3, 3.7, 4.3), "values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.25), Color(1, 1, 1, 0)], "update": 1}
+tracks/1/type = "method"
+tracks/1/path = NodePath(".")
+tracks/1/keys = {"times": PackedFloat32Array(4.6), "values": [{"method": &"queue_free", "args": []}]}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {&"fade": SubResource("fade")}
+
+[node name="print" type="Node3D"]
+
+[node name="pic" type="Sprite3D" parent="."]
+rotation = Vector3(-1.5708, 0, 0)
+pixel_size = 0.06
+texture_filter = 0
+hframes = 3
+texture = ExtResource("ink")
+
+[node name="anim" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("lib")}
+autoplay = "fade"

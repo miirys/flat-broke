@@ -12,20 +12,23 @@ func start():
 	Talk.cue.connect(cue)
 	warm()
 
-# look through the far cam once while its still black, the sky and rain hitch the first time
+# sky and rain hitch the first time theyre drawn
 func warm():
+	warming = true
 	cam.shot = $look_flat
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if not put_in:
 		cam.shot = null
 		cam.snap()
+	warming = false
 
 func cue(n):
 	match n:
 		"hanne_unflat":
 			hanne.go("mad")
-			hanne.squish = Vector2(1.5, 0.15)
+			if not Set.reduce_motion:
+				hanne.squish = Vector2(1.5, 0.15)
 			create_tween().tween_property(hanne, "squish", Vector2.ONE, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 			Fx.bits(hanne.global_position + Vector3.UP * 1.5, Color("63cf92"), 14, 5.0)
 			Snd.play("flat", 0.8)
@@ -42,8 +45,22 @@ func cue(n):
 			t.tween_callback(Snd.play.bind("bounce", 0.9))
 		"threshold":
 			Snd.play("step", 0.8)
+		"sleeve":
+			cam.shot = $outside
+			var r = game.rimmy
+			r.follow = false
+			r.pace = 3.6
+			r.aim = hanne.global_position + Vector3(0.5, 0, 0.45)
+			await wait(0.9)
+			r.feel("happy")
+			if not Set.reduce_motion:
+				r.pic.squish = Vector2(1.3, 0.75)
+			create_tween().tween_property(r.pic, "squish", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		"rain_hold":
 			Fx.bump(0.15)
+			Talk.hold()
+			await wait(2.0)
+			Talk.go()
 
 func head():
 	return hanne.global_position + Vector3.UP * 3.1
@@ -98,7 +115,6 @@ func slam(at):
 	ball.frozen = false
 	$through.monitoring = true
 
-# not hard enough, cell just shakes in the slot
 func rattle():
 	$anim.stop()
 	$anim.play("rattle")
