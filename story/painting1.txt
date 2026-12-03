@@ -1,7 +1,7 @@
 @cue eyes_follow
 rimmy ok: morning hanne
 helmet ok: how do you even know the time?
-rimmy ok: i dont actually know, theres no window down here. i just say it when i get up
+rimmy flat: i dont actually know, theres OBVIOUSLY no window down here. im just used to saying it whenever i get up
 helmet ok: i cant lie but i feel like those eyes are moving and watching us
 rimmy ok: yeah she does that
 ? say morning > morning

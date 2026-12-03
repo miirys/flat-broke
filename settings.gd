@@ -35,7 +35,7 @@ func _ready():
 
 func change(key, value):
 	if key == "player_name":
-		value = value.strip_edges()
+		value = " ".join(value.split(" ", false)).left(12)
 	if get(key) == value:
 		return
 	set(key, value)

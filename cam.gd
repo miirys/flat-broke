@@ -24,11 +24,17 @@ var turn = PI
 var lift = 0.0
 var clear_t = 0.0
 var hands_off = 0.0
+var reach = -1.0
+var hold = -1.0
+var probe = PhysicsShapeQueryParameters3D.new()
+var rail = false
+var perch = 0.0
+var rail_y = 0.0
 
 @export var swing = 0.8
 
 func _unhandled_input(e):
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not shot and not Dim.flat:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not shot and not Dim.flat and not rail:
 		yaw -= e.relative.x * Set.mouse * 0.0026
 		pitch = clamp(pitch - e.relative.y * Set.mouse * 0.0026, -1.1, 0.4)
 		hands_off = 1.5
@@ -37,6 +43,10 @@ func snap():
 	spot = ball.global_position
 	flat_at = Vector2(spot.x, spot.y + 1.6)
 	shot_k = 1.0 if shot else 0.0
+	reach = -1.0
+	hold = -1.0
+	perch = spot.y
+	rail_y = perch + 1.6
 
 func _process(dt):
 	if not ball:
@@ -45,7 +55,11 @@ func _process(dt):
 	var p = ball.get_global_transform_interpolated().origin
 	spot = spot.lerp(p, minf(14 * dt, 1.0))
 	hands_off -= dt
-	if not shot and Dim.k < 0.01 and fall <= 0.0 and not ball.wide_view and not ball.frozen and hands_off <= 0.0:
+	if rail:
+		yaw = face
+		pitch = -0.3
+		climb(p, dt)
+	elif not shot and Dim.k < 0.01 and fall <= 0.0 and not ball.wide_view and not ball.frozen and hands_off <= 0.0:
 		lazy(dt)
 	yaw = face + clamp(angle_difference(face, yaw), -turn, turn)
 	ball.yaw = yaw
@@ -68,7 +82,7 @@ func side_spot(p, dt):
 		flat_at.x = (left_end + right_end) / 2
 	else:
 		flat_at.x = clamp(flat_at.x, left_end + wide, right_end - wide)
-	flat_at.y = max(flat_at.y, low + tall / 2 - 1.5)
+	flat_at.y = max(flat_at.y, low + tall / 2 - 1.0)
 
 func flat_cam():
 	projection = PROJECTION_ORTHOGONAL
@@ -89,27 +103,51 @@ func deep_cam(p, k, dt):
 	near = 0.08 if k < 0.5 else 1.0
 	far = 220.0
 	# dolly zoom. dont touch
-	var f = lerp(64.0, 5.0, pow(k, 0.4))
-	var half = lerp(3.7, tall / 2, k)
+	var f = lerp(34.0 if rail else 64.0, 5.0, pow(k, 0.4))
+	var half = lerp(5.5 if rail else 3.7, tall / 2, k)
 	var d = half / tan(deg_to_rad(f / 2))
 	var dir = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, clamp(pitch - lift, -1.2, 0.4)) * Vector3.BACK
 	var mid = spot + Vector3.UP * 0.8
-	if k < 0.3:
-		d = room_behind(mid, dir, d)
-		mid.y += max(0.0, 3.0 - d) * 0.5
+	if rail:
+		mid = Vector3(lerpf(box.get_center().x, spot.x, 0.2), rail_y, box.get_center().z)
+	elif k < 0.3:
+		var head = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(spot, spot + Vector3.UP * 1.1, 1))
+		if head:
+			mid.y = maxf(spot.y, head.position.y - 0.3)
+		var want = room_behind(mid, dir, d)
+		if reach < 0.0:
+			reach = want
+		elif want < reach:
+			reach = minf(lerpf(reach, want, 1.0 - exp(-16.0 * dt)), want + 0.25)
+		else:
+			reach = move_toward(reach, want, dt * (2.5 + k * 120.0))
+		d = lerpf(minf(d, reach), d, smoothstep(0.0, 0.3, k))
+		var rise = max(0.0, 3.0 - d) * 0.5
+		if rise > 0.0:
+			var roof = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(mid, mid + Vector3.UP * (rise + 0.4), 1))
+			if roof:
+				rise = maxf(0.0, roof.position.y - mid.y - 0.4)
+		mid.y += rise
+	else:
+		reach = -1.0
 	if k > 0.001:
 		if dir.dot(Vector3.BACK) < -0.95:
 			dir = Vector3.RIGHT
 		dir = dir.slerp(Vector3.BACK, smoothstep(0.0, 0.8, k))
 		mid = mid.lerp(Vector3(flat_at.x, flat_at.y, Dim.lane), k)
 	var at = mid + dir.normalized() * d
-	if box.size != Vector3.ZERO:
+	if box.size != Vector3.ZERO and not rail:
 		at = at.lerp(at.clamp(box.position, box.end), 1.0 - smoothstep(0.0, 0.3, k))
-	if k < 0.3 and not shot:
+	if k < 0.3 and not shot and not rail:
+		at = keep_out(mid, at, dt).lerp(at, smoothstep(0.0, 0.3, k))
 		see_him(at, p, dt)
+	else:
+		hold = -1.0
 	var b = Basis.looking_at(mid - at, Vector3.UP)
 	if fall > 0.0:
 		at = at.lerp(p + Vector3(0, 5.5, 1.2), fall)
+		if box.size != Vector3.ZERO:
+			at = at.clamp(box.position, box.end)
 		b = b.slerp(Basis.looking_at(p - at, Vector3.FORWARD), fall)
 		f = lerp(f, 72.0, fall)
 	if shot:
@@ -125,6 +163,17 @@ func deep_cam(p, k, dt):
 	at += b * Vector3(sin(t * 71.0), sin(t * 83.0), 0) * s
 	global_transform = Transform3D(b, at)
 	fov = f
+
+func climb(p, dt):
+	if ball.ground < 0.05 or ball.stuck:
+		perch = p.y
+	var want = perch + 1.6
+	want = maxf(want, p.y - 2.2)
+	want = minf(want, p.y + 3.3)
+	if box.size != Vector3.ZERO:
+		want = clampf(want, box.position.y + 4.5, box.end.y - 4.0)
+	var rate = 18.0 if want < rail_y - 0.5 else 11.0
+	rail_y = lerpf(rail_y, want, 1.0 - exp(-rate * dt))
 
 func lazy(dt):
 	var v = Vector3(ball.vel.x, 0, ball.vel.z)
@@ -146,8 +195,42 @@ func see_him(at, p, dt):
 			lift = move_toward(lift, 0.0, dt * 0.3)
 
 func room_behind(mid, dir, d):
-	var q = PhysicsRayQueryParameters3D.create(mid, mid + dir * (d + 0.4), 1)
-	var hit = get_world_3d().direct_space_state.intersect_ray(q)
-	if hit:
-		return max(1.2, mid.distance_to(hit.position) - 0.4)
-	return d
+	if not probe.shape:
+		probe.shape = SphereShape3D.new()
+		probe.shape.radius = 0.25
+		probe.collision_mask = 1
+	probe.transform = Transform3D(Basis(), mid)
+	probe.motion = dir * (d + 0.4)
+	var space = get_world_3d().direct_space_state
+	var free = space.cast_motion(probe)
+	var stuck = not space.intersect_shape(probe, 1).is_empty()
+	var far = (d + 0.4) * free[0] - 0.15 if free[0] < 1.0 else d
+	if stuck:
+		if free[0] == 0.0:
+			far = d
+		var hit = space.intersect_ray(PhysicsRayQueryParameters3D.create(mid, mid + dir * (d + 0.4), 1))
+		if hit:
+			far = minf(far, mid.distance_to(hit.position) - 0.4)
+	return minf(d, maxf(1.2, far))
+
+func keep_out(from, to, dt):
+	var way = to - from
+	var full = way.length()
+	if full < 0.4:
+		return to
+	probe.transform = Transform3D(Basis(), from)
+	probe.motion = way
+	var space = get_world_3d().direct_space_state
+	var free = space.cast_motion(probe)[0]
+	if not space.intersect_shape(probe, 1).is_empty():
+		if free == 0.0:
+			free = 1.0
+		var hit = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+		if hit:
+			free = minf(free, (from.distance_to(hit.position) - 0.25) / full)
+	var room = maxf(free * full, 0.15)
+	if hold < 0.0 or room < hold:
+		hold = room
+	else:
+		hold = move_toward(hold, room, dt * 3.0)
+	return from + way * (hold / full)

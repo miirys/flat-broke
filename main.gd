@@ -164,6 +164,7 @@ func load_room(n):
 	cam.yaw = room.face
 	cam.face = room.face
 	cam.turn = room.cam_turn
+	cam.rail = room.cam_rail
 	cam.box = room.cam_box
 	cam.lift = 0.0
 	cam.pitch = -0.3

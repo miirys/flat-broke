@@ -252,9 +252,11 @@ func returned(who, n):
 func thresholds():
 	return [0.5]
 
-func lose(_who, n, big):
+func lose(who, n, big):
 	if hp <= 0 or waiting:
 		return
+	if who and who.has_method("oomph"):
+		n = who.oomph(n)
 	var cuts = thresholds()
 	var next = roundi(full * cuts[phase]) if phase < cuts.size() else 0
 	var was = hp

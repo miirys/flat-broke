@@ -10,6 +10,10 @@ var loading = false
 var last_lit = -2
 var shiver = false
 var tag_word = ""
+var tag_on = null
+var tag_from = Vector2.ZERO
+var glide = 1.0
+var was_hot = false
 var mana_shown = -1.0
 var mana_was = -1
 
@@ -93,14 +97,12 @@ func _process(dt):
 	hint_t -= dt
 	tip.visible = on and hint_t > 0.0
 	$boss.visible = on and is_instance_valid(foe)
-	var word = ""
-	var near = null
 	if force and game.playing and not Talk.open and not menu.is_open:
-		word = "attack"
-		near = force.middle()
-	elif on and is_instance_valid(ball.target) and ball.charged:
-		word = "parry" if ball.target.open_now() else "attack"
-	point_at(word, near)
+		point_at("attack", force.middle())
+	elif on and is_instance_valid(ball.target):
+		tag_target(ball.target, dt)
+	else:
+		point_at("")
 	if not on:
 		return
 	var last = ceili(ball.hp / 10.0) - 1
@@ -139,17 +141,27 @@ func point_at(word, near = null):
 	if word == "":
 		if tag_word != "":
 			tag_word = ""
+			tag_on = null
+			was_hot = false
 			if Set.reduce_motion:
 				tag.hide()
 			else:
-				$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.1)
+				$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.01)
 				$TagPop.play("out")
 		return
 	var at = cam.unproject_position(p)
-	tag.get_node("Word").text = word
+	tag_on = null
+	$tag/body.modulate.a = 1.0
+	$tag/body.scale = Vector2.ONE
+	$tag/body/Word.modulate = Color.WHITE
+	$tag/body/Word.visible = true
+	$tag/body/Key.modulate = Color.WHITE
+	if $tag/body/Word.get_theme_font_size("font_size") != 22:
+		$tag/body/Word.add_theme_font_size_override("font_size", 22)
+	$tag/body/Word.text = word
 	var edge = get_viewport().get_visible_rect().grow(-40)
 	if near != null:
-		var right = tag.get_node("Word").offset_left + tag.get_node("Word").get_minimum_size().x
+		var right = $tag/body/Word.offset_left + $tag/body/Word.get_minimum_size().x
 		if cam.unproject_position(near).x > at.x:
 			at.x -= right + 8.0
 		else:
@@ -159,7 +171,10 @@ func point_at(word, near = null):
 		var top = cam.unproject_position(ball.global_position + Vector3.UP * 0.5)
 		at.y = minf(at.y, top.y - 34.0)
 	tag.position = at.clamp(edge.position, edge.end).round()
-	$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.1)
+	$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.01)
+	pop_tag(word)
+
+func pop_tag(word):
 	if tag_word == "":
 		tag.show()
 		if Set.reduce_motion:
@@ -168,3 +183,48 @@ func point_at(word, near = null):
 		else:
 			$TagPop.play("in")
 	tag_word = word
+
+func tag_target(it, dt):
+	var p = it.middle() + Vector3.UP * (it.girth + 0.55)
+	if cam.is_position_behind(p):
+		point_at("")
+		return
+	var word = $tag/body/Word
+	var quiet = it != foe
+	var bright = (0.7 if quiet else 1.0) if ball.charged else (0.3 if quiet else 0.55)
+	word.visible = not quiet
+	if tag_word == "":
+		$tag/body.scale = Vector2.ONE
+		$tag/body.modulate.a = bright
+	var px = 22 if Set.big_text else 18
+	if word.get_theme_font_size("font_size") != px:
+		word.add_theme_font_size_override("font_size", px)
+	var parry = it.open_now()
+	var hot = parry and ball.charged and ball.wind <= 0.0
+	if hot and not was_hot and tag_word != "" and not Set.reduce_motion and not quiet:
+		$tag/body.scale = Vector2(1.25, 1.25)
+	was_hot = hot
+	word.text = "parry" if parry else "attack"
+	word.modulate = Color("ffd76a") if hot else Color.WHITE
+	$tag/body/Key.modulate = Color("ffd76a") if hot and quiet else Color.WHITE
+	var real = dt / maxf(Engine.time_scale, 0.01)
+	$tag/body.scale = $tag/body.scale.lerp(Vector2.ONE, 1.0 - exp(-10.0 * real))
+	var grow = $tag/body.scale.x
+	var right = (word.offset_left + word.get_minimum_size().x) * grow if not quiet else 6.0 * grow
+	var at = cam.unproject_position(p) - Vector2((right - 40.0 * grow) * 0.5, 0)
+	var edge = get_viewport().get_visible_rect().grow(-40)
+	edge.position.x += 40 * grow
+	edge.end.x -= right
+	at = at.clamp(edge.position, edge.end)
+	if tag_word == "" or Set.reduce_motion:
+		glide = 1.0
+	elif it != tag_on:
+		tag_from = tag.position
+		glide = 0.0
+	tag_on = it
+	glide = minf(glide + real / 0.12, 1.0)
+	tag.position = tag_from.lerp(at, smoothstep(0.0, 1.0, glide)).round()
+	var body = $tag/body
+	body.modulate.a = move_toward(body.modulate.a, bright, real * 6.0)
+	$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.01)
+	pop_tag(word.text)

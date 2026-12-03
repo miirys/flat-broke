@@ -16,6 +16,7 @@ enum {SLEEP, WAKE, STAND, CHASE, WINDUP, SWING, REST, HURT, DEAD}
 
 signal fell
 
+static var rattled = 0
 var state = STAND
 var t = 0.0
 var full = 40
@@ -138,7 +139,9 @@ func think(dt):
 func flash():
 	open = true
 	pic.hit = 0.6
-	Snd.play("alert", 1.0, -8.0)
+	if Time.get_ticks_msec() - rattled > 300:
+		rattled = Time.get_ticks_msec()
+		Snd.play("bones", randf_range(1.2, 1.4), -10.0)
 	Fx.number(middle() + Vector3.UP * tall, "!", Color("f2a63b"), 1.6)
 
 func swing():
@@ -166,6 +169,8 @@ func whacked(who):
 func lose(who, n, big):
 	if state == DEAD:
 		return
+	if who.has_method("oomph"):
+		n = who.oomph(n)
 	hp -= n
 	pic.hit = 1.0
 	Fx.number(middle() + Vector3.UP * tall * 0.6, n, Color("f2a63b") if big else Color("fff2b8"), 1.5 if big else 1.0)

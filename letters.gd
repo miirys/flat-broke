@@ -5,20 +5,17 @@ signal slammed
 signal accent(tag)
 
 const FONT = preload("res://fonts/PixelifySans-Medium.ttf")
-const TAGS = ["shake", "wave", "drip", "big", "small", "glitch", "gold", "red", "cold", "slam", "i", "pink", "slime"]
+const TAGS = ["shake", "wave", "jelly", "slurp", "big", "small", "glitch", "gold", "red", "cold", "slam", "i", "pink", "slime"]
 const PAPER = Color("f4ebdf")
 const BLUE = Color("36a9ee")
 const ICE = Color("7fd4ff")
 const RED = Color("ef8f8f")
-const HANG = 0.32
-const DRIP = preload("res://fx/drip.png")
 
 var pages = []
 var glyphs = []
 var shown = 0
 var clock = 0.0
 var wait = 0.0
-var drops = []
 var reduce = false
 var animated = false
 var settle = 0.0
@@ -102,7 +99,6 @@ func show_page(index):
 	clock = 0.0
 	shown = 0
 	wait = 0.0
-	drops.clear()
 	animated = false
 	settle = 0.0
 	glyphs = pages[index]
@@ -123,7 +119,7 @@ func finish():
 	queue_redraw()
 
 func check_motion(tags):
-	for tag in ["wave", "shake", "drip", "glitch", "cold", "slime"]:
+	for tag in ["wave", "shake", "jelly", "slurp", "glitch", "cold", "slime"]:
 		if tag in tags:
 			animated = true
 	if "slam" in tags or "big" in tags:
@@ -132,7 +128,7 @@ func check_motion(tags):
 func feel(index):
 	var tags = glyphs[index].tags
 	var prev = glyphs[index - 1].get("tags", []) if index > 0 else []
-	for tag in ["slam", "drip", "cold", "shake"]:
+	for tag in ["slam", "cold", "shake"]:
 		if tag in tags and tag not in prev:
 			accent.emit(tag)
 			if tag == "slam":
@@ -164,20 +160,6 @@ func tick(dt, speed, still):
 			if "cold" in g.tags:
 				wait += 0.03
 			feel(shown - 1)
-			var top = g.at.y + 1
-			var p = maxi(1, roundi(g.px / 14.0))
-			if "drip" in g.tags and voice and not reduce and shown % 3 == 0 and drops.size() < 3 and top + 12 * p < size.y - 8:
-				var floor_y = size.y - 8
-				var land = HANG + sqrt(maxf(0.0, floor_y - top - 6 * p) / 300.0)
-				drops.append({"x": roundf(g.at.x + g.w * 0.5), "y": top, "p": p, "t": 0.0, "land": land})
-	if reduce:
-		drops.clear()
-	redraw = redraw or not drops.is_empty()
-	for drop in drops:
-		drop.t += dt
-	for i in range(drops.size() - 1, -1, -1):
-		if drops[i].t > drops[i].land + 0.42:
-			drops.remove_at(i)
 	if redraw or before != shown or (not reduce and (animated or clock - dt < settle)):
 		queue_redraw()
 
@@ -201,10 +183,32 @@ func _draw():
 			tint = Color("f5a8c8")
 		if "slime" in tags:
 			tint = ICE
-		if "drip" in tags:
+		var tall = g.px * 0.7
+		if "jelly" in tags:
 			tint = BLUE.lerp(ICE, 0.55)
-			stretch.y = 1.09 if reduce else 1.12 + sin(clock * 7.0 + i * 0.5) * 0.12
-			skew = 0.22
+			if not reduce:
+				var squash = exp(-age * 6.0) * sin(age * 26.0) * 0.3
+				var u = fmod(clock * 1.4 - i * 0.11, 1.0)
+				if u < 0.25:
+					at.y -= roundf(sin(u / 0.25 * PI) * g.px * 0.09)
+					squash = -0.08
+				elif u < 0.4:
+					squash += (1.0 - (u - 0.25) / 0.15) * 0.16
+				elif u > 0.9:
+					squash += (u - 0.9) / 0.1 * 0.08
+				var dy = roundf(squash * tall)
+				stretch = Vector2(1.0 + roundf(dy / tall * 0.8 * g.w) / maxf(g.w, 1.0), 1.0 - dy / tall)
+		if "slurp" in tags:
+			tint = BLUE.lerp(ICE, 0.55)
+			if not reduce:
+				var pull = 0.0
+				if age < 0.14:
+					pull = pow(1.0 - age / 0.14, 2.0) * 2.0
+				var u = fmod(clock * 0.6 + i * 0.05, 1.0)
+				if u < 0.12:
+					pull += sin(u / 0.12 * PI) * 0.5
+				at.x += roundf(pull * 6.0) if age < 0.14 else -roundf(pull * 4.0)
+				stretch.x = 1.0 + roundf((pull * 0.3 if age < 0.14 else -pull * 0.25) * g.w) / maxf(g.w, 1.0)
 		if "i" in tags:
 			skew = 0.22
 		if "cold" in tags:
@@ -235,22 +239,7 @@ func _draw():
 				draw_char(FONT, at + Vector2(-2, 0), letter, g.px, BLUE)
 				draw_char(FONT, at + Vector2(2, 0), letter, g.px, RED)
 				tint.a = 0.88
-		draw_set_transform_matrix(Transform2D(Vector2(stretch.x, 0), Vector2(-skew, stretch.y), at))
-		draw_char(FONT, Vector2.ZERO, letter, g.px, tint)
+		var mid = roundf(g.w * 0.5)
+		draw_set_transform_matrix(Transform2D(Vector2(stretch.x, 0), Vector2(-skew, stretch.y), at + Vector2(mid, 0)))
+		draw_char(FONT, Vector2(-mid, 0), letter, g.px, tint)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
-	for drop in drops:
-		var p = drop.p
-		var t = drop.t
-		var frame = 0
-		var y = drop.y
-		if t < HANG:
-			frame = 0 if t < HANG * 0.3 else 1 if t < HANG * 0.65 else 2
-		elif t < drop.land:
-			var f = t - HANG
-			frame = 3 if f < 0.07 else 4
-			y = roundf(drop.y + 300.0 * f * f)
-		else:
-			var s = t - drop.land
-			frame = 5 if s < 0.06 else 6 if s < 0.13 else 7 if s < 0.21 else 8 if s < 0.32 else 9
-			y = size.y - 8 - 6 * p
-		draw_texture_rect_region(DRIP, Rect2(roundf(drop.x - 4.5 * p), y, 9 * p, 6 * p), Rect2(frame * 9, 0, 9, 6))

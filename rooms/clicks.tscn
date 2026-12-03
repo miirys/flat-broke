@@ -534,6 +534,36 @@ size = Vector3(86, 44, 1)
 skin = "big"
 dark = 0.4
 
+[node name="cable" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 7.175, 0)
+size = Vector3(0.1, 4.75, 0.1)
+skin = "iron"
+solid = false
+
+[node name="cable2" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 7.325, -1.5)
+size = Vector3(0.1, 4.45, 0.1)
+skin = "iron"
+solid = false
+
+[node name="cable3" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 8.175, -1.5)
+size = Vector3(0.1, 2.75, 0.1)
+skin = "iron"
+solid = false
+
+[node name="cable4" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 8.175, 1.5)
+size = Vector3(0.1, 2.75, 0.1)
+skin = "iron"
+solid = false
+
+[node name="cable5" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 7.475, 0)
+size = Vector3(0.1, 4.15, 0.1)
+skin = "iron"
+solid = false
+
 [node name="lamp" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 4.2, 0)
 cable = 0.3
@@ -566,7 +596,7 @@ power = 3.4
 far = 7.2
 
 [node name="lamp6" parent="." instance=ExtResource("r2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.4, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3, -1.7)
 cable = 0.3
 power = 3.4
 far = 7.2

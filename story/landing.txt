@@ -1,8 +1,8 @@
 rimmy scared: WAIIT WAIT DONT HIT ME ><
 rimmy ok: im a good slime i swear
-rimmy ok: [drip]purupuru[/drip]
-rimmy ok: [drip]slurrp[/drip]
-helmet ok: whats [drip]slurrp[/drip]
+rimmy ok: [jelly]purupuru[/jelly]
+rimmy ok: [slurp]slurrp[/slurp]
+helmet ok: whats [slurp]slurrp[/slurp]
 rimmy ok: its a friendly noise. slimes do it so you dont hit them
 rimmy shock: AND YOU WERE TOTALLY GONNA HIT ME
 helmet ok: i thought you were gonna eat me
@@ -22,7 +22,7 @@ helmet ok: ...?
 rimmy ok: the auditor
 helmet ok: the who
 rimmy ok: whatever the dungeon cant afford to keep, he writes down in his book anddd
-rimmy ok: lets just say it gets [gold]budgeted[/gold]
+rimmy ok: lets just say it gets [i][gold]budgeted[/gold][/i]
 helmet ok: so he's like the dungeon boss or something right?
 rimmy ok: something like that, he's actually a pretty tall guy and has a pretty eerie looking big hat.
 rimmy shock: BUT hes actually really polite. he collects for the dungeon 
@@ -30,7 +30,7 @@ rimmy ok: if he writes you off...
 rimmy ok: then you end up a painting in the hall. ill show you
 helmet ok: is there a way to get outta here?
 rimmy ok: theres this one door up top that goes outside. it only opens with a mana cell in it
-rimmy ok: theres one spare. pike has it, its the prize in his arena
+rimmy ok: theres a spare one with pike, its the current prize for winning in his arena
 helmet ok: also [i]pike[/i]? is he another one of your kind?
 rimmy ok: ummm not really
 rimmy flat: hes one big knight. real big i gotta say. i tried to fight him once and he scraped me off his boot with a bit of bread >:(

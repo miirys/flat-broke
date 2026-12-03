@@ -27,9 +27,10 @@ func _process(dt):
 	if follow and not Talk.open:
 		keep_up()
 	var to = (aim - global_position) * Vector3(1, 0, 1)
-	var moving = to.length() > 0.4 and (not Talk.open or not follow)
+	var near = 0.9 if follow and hop == 0.0 else 0.4
+	var moving = to.length() > near and (not Talk.open or not follow)
 	# dont stop in the air
-	if careful and hop > 0.0 and fmod(hop, TAU) < PI:
+	if hop > 0.0 and fmod(hop, TAU) < PI:
 		moving = true
 	if moving:
 		if not careful:
@@ -37,7 +38,7 @@ func _process(dt):
 			var speed = pace
 			if follow:
 				speed = clamp(to.length() * 2.2, 1.5, 11.0)
-			global_position += to.normalized() * min(speed * dt * max(0.1, sin(hop)) * 1.6, to.length())
+			global_position += to.normalized() * min(speed * dt * max(0.0, sin(hop)) * 1.6, to.length())
 		else:
 			if hop == 0.0:
 				hop = PI * 1.5
@@ -45,7 +46,7 @@ func _process(dt):
 			var speed = minf(pace, 0.9 + to.length() * 0.8)
 			global_position += to.normalized() * min(speed * dt * max(0.0, sin(hop)) * 1.6, to.length())
 	else:
-		if hop > 0.0 and careful and not Set.reduce_motion and flat_t <= 0.0:
+		if hop > 0.0 and not Set.reduce_motion and flat_t <= 0.0:
 			settle()
 		hop = 0.0
 	var down = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.5, global_position + Vector3.DOWN * 4.0, 1)
@@ -63,7 +64,7 @@ func _process(dt):
 	else:
 		pic.go("hop" if moving else "idle")
 		# hop frames go land, squat, jump, fall so match them to the hop
-		if careful and moving:
+		if moving:
 			pic.pause()
 			pic.frame = (int(fmod(hop, TAU) / TAU * 8.0) + 2) % 8
 	if flat_t > 0.0:
@@ -114,6 +115,7 @@ func keep_up():
 func mutter(s):
 	saying += 1
 	var me = saying
+	bubble.pixel_size = 0.021 if Set.big_text else 0.017
 	bubble.show()
 	for i in s.length():
 		if me != saying:
@@ -122,6 +124,6 @@ func mutter(s):
 		if i % 3 == 0:
 			Snd.blip("rimmy")
 		await get_tree().create_timer(0.035, false).timeout
-	await get_tree().create_timer(2.6, false).timeout
+	await get_tree().create_timer(2.2 + s.length() * 0.04, false).timeout
 	if me == saying:
 		bubble.hide()

@@ -27,16 +27,17 @@ omni_range = 2.6
 
 [node name="bubble" type="Label3D" parent="."]
 visible = false
-position = Vector3(0, 1.7, 0)
-pixel_size = 0.014
+position = Vector3(0, 1.85, 0)
+pixel_size = 0.017
 billboard = 1
 no_depth_test = true
 texture_filter = 0
-modulate = Color(0.75, 0.89, 1, 1)
-outline_modulate = Color(0.06, 0.04, 0.12, 1)
+modulate = Color(0.82, 0.93, 1, 1)
+outline_modulate = Color(0.0431, 0.0392, 0.0353, 1)
 font = ExtResource("4")
 font_size = 18
 outline_size = 9
+line_spacing = 4.0
 vertical_alignment = 2
 autowrap_mode = 3
 width = 300.0

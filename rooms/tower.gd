@@ -28,6 +28,10 @@ func cue(n):
 			Snd.play("scrape", 0.8)
 			safe_flat = false
 			Dim.set_flat(false, lane)
+		"no_answer":
+			Talk.hold()
+			await wait(1.4)
+			Talk.go()
 		"hand_wave":
 			Talk.hold()
 			hand.pose("sill")

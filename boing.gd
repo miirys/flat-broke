@@ -76,9 +76,18 @@ var floor_at = Vector3.ZERO
 @onready var blob = $blob
 @onready var glow = $glow
 @onready var trail = $trail.get_children()
+var stamp_t = 0.0
+var impact = 0.0
+var stamp_i = 0
+var stamp_age = []
 
 func _ready():
 	add_to_group("helmet")
+	# moved in _process, interpolation smears them
+	stamp_age.resize(trail.size())
+	stamp_age.fill(9.0)
+	for g in trail:
+		g.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 func steer():
 	if frozen or held_by:
@@ -309,6 +318,7 @@ func whirling(dt):
 		return
 	for f in get_tree().get_nodes_in_group("foes"):
 		if f.can_hit() and f.middle().distance_to(global_position) < 2.6 + f.girth:
+			impact = vel.length()
 			f.whacked(self)
 			Fx.star(f.middle(), 1.6)
 			Fx.time_out(35)
@@ -336,6 +346,7 @@ func strike():
 	away = away.normalized()
 	var mid = (global_position + f.middle()) / 2
 	var to = f.middle() - global_position
+	impact = vel.length()
 	var how = f.take(self)
 	squash_n = away
 	squash = 0.45
@@ -358,7 +369,7 @@ func strike():
 	struck.emit(f, how)
 
 func find_target():
-	if lunge > 0.0:
+	if lunge > 0.0 or wind > 0.0:
 		return
 	var best = 7.5
 	var found = null
@@ -378,6 +389,8 @@ func find_target():
 				continue
 		if f.open_now():
 			d -= 4.0
+		if f == target:
+			d -= 1.2
 		if d < best and can_see(f.middle()):
 			best = d
 			found = f
@@ -576,6 +589,9 @@ func slam(at):
 		if f.can_hit() and f.middle().distance_to(at) < 2.7 + f.girth:
 			f.shocked(self)
 
+func oomph(n):
+	return roundi(n * clampf(1.15 + (impact - 14.0) * 0.02, 1.0, 1.45))
+
 func hurt(n, from):
 	if ghost > 0.0 or frozen or Talk.open or hp <= 0:
 		return
@@ -620,7 +636,7 @@ func _process(dt):
 		pic.squish = Vector2(tall, wide)
 	pic.position.y = -R * clamp(squash, 0.0, 1.0) * 0.8
 	draw_me(dt)
-	ghosts()
+	ghosts(dt)
 
 	var p = get_global_transform_interpolated().origin
 	var q = PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 30.0, 1 | 4)
@@ -684,15 +700,33 @@ func draw_me(dt):
 	pic.visible = ghost <= 0.0 or frozen or fmod(ghost, 0.14) > 0.05 or lunge > 0.0
 	glow.light_energy = lerp(glow.light_energy, 1.6 if row == "hot" else 0.7, 10 * dt)
 
-func ghosts():
+func ghosts(dt):
 	var fast = lunge > 0.0 or diving or spinning > 0.0 or chain > 1 or dash > 0.0
-	for i in trail.size():
-		var g = trail[i]
-		g.visible = fast
-		if not fast:
-			g.global_position = global_position
-			continue
-		g.global_position = g.global_position.lerp(global_position, 0.5 - i * 0.1)
+	var stamping = fast and pic.visible and not Set.reduce_motion
+	stamp_t = stamp_t - dt if stamping else 0.0
+	if stamping and stamp_t <= 0.0:
+		stamp_t = maxf(stamp_t + 0.05, 0.0)
+		var g = trail[stamp_i]
+		stamp_age[stamp_i] = 0.0
+		stamp_i = (stamp_i + 1) % trail.size()
+		var at = get_global_transform_interpolated().origin + Vector3.UP * pic.position.y
+		var cam = get_viewport().get_camera_3d()
+		if cam:
+			at -= cam.global_basis.z * 0.06
+		g.global_position = at
 		g.animation = pic.animation
 		g.frame = pic.frame
-		g.tint = Color(0.2, 0.5, 1.0, 0.7 - i * 0.15)
+		g.squish = pic.squish
+		g.lean = pic.lean
+		g.flip_h = pic.flip_h
+		g.show()
+	for i in trail.size():
+		var g = trail[i]
+		if not g.visible:
+			continue
+		stamp_age[i] += dt
+		var k = stamp_age[i] / 0.22
+		if k >= 1.0:
+			g.hide()
+			continue
+		g.tint = Color(0.3, 0.55, 1.0, 0.6 * (1.0 - k) * (1.0 - k))

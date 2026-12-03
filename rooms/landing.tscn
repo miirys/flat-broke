@@ -19,9 +19,6 @@ size = Vector2(4.2, 0.6667)
 [sub_resource type="QuadMesh" id="s3"]
 size = Vector2(2.2, 0.6667)
 
-[sub_resource type="QuadMesh" id="s4"]
-size = Vector2(3.4, 0.6667)
-
 [sub_resource type="QuadMesh" id="s5"]
 size = Vector2(2, 0.6667)
 
@@ -681,6 +678,12 @@ size = Vector3(46, 2.5, 7.4)
 skin = "ground"
 solid = false
 
+[node name="beam" parent="stone" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.125, 14.1, -2.225)
+size = Vector3(0.45, 0.3, 3.75)
+skin = "wood"
+solid = false
+
 [node name="lamp" parent="." instance=ExtResource("r2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 6.85, -2.6)
 cable = 0.1
@@ -728,12 +731,6 @@ material_override = ExtResource("r3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 0.3, -3.96)
 cast_shadow = 0
 mesh = SubResource("s3")
-material_override = ExtResource("r3")
-
-[node name="moss5" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, -1.2, -3.96)
-cast_shadow = 0
-mesh = SubResource("s4")
 material_override = ExtResource("r3")
 
 [node name="moss6" type="MeshInstance3D" parent="."]

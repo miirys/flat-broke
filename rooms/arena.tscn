@@ -273,7 +273,7 @@ size = Vector3(0.1, 2.5, 0.1)
 skin = "iron"
 
 [node name="iron6" parent="stone" instance=ExtResource("r1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5125, 6.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 6.5, 0)
 size = Vector3(0.125, 3, 0.1)
 skin = "iron"
 
@@ -402,7 +402,7 @@ power = 3.8
 far = 8.5
 
 [node name="lamp3" parent="." instance=ExtResource("r2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 5, 0)
 cable = 0.3
 power = 3.8
 far = 8.5

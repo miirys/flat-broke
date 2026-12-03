@@ -5,6 +5,7 @@ signal clicked
 var waiting = false
 var slow = false
 var focus_k = 0.0
+var punch = false
 var light_at = 0.0
 var sun_at = 0.0
 var lights = {}
@@ -94,6 +95,7 @@ func meet(rimmy):
 	waiting = true
 	await clicked
 	game.hud.force = null
+	punch = not Set.reduce_motion
 	t.kill()
 	t = create_tween().set_ignore_time_scale()
 	t.tween_method(focus, focus_k, 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -114,7 +116,8 @@ func meet(rimmy):
 func focus(k):
 	focus_k = k
 	Engine.time_scale = lerpf(1.0, 0.15, k)
-	cam.close = k if not Set.reduce_motion else 0.0
+	if not punch:
+		cam.close = k if not Set.reduce_motion else 0.0
 	game.env.ambient_light_energy = light_at * lerpf(1.0, 0.25, k)
 	game.get_node("sun").light_energy = sun_at * (1.0 - k)
 	for lamp in lights:
@@ -129,6 +132,7 @@ func stop_slow():
 
 func _exit_tree():
 	game.rimmy.careful = false
+	punch = false
 	if slow:
 		stop_slow()
 		game.get_node("sun").light_energy = sun_at
@@ -177,7 +181,23 @@ func skid():
 	ball.squash_v = 0.0
 	Snd.play("scrape", 1.1, -2.0)
 	Fx.bits(ball.global_position + Vector3.DOWN * 0.5, Color("6b625a"), 6, 3.0)
-	Fx.bump(0.15)
+	if not punch:
+		Fx.bump(0.15)
+		return
+	Fx.time_out(120)
+	Fx.bump(0.4)
+	Fx.bits(ball.global_position + Vector3(0.6, -0.4, 0), Color("6b625a"), 8, 5.0)
+	var rimmy = game.rimmy
+	rimmy.pic.squish = Vector2(0.72, 1.3)
+	var t = create_tween().set_ignore_time_scale()
+	t.tween_interval(0.12)
+	t.tween_property(rimmy.pic, "squish", Vector2.ONE, 0.55).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(cam, "close", 0.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	t.tween_callback(set.bind("punch", false))
+	for lamp in lights:
+		var flick = create_tween().set_ignore_time_scale()
+		flick.tween_property(lamp, "power", lights[lamp] * 0.4, 0.05)
+		flick.tween_property(lamp, "power", lights[lamp], 0.3)
 
 func cue(n):
 	if n != "door":

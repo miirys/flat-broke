@@ -15,6 +15,7 @@ class_name Room
 # empty = anywhere
 @export var cam_box = AABB()
 @export var cam_turn = PI
+@export var cam_rail = false
 
 signal done
 
@@ -58,4 +59,4 @@ func finish():
 		done.emit()
 
 func _process(_dt):
-	$front.visible = Dim.k < 0.35
+	$front.visible = Dim.k < 0.35 and not cam_rail

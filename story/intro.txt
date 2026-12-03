@@ -7,6 +7,6 @@ card: the last thing she did was throw her helmet down the lost property chute
 @cue shaft_drop
 @cue shaft_rock
 think: ow
-think: did somebody just throw me
-think: wait. do i have legs
+think: did i just get thrown down?
+think: what even am i? who am i?
 @cue shaft_fall

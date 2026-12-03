@@ -44,7 +44,6 @@ var mouse_mode = Input.MOUSE_MODE_VISIBLE
 var hint_t = 0.0
 var hint_room
 var skipping = false
-var skip_t = 0.0
 var card_t = 0.0
 var old_mouse = Input.MOUSE_MODE_VISIBLE
 
@@ -159,7 +158,6 @@ func card(line):
 	var me = run
 	if not cards.visible:
 		skipping = false
-		skip_t = 0.0
 		cards.show()
 		card_text.hide()
 		$Ui/Cards/Skip.visible = FileAccess.file_exists("user://seen_intro")
@@ -212,7 +210,7 @@ func end_cards():
 		f.store_string("yes")
 
 func player():
-	return Set.player_name if not Set.player_name.is_empty() else "you"
+	return Set.player_name.left(12) if not Set.player_name.is_empty() else "you"
 
 func ask_name():
 	naming = true
@@ -233,7 +231,11 @@ func unlock_mouse():
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func save_name(_text = ""):
-	Set.change("player_name", field.text)
+	var clean = ""
+	for c in field.text:
+		if c.unicode_at(0) >= 32 and words.FONT.has_char(c.unicode_at(0)):
+			clean += c
+	Set.change("player_name", clean)
 	close_name()
 	named.emit()
 
@@ -381,15 +383,13 @@ func accent(tag):
 		if not Set.reduce_motion:
 			$FaceMove.stop()
 			$FaceMove.play("zoom")
-	elif tag == "drip":
-		box.get_node("Drips").modulate.a = 1.0
 	elif tag == "cold":
 		box.get_node("Ice").modulate.a = 0.76
 		face.modulate = Color("aed5f1")
 	elif tag == "shake" and not Set.reduce_motion:
 		$FaceMove.stop()
 		$FaceMove.play("shake")
-	if not Set.reduce_motion and tag in ["slam", "drip", "cold"]:
+	if not Set.reduce_motion and tag in ["slam", "cold"]:
 		box.rotation = 0.0
 		$Border.stop()
 		$Border.play(tag)
@@ -465,6 +465,10 @@ func _input(e):
 	if e is InputEventKey:
 		key = e.keycode if e.keycode != 0 else e.physical_keycode
 		if key == KEY_ESCAPE:
+			if cards.visible and e.pressed and not e.echo and not skipping:
+				skipping = true
+				more.emit()
+				get_viewport().set_input_as_handled()
 			return
 		if not e.pressed or e.echo:
 			key = 0
@@ -510,15 +514,6 @@ func _process(dt):
 			card_t -= dt
 			if card_t <= 0.0:
 				more.emit()
-		if Input.is_key_pressed(KEY_ESCAPE):
-			skip_t += dt
-			$Ui/Cards/Skip.modulate.a = 1.0
-			if skip_t > 0.6 and not skipping:
-				skipping = true
-				more.emit()
-		else:
-			skip_t = 0.0
-			$Ui/Cards/Skip.modulate.a = 0.6
 	if box.visible:
 		words.tick(dt, Set.text_speed, fixed)
 		if words.done():
