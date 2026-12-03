@@ -488,7 +488,7 @@ mouse_filter = 2
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.0196, 0.0118, 0.0588, 1.0)
+color = Color(0.0431, 0.0392, 0.0353, 1.0)
 
 [node name="Text" type="Control" parent="Ui/Cards"]
 anchor_top = 0.5
@@ -513,7 +513,7 @@ mouse_filter = 2
 text = "esc skip"
 horizontal_alignment = 2
 theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.4392, 0.4627, 0.6118, 1.0)
+theme_override_colors/font_color = Color(0.4784, 0.4471, 0.4078, 1.0)
 
 [node name="Pages" type="AnimationPlayer" parent="."]
 process_mode = 1

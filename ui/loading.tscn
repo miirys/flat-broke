@@ -92,7 +92,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 material = SubResource("Unlit")
-color = Color(0.0196, 0.0118, 0.0588, 1)
+color = Color(0.0431, 0.0392, 0.0353, 1)
 
 [node name="Corner" type="Node2D" parent="Sheet"]
 

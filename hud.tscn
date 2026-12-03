@@ -328,7 +328,7 @@ vertical_alignment = 1
 theme_override_fonts/font = ExtResource("pixel")
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.9569, 0.9216, 0.8745, 1.0)
-theme_override_colors/font_outline_color = Color(0.0196, 0.0118, 0.0588, 1.0)
+theme_override_colors/font_outline_color = Color(0.0431, 0.0392, 0.0353, 1.0)
 theme_override_constants/outline_size = 7
 
 [node name="boss" type="Control" parent="."]
@@ -389,7 +389,7 @@ theme_override_styles/fill = SubResource("BossFill")
 mouse_filter = 2
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.0196, 0.0118, 0.0588, 1.0)
+color = Color(0.0431, 0.0392, 0.0353, 1.0)
 
 [node name="Notice" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("Anims")}

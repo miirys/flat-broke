@@ -10,6 +10,8 @@ const PAPER = Color("f4ebdf")
 const BLUE = Color("36a9ee")
 const ICE = Color("7fd4ff")
 const RED = Color("ef8f8f")
+const DEEP = Color("15519e")
+const HANG = 0.32
 
 var pages = []
 var glyphs = []
@@ -162,14 +164,18 @@ func tick(dt, speed, still):
 			if "cold" in g.tags:
 				wait += 0.03
 			feel(shown - 1)
-			if "drip" in g.tags and voice and not reduce and shown % 2 == 0:
-				drops.append({"at": g.at + Vector2(g.w * 0.5, 3), "fall": 0.0})
+			if "drip" in g.tags and voice and not reduce and shown % 3 == 0 and drops.size() < 3:
+				var p = roundi(g.px / 14.0)
+				var top = g.at.y + 1
+				var floor_y = size.y - 8
+				var land = HANG + sqrt(maxf(0.0, floor_y - top - 6 * p) / 300.0)
+				drops.append({"x": roundf(g.at.x + g.w * 0.5), "y": top, "p": p, "t": 0.0, "land": land})
 	if reduce:
 		drops.clear()
 	redraw = redraw or not drops.is_empty()
 	for drop in drops:
-		drop.fall += dt
-	while not drops.is_empty() and drops[0].fall > 0.65:
+		drop.t += dt
+	while not drops.is_empty() and drops[0].t > drops[0].land + 0.42:
 		drops.pop_front()
 	if redraw or before != shown or (not reduce and (animated or clock - dt < settle)):
 		queue_redraw()
@@ -232,13 +238,47 @@ func _draw():
 		draw_char(FONT, Vector2.ZERO, letter, g.px, tint)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 	for drop in drops:
-		var bottom = size.y - 3.0
-		var y = drop.at.y + 360.0 * drop.fall * drop.fall
-		if y < bottom:
-			draw_rect(Rect2(drop.at.x, roundf(y), 3, 6), BLUE)
-			draw_rect(Rect2(drop.at.x, roundf(y), 2, 2), ICE)
+		var p = drop.p
+		var floor_y = size.y - 8
+		var t = drop.t
+		if t < HANG:
+			var h = t / HANG
+			if h < 0.3:
+				blob(drop.x, drop.y, [".bbb.", "..d.."], p)
+			elif h < 0.65:
+				blob(drop.x, drop.y, ["..b..", ".bbb.", ".ibd.", "..d.."], p)
+			else:
+				blob(drop.x, drop.y, ["..b..", "..b..", ".bbb.", "bibbd", "bbbdd", ".ddd."], p)
+		elif t < drop.land:
+			var f = t - HANG
+			var bottom = roundf(drop.y + 6 * p + 300.0 * f * f)
+			if f < 0.07:
+				blob(drop.x, bottom - 5 * p, ["..b..", ".bbb.", "bibbd", "bibdd", ".ddd."], p)
+			else:
+				blob(drop.x, bottom - 6 * p, ["..b..", "..b..", ".bbb.", "bibbd", "bibdd", ".ddd."], p)
 		else:
-			var spread = clampf((y - bottom) * 0.12, 2.0, 15.0)
-			var fade = Color(ICE, 1.0 - drop.fall / 0.65)
-			draw_rect(Rect2(drop.at.x - spread, bottom - 3, 3, 3), fade)
-			draw_rect(Rect2(drop.at.x + spread, bottom - 5, 3, 3), fade)
+			var s = t - drop.land
+			if s < 0.06:
+				blob(drop.x, floor_y - 3 * p, ["...b...", ".bbibd.", "bbbbbdd"], p)
+			elif s < 0.13:
+				blob(drop.x, floor_y - 3 * p, ["b.....d", ".......", ".bbbbd."], p)
+			elif s < 0.21:
+				blob(drop.x, floor_y - 2 * p, ["i.......d", "..bbbbd.."], p)
+			elif s < 0.32:
+				blob(drop.x, floor_y - p, ["d..bbd..d"], p)
+			elif s < 0.42:
+				blob(drop.x, floor_y - p, ["..dbd.."], p)
+
+func blob(x, y, rows, p):
+	var left = roundf(x - rows[0].length() * p * 0.5)
+	for r in rows.size():
+		for c in rows[r].length():
+			var ch = rows[r][c]
+			if ch == ".":
+				continue
+			var col = BLUE
+			if ch == "i":
+				col = ICE
+			elif ch == "d":
+				col = DEEP
+			draw_rect(Rect2(left + c * p, y + r * p, p, p), col)

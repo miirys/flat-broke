@@ -224,10 +224,10 @@ func move_pick(move):
 func paint_rows():
 	for i in rows.size():
 		var b = rows[i]
-		var ink = Color("797386") if b.disabled else PAPER
+		var ink = Color("7a746c") if b.disabled else PAPER
 		if page == "title":
 			var light = shaft.lit(b.position + Vector2(140, 12))
-			ink = Color("696176").lerp(ink, light)
+			ink = Color("6a635b").lerp(ink, light)
 			var lit_ink = Color("c7a789").lerp(AMBER, light)
 			if i == sel:
 				ink = ink.lerp(lit_ink, ember)
