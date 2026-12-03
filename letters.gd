@@ -190,7 +190,7 @@ func _draw():
 				var squash = exp(-age * 6.0) * sin(age * 26.0) * 0.3
 				var u = fmod(clock * 1.4 - i * 0.11, 1.0)
 				if u < 0.25:
-					at.y -= roundf(sin(u / 0.25 * PI) * g.px * 0.09)
+					at.y -= roundf(sin(u / 0.25 * PI) * g.px * 0.05)
 					squash = -0.08
 				elif u < 0.4:
 					squash += (1.0 - (u - 0.25) / 0.15) * 0.16
