@@ -8,6 +8,7 @@ var said = 0
 var tunes = {}
 var now = ""
 var quiet = false
+var moved = 0
 
 func _ready():
 	process_mode = PROCESS_MODE_ALWAYS
@@ -36,6 +37,12 @@ func play(n, pitch = 1.0, db = 0.0):
 	p.pitch_scale = pitch
 	p.volume_db = db - 5.0
 	p.play()
+
+func move():
+	if Time.get_ticks_msec() - moved < 90:
+		return
+	moved = Time.get_ticks_msec()
+	play("move", randf_range(0.96, 1.04), -3.0)
 
 func blip(who):
 	var n = "blip_" + who

@@ -206,7 +206,7 @@ func select(index, sound = true):
 		return
 	sel = index
 	if sound:
-		Snd.play("move")
+		Snd.move()
 		if moving():
 			$Spark.stop()
 			$Spark.play("spark")

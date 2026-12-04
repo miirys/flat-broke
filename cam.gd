@@ -47,6 +47,8 @@ func snap():
 	hold = -1.0
 	perch = spot.y
 	rail_y = perch + 1.6
+	if rail and box.size.y > 8.5:
+		rail_y = clampf(rail_y, box.position.y + 4.5, box.end.y - 4.0)
 
 func _process(dt):
 	if not ball:
@@ -109,7 +111,9 @@ func deep_cam(p, k, dt):
 	var dir = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, clamp(pitch - lift, -1.2, 0.4)) * Vector3.BACK
 	var mid = spot + Vector3.UP * 0.8
 	if rail:
-		mid = Vector3(lerpf(box.get_center().x, spot.x, 0.2), rail_y, box.get_center().z)
+		var view = get_viewport().get_visible_rect().size
+		var wide = view.x / maxf(view.y, 1.0)
+		mid = Vector3(lerpf(box.get_center().x, spot.x, clampf(1.6 - wide * 0.8, 0.2, 1.0)), rail_y, box.get_center().z)
 	elif k < 0.3:
 		var head = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(spot, spot + Vector3.UP * 1.1, 1))
 		if head:
@@ -170,7 +174,7 @@ func climb(p, dt):
 	var want = perch + 1.6
 	want = maxf(want, p.y - 2.2)
 	want = minf(want, p.y + 3.3)
-	if box.size != Vector3.ZERO:
+	if box.size.y > 8.5:
 		want = clampf(want, box.position.y + 4.5, box.end.y - 4.0)
 	var rate = 18.0 if want < rail_y - 0.5 else 11.0
 	rail_y = lerpf(rail_y, want, 1.0 - exp(-rate * dt))

@@ -27,10 +27,20 @@ var warming = false
 var safe = Vector3.ZERO
 var safe_flat = false
 var falls = 0
+var fill
 
 func _ready():
 	add_to_group("room")
-	set_process(has_node("front"))
+	if left_end > -999.0:
+		fill = preload("res://chunk.tscn").instantiate()
+		fill.solid = false
+		fill.dark = 0.4
+		fill.visible = false
+		fill.position = Vector3((left_end + right_end) / 2, low + 30.0, lane - 40.0)
+		fill.skin = "big"
+		fill.size = Vector3(right_end - left_end + 60.0, 80.0, 1.0)
+		add_child(fill)
+	set_process(has_node("front") or fill != null)
 
 func enter():
 	ball.wide_view = false
@@ -59,4 +69,7 @@ func finish():
 		done.emit()
 
 func _process(_dt):
-	$front.visible = Dim.k < 0.35 and not cam_rail
+	if fill:
+		fill.visible = Dim.k > 0.02
+	if has_node("front"):
+		$front.visible = Dim.k < 0.35 and not cam_rail

@@ -320,6 +320,7 @@ func whirling(dt):
 		if f.can_hit() and f.middle().distance_to(global_position) < 2.6 + f.girth:
 			impact = vel.length()
 			f.whacked(self)
+			impact = 0.0
 			Fx.star(f.middle(), 1.6)
 			Fx.time_out(35)
 
@@ -348,6 +349,7 @@ func strike():
 	var to = f.middle() - global_position
 	impact = vel.length()
 	var how = f.take(self)
+	impact = 0.0
 	squash_n = away
 	squash = 0.45
 	ghost = max(ghost, 0.3)

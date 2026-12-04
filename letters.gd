@@ -18,6 +18,7 @@ var clock = 0.0
 var wait = 0.0
 var reduce = false
 var animated = false
+var skipped = 0.0
 var settle = 0.0
 var paper = PAPER
 
@@ -113,6 +114,7 @@ func finish():
 		if g.has("tags"):
 			check_motion(g.tags)
 			feel(i)
+	skipped = clock
 	shown = glyphs.size()
 	wait = 0.0
 	spoke.emit(false)
@@ -188,10 +190,10 @@ func _draw():
 			tint = BLUE.lerp(ICE, 0.55)
 			if not reduce:
 				var squash = exp(-age * 6.0) * sin(age * 26.0) * 0.3
-				var u = fmod(clock * 1.4 - i * 0.11, 1.0)
+				var u = fposmod(clock * 1.4 - i * 0.11, 1.0)
 				if u < 0.25:
 					at.y -= roundf(sin(u / 0.25 * PI) * g.px * 0.05)
-					squash = -0.08
+					squash -= sin(u / 0.25 * PI) * 0.08
 				elif u < 0.4:
 					squash += (1.0 - (u - 0.25) / 0.15) * 0.16
 				elif u > 0.9:
@@ -200,15 +202,12 @@ func _draw():
 				stretch = Vector2(1.0 + roundf(dy / tall * 0.8 * g.w) / maxf(g.w, 1.0), 1.0 - dy / tall)
 		if "slurp" in tags:
 			tint = BLUE.lerp(ICE, 0.55)
-			if not reduce:
-				var pull = 0.0
-				if age < 0.14:
-					pull = pow(1.0 - age / 0.14, 2.0) * 2.0
-				var u = fmod(clock * 0.6 + i * 0.05, 1.0)
-				if u < 0.12:
-					pull += sin(u / 0.12 * PI) * 0.5
-				at.x += roundf(pull * 6.0) if age < 0.14 else -roundf(pull * 4.0)
-				stretch.x = 1.0 + roundf((pull * 0.3 if age < 0.14 else -pull * 0.25) * g.w) / maxf(g.w, 1.0)
+			var last = i
+			while last + 1 < glyphs.size() and "slurp" in glyphs[last + 1].get("tags", []):
+				last += 1
+			var since = clock - glyphs[last].born if glyphs[last].born >= 0.0 else clock - skipped
+			if not reduce and letter in "rR" and last < shown and since > 0.14 and fposmod(since - 0.14, 2.6) < 0.16:
+				at.y += roundf(g.px / 9.0)
 		if "i" in tags:
 			skew = 0.22
 		if "cold" in tags:

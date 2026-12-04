@@ -139,10 +139,11 @@ func think(dt):
 func flash():
 	open = true
 	pic.hit = 0.6
-	if Time.get_ticks_msec() - rattled > 300:
+	if Time.get_ticks_msec() - rattled > 120:
 		rattled = Time.get_ticks_msec()
 		Snd.play("bones", randf_range(1.2, 1.4), -10.0)
-	Fx.number(middle() + Vector3.UP * tall, "!", Color("f2a63b"), 1.6)
+	if ball.target != self:
+		Fx.number(middle() + Vector3.UP * tall, "!", Color("f2a63b"), 1.2)
 
 func swing():
 	Snd.play("lunge", 0.7, -8.0)

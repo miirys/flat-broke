@@ -10,6 +10,7 @@ var dying = 0.0
 var dip_t = 0.0
 var out = false
 var fresh = true
+var hang
 
 func _ready():
 	$wire.mesh = $wire.mesh.duplicate()
@@ -17,11 +18,17 @@ func _ready():
 	$wire.position.y = cable / 2.0 + 0.3
 	$light.omni_range = far
 	add_to_group("lamps")
+	hang = position
 
 func _process(dt):
 	t += dt
 	if not Set.reduce_motion:
 		rotation.z = sin(t * 0.9) * 0.03
+		var top = Vector3.UP * (cable + 0.3)
+		position = hang + top - basis * top
+	elif rotation.z != 0.0:
+		rotation.z = 0.0
+		position = hang
 	if spare and not out:
 		low_mana()
 	fresh = false

@@ -160,7 +160,7 @@ func card(line):
 		skipping = false
 		cards.show()
 		card_text.hide()
-		$Ui/Cards/Skip.visible = FileAccess.file_exists("user://seen_intro")
+		$Ui/Cards/Skip.visible = true
 		$Ui/Cards/Skip.modulate.a = 0.6
 		var room = get_tree().get_first_node_in_group("room")
 		if room:
@@ -210,12 +210,13 @@ func end_cards():
 		f.store_string("yes")
 
 func player():
-	return Set.player_name.left(12) if not Set.player_name.is_empty() else "you"
+	var n = clean_name(Set.player_name)
+	return n if not n.is_empty() else "you"
 
 func ask_name():
 	naming = true
 	mouse_mode = Input.mouse_mode
-	field.text = Set.player_name
+	field.text = clean_name(Set.player_name)
 	name_box.show()
 	unlock_mouse()
 	field.grab_focus()
@@ -230,12 +231,15 @@ func unlock_mouse():
 		room.game.hud.menu.had = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-func save_name(_text = ""):
+func clean_name(text):
 	var clean = ""
-	for c in field.text:
+	for c in text:
 		if c.unicode_at(0) >= 32 and words.FONT.has_char(c.unicode_at(0)):
 			clean += c
-	Set.change("player_name", clean)
+	return " ".join(clean.split(" ", false)).left(12).strip_edges()
+
+func save_name(_text = ""):
+	Set.change("player_name", clean_name(field.text))
 	close_name()
 	named.emit()
 
@@ -445,7 +449,7 @@ func pick(opts):
 func select(index, sound = true):
 	index = wrapi(index, 0, rows.size())
 	if sound and index != sel:
-		Snd.play("move")
+		Snd.move()
 	sel = index
 	for i in rows.size():
 		var row = rows[i].row

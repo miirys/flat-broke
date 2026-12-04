@@ -28,6 +28,7 @@ func _ready():
 	if cfg.load("user://settings.cfg") == OK:
 		for key in SAVES:
 			set(key, cfg.get_value("game", key, get(key)))
+	player_name = " ".join(str(player_name).split(" ", false)).left(12)
 	apply()
 	apply_keys()
 	if not OS.has_feature("web"):

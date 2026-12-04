@@ -3,6 +3,7 @@
 [ext_resource type="FontVariation" path="res://fonts/pixel_ui.tres" id="font"]
 [ext_resource type="Texture2D" path="res://ui/track.png" id="track"]
 [ext_resource type="Texture2D" path="res://ui/knob.png" id="knob"]
+[ext_resource type="Texture2D" path="res://ui/fill.png" id="fill_tex"]
 [ext_resource type="Texture2D" path="res://ui/tick.png" id="off"]
 [ext_resource type="Texture2D" path="res://ui/ticked.png" id="on"]
 [ext_resource type="Texture2D" path="res://ui/plate.png" id="plate"]
@@ -35,8 +36,8 @@ texture = ExtResource("track")
 content_margin_top = 6.0
 content_margin_bottom = 6.0
 
-[sub_resource type="StyleBoxFlat" id="fill"]
-bg_color = Color(0.4196, 0.3843, 0.3529, 1.0)
+[sub_resource type="StyleBoxTexture" id="fill"]
+texture = ExtResource("fill_tex")
 
 [resource]
 default_font = ExtResource("font")

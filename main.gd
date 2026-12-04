@@ -257,6 +257,7 @@ func begin():
 	if f.load(SAVE) == OK:
 		n = ROOMS.find(f.get_value("run", "room", ""))
 	if n <= 0:
+		Set.change("player_name", "")
 		room.begin()
 		return
 	mana = f.get_value("run", "mana", mana)

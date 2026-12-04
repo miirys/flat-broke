@@ -6,6 +6,7 @@ var cam
 var foe
 var hint_t = 0.0
 var force = null
+var fade_in
 var loading = false
 var last_lit = -2
 var shiver = false
@@ -143,8 +144,14 @@ func point_at(word, near = null):
 			tag_word = ""
 			tag_on = null
 			was_hot = false
+			if fade_in:
+				fade_in.kill()
 			if Set.reduce_motion:
 				tag.hide()
+			elif not $tag/body/Word.visible:
+				fade_in = create_tween().set_ignore_time_scale()
+				fade_in.tween_property(tag, "modulate:a", 0.0, 0.12)
+				fade_in.tween_callback(tag.hide)
 			else:
 				$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.01)
 				$TagPop.play("out")
@@ -174,12 +181,22 @@ func point_at(word, near = null):
 	$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.01)
 	pop_tag(word)
 
-func pop_tag(word):
+func pop_tag(word, quiet = false):
 	if tag_word == "":
+		if fade_in:
+			fade_in.kill()
 		tag.show()
 		if Set.reduce_motion:
 			tag.scale = Vector2.ONE
 			tag.modulate.a = 1.0
+		elif quiet:
+			$TagPop.stop()
+			tag.scale = Vector2.ONE
+			tag.modulate.a = 0.0
+			if fade_in:
+				fade_in.kill()
+			fade_in = create_tween().set_ignore_time_scale()
+			fade_in.tween_property(tag, "modulate:a", 1.0, 0.15)
 		else:
 			$TagPop.play("in")
 	tag_word = word
@@ -220,11 +237,11 @@ func tag_target(it, dt):
 		glide = 1.0
 	elif it != tag_on:
 		tag_from = tag.position
-		glide = 0.0
+		glide = 1.0 if hot else 0.0
 	tag_on = it
-	glide = minf(glide + real / 0.12, 1.0)
+	glide = 1.0 if hot else minf(glide + real / 0.12, 1.0)
 	tag.position = tag_from.lerp(at, smoothstep(0.0, 1.0, glide)).round()
 	var body = $tag/body
 	body.modulate.a = move_toward(body.modulate.a, bright, real * 6.0)
 	$TagPop.speed_scale = 1.0 / maxf(Engine.time_scale, 0.01)
-	pop_tag(word.text)
+	pop_tag(word.text, quiet)
