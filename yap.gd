@@ -6,6 +6,9 @@ signal chose
 signal named
 
 const CHOICE = preload("res://ui/choice.tscn")
+# auto lines (the ending) stay up this long, plus a bit per letter
+const AUTO_HOLD = 1.4
+const AUTO_PER_CHAR = 0.085
 const FACES = {
 	"rimmy": preload("res://sprites/face_rimmy.png"),
 	"ida": preload("res://sprites/face_ida.png"),
@@ -47,6 +50,8 @@ var hint_room
 var skipping = false
 var card_t = 0.0
 var old_mouse = Input.MOUSE_MODE_VISIBLE
+var auto = false
+var auto_at = 0.0
 
 @onready var ui = $Ui
 @onready var box = $Ui/Line
@@ -70,6 +75,7 @@ func _ready():
 func stop():
 	run += 1
 	go()
+	auto = false
 	open = false
 	here = []
 	reading = false
@@ -86,7 +92,8 @@ func stop():
 	more.emit()
 	chose.emit("end")
 
-func say(key):
+# by_itself: no skipping. @at waits on the song
+func say(key, by_itself = false):
 	if open:
 		return
 	var txt = FileAccess.get_file_as_string("res://story/%s.txt" % key)
@@ -106,6 +113,7 @@ func say(key):
 		else:
 			lines.append(s)
 	open = true
+	auto = by_itself
 	ui.show()
 	hint.hide()
 	who = ""
@@ -123,6 +131,10 @@ func say(key):
 			if held:
 				box.hide()
 			while me == run and (held or get_tree().paused):
+				await get_tree().process_frame
+		elif s.begins_with("@at "):
+			var song = Snd.tunes.get(Snd.now)
+			while me == run and song and song.playing and song.get_playback_position() < float(s.substr(4)):
 				await get_tree().process_frame
 		elif s == "@name":
 			await ask_name()
@@ -157,6 +169,7 @@ func say(key):
 		Input.action_release(action)
 	box.hide()
 	open = false
+	auto = false
 	here = []
 	ui.visible = hint_t > 0.0
 
@@ -370,6 +383,7 @@ func read(line):
 			words.finish()
 		ready_at = -1.0
 		tap_at = -1.0
+		auto_at = clock + AUTO_HOLD + words.pages[i].size() * AUTO_PER_CHAR
 		reading = true
 		next.hide()
 		await more
@@ -498,7 +512,7 @@ func _input(e):
 	if not rows.is_empty() and e is InputEventMouse and not captured:
 		return
 	get_viewport().set_input_as_handled()
-	if held:
+	if held or auto:
 		return
 	if not rows.is_empty():
 		if clock < ready_at:
@@ -539,6 +553,11 @@ func _process(dt):
 			if reading and ready_at < 0.0:
 				ready_at = clock + 0.25
 		var up = reading and ready_at >= 0.0 and clock >= ready_at
+		if auto:
+			if up and clock >= auto_at and clock >= ready_at + 0.6:
+				reading = false
+				more.emit()
+			up = false
 		if up and not next.visible:
 			show_key()
 		elif not up:

@@ -21,7 +21,7 @@ func think(dt):
 
 func shove():
 	Snd.play("hard", 0.8)
-	Fx.ring(global_position + Vector3.UP * 0.2, Color("d98558"), 3.4)
+	Fx.ring(global_position, Color("d98558"), 3.4)
 	Fx.bump(0.6)
 	if to_ball().length() < 3.4 and abs(ball.global_position.y - global_position.y) < 1.6:
 		ball.hurt(dmg, global_position)

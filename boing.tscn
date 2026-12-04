@@ -27,6 +27,7 @@ script = ExtResource("1")
 shape = SubResource("1")
 
 [node name="pic" type="AnimatedSprite3D" parent="."]
+layers = 2
 offset = Vector2(0, 8)
 pixel_size = 0.0416667
 shaded = true
@@ -39,6 +40,7 @@ script = ExtResource("pic")
 [node name="glow" type="OmniLight3D" parent="."]
 light_color = Color(0.35, 0.65, 1, 1)
 light_energy = 0.7
+light_cull_mask = 4294967293
 omni_range = 3.4
 
 [node name="blob" type="MeshInstance3D" parent="."]
@@ -50,6 +52,7 @@ material_override = SubResource("3")
 [node name="trail" type="Node3D" parent="."]
 
 [node name="ghost1" type="AnimatedSprite3D" parent="trail"]
+layers = 2
 top_level = true
 visible = false
 offset = Vector2(0, 8)
@@ -62,6 +65,7 @@ animation = &"a"
 script = ExtResource("pic")
 
 [node name="ghost2" type="AnimatedSprite3D" parent="trail"]
+layers = 2
 top_level = true
 visible = false
 offset = Vector2(0, 8)
@@ -74,6 +78,7 @@ animation = &"a"
 script = ExtResource("pic")
 
 [node name="ghost3" type="AnimatedSprite3D" parent="trail"]
+layers = 2
 top_level = true
 visible = false
 offset = Vector2(0, 8)
@@ -86,6 +91,7 @@ animation = &"a"
 script = ExtResource("pic")
 
 [node name="ghost4" type="AnimatedSprite3D" parent="trail"]
+layers = 2
 top_level = true
 visible = false
 offset = Vector2(0, 8)

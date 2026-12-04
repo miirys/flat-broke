@@ -17,6 +17,7 @@ func cue(n):
 	match n:
 		"shaft_voice":
 			game.hud.fade(1.0, 0.2)
+			Snd.music("hanne", 2.0)
 		"shaft_drop":
 			drop_in()
 		"shaft_rock":
@@ -48,21 +49,34 @@ func give_way():
 	while rocking < 1.5 and tired.time_left > 0.0:
 		await get_tree().process_frame
 	await wait(0.4)
-	Snd.play("chain")
-	Fx.bump(0.4)
-	await wait(0.7)
+	$anim.play("give")
+
+func creak():
+	Snd.play("chain", 0.65)
+
+func lurch():
+	Snd.play("clang", 0.7)
+	var p = $stone/hinge/tray_side.global_position + Vector3(0, 0.4, 0)
+	Fx.bits(p + Vector3(0, 0, -1.4), Color("7a433f"), 3, 2.5)
+	Fx.bits(p + Vector3(0, 0, 1.4), Color("7a433f"), 3, 2.5)
+
+func snap():
 	Snd.play("gate", 0.8)
-	for n in ["tray", "tray_side", "tray_side2"]:
-		var p = $stone.get_node(n)
-		p.get_node("shape").disabled = true
-		var t = create_tween()
-		t.tween_property(p, "position:y", -30.0, 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-		t.tween_callback(p.queue_free)
-	await wait(0.15)
+	Fx.bump(0.55)
+	var p = $stone/hinge/tray_side.global_position + Vector3(0, 0.4, 0)
+	Fx.bits(p + Vector3(0, 0, -1.4), Color("7a433f"), 6, 4.5)
+	Fx.bits(p + Vector3(0, 0, 1.4), Color("7a433f"), 6, 4.5)
+
+func tip_off():
+	$stone/hinge/tray.collision_layer = 0
+	$stone/hinge/tray_side.collision_layer = 0
 	falling = true
-	ball.set_physics_process(true)
-	ball.frozen = false
+	ball.stuck = false
 	ball.ground = 9.0
+	ball.vel.x -= 2.2
+
+func clank():
+	Snd.play("hard", 0.75)
 
 func _physics_process(dt):
 	if not falling and not ball.frozen:

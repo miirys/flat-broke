@@ -133,9 +133,11 @@ func deep_cam(p, k, dt):
 		d = lerpf(minf(d, reach), d, smoothstep(0.0, 0.3, k))
 		var rise = max(0.0, 3.0 - d) * 0.5
 		if rise > 0.0:
-			var roof = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(mid, mid + Vector3.UP * (rise + 0.4), 1))
-			if roof:
-				rise = maxf(0.0, roof.position.y - mid.y - 0.4)
+			# sphere not ray, the ray slipped past lamp wires
+			probe.transform = Transform3D(Basis(), mid)
+			probe.motion = Vector3.UP * (rise + 0.4)
+			var up = get_world_3d().direct_space_state.cast_motion(probe)[0]
+			rise = maxf(0.0, (rise + 0.4) * up - 0.4)
 		mid.y += rise
 	else:
 		reach = -1.0
@@ -238,7 +240,7 @@ func room_behind(mid, dir, d):
 func keep_out(from, to, dt):
 	var way = to - from
 	var full = way.length()
-	if full < 0.4:
+	if full < 0.01:
 		return to
 	probe.transform = Transform3D(Basis(), from)
 	probe.motion = way

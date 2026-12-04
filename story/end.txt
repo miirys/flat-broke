@@ -1,15 +1,21 @@
+// @at is secs into dawn.ogg
 @cue threshold
+@at 2.5
 ida ok: pike put my tile down first please
 pike ok: yes ida
 pike ok: so. rematch
 hanne ok: tomorrow. im still wet
 pike ok: ill sweep
 rimmy scared: its COLD out here ><
+@at 20.1
 @cue sleeve
 hanne ok: come here, under my sleeve
 hanne ok: (name) huh
 helmet ok: rimmy picked it
 hanne ok: ...suits you
 rimmy ok: can we stay out a bit
+@at 34.95
 helmet ok: yeah lets stay out a bit
+@at 39.75
 @cue rain_hold
+@at 55.6

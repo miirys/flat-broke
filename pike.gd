@@ -2,6 +2,7 @@ extends Boss
 
 const LEFTOVER = preload("res://leftover.tscn")
 const WAVE = preload("res://fx/boss_wave.tscn")
+const CHALK = preload("res://fx/pike_tell.tscn")
 
 const FLAT = ["chop", "rush", "leap", "axe"]
 const DEEP = ["spin", "call", "leap", "spin", "rush", "axe"]
@@ -11,9 +12,16 @@ var feinted = false
 var chopped = false
 var from = Vector3.ZERO
 
+@onready var blob = $blob
+
 func _ready():
 	full = roundi(full * 0.5)
 	super()
+
+func _physics_process(dt):
+	super(dt)
+	blob.global_position = floor_at(global_position) + Vector3.UP * 0.03
+	blob.scale = Vector3.ONE * clampf(1.0 - (global_position.y - home.y) * 0.15, 0.5, 1.0)
 
 func again():
 	super()
@@ -68,19 +76,32 @@ func tell(_dt):
 			face = d.normalized()
 		match move:
 			"rush", "feint":
-				lane_mark(center, rush_end(), 1.05)
+				scrape(center, rush_end(), 1.15, "rush")
 			"chop":
-				lane_mark(center, center + face * 2.8, 1.15)
+				scrape(center, center + face * 2.9, 1.3, "chop")
 			"leap":
-				circle(aim, 2.65)
+				ring_mark(aim, 2.65, "leap")
 			"stamp":
-				circle(center, 1.0)
+				ring_mark(center, 1.0, "leap")
 			"spin":
-				circle(center, 3.15)
+				ring_mark(center, 3.15, "spin")
+	if marked and t >= wind - 0.2:
+		for w in warnings:
+			w.dig()
 	if move == "feint" and t > 0.63 and pic.animation != "up":
 		go_feint()
 	if move == "feint":
 		parry_window()
+
+func scrape(from, to, wide, kind):
+	var m = spawn(CHALK, from + Vector3.UP * 0.055)
+	m.lane(from, to, wide, kind)
+	warnings.append(m)
+
+func ring_mark(at, size, kind):
+	mark = spawn(CHALK, at + Vector3.UP * 0.055)
+	mark.ring(size, kind)
+	warnings.append(mark)
 
 func go_feint():
 	for w in warnings:
@@ -88,7 +109,7 @@ func go_feint():
 	warnings.clear()
 	center = floor_at(global_position)
 	face = center.direction_to(feet())
-	lane_mark(center, center + face * 3.15, 1.15)
+	scrape(center, center + face * 2.9, 1.3, "chop")
 	pose("up")
 	Snd.play("clang")
 
@@ -110,10 +131,12 @@ func cast():
 			impact(center)
 		"leap":
 			pose("leap", 1.45)
-			circle(aim, 2.65)
+			ring_mark(aim, 2.65, "leap")
+			mark.dig()
 		"spin":
 			pose("spin", 1.1)
-			circle(center, 3.15)
+			ring_mark(center, 3.15, "spin")
+			mark.dig()
 		"axe":
 			pose("cut")
 			var at = middle() + face * 0.75
@@ -152,6 +175,7 @@ func act(dt):
 			global_position = from.lerp(aim, k) + Vector3.UP * sin(k * PI) * 2.5
 			if t >= active:
 				impact(aim)
+				spawn(CHALK, aim + Vector3.UP * 0.055).split()
 				disk(aim, 2.65, 1.7, 20)
 		"spin":
 			var d = center - feet()

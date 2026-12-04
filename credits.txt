@@ -1,6 +1,11 @@
 flat broke
 
-music, all from opengameart.org
+music
+a dawn of life (the painting hall)
+the morning we stayed out (the way out)
+under my sleeve (the credits)
+
+more music, all from opengameart.org
 cave theme by brandon75689, cc0 (title and the drop)
 spooky dungeon by memoraphile / you're perfect studio, cc0 (halls)
 sylvan waltz by otto halmen, cc-by 3.0, made quieter (tower)
@@ -17,6 +22,10 @@ pixelify sans by stefie justprince, sil ofl
 
 made by miirys
 death sound by miirys (me :3)
+
+special thanks
+@mystikdraws for art custom sketches and designs
+@gapk._ HUGE HELP with the original soundtracks <3
 
 art, rooms and the rest of the sounds were made for this
 made in godot 4.7

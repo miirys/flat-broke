@@ -483,7 +483,7 @@ func floor_hit(o, n, into, rel, ov, at):
 		stuck_t = 0.0
 		squash_n = n
 		vel = Vector3.ZERO
-		Snd.play("clang", 2.3, -9.0)
+		Snd.play("squish", randf_range(0.94, 1.06), -6.0)
 		return
 	var out = into * 0.5
 	if stairs > 0 or into < 4.0:
@@ -583,7 +583,9 @@ func kick(into, perfect):
 func slam(at):
 	slammed.emit(at)
 	Snd.play("hit", 0.8, -2.0)
-	Fx.star(at, 2.6)
+	# side view gets just the ring and the bits, the burst is too much there
+	if not Dim.flat:
+		Fx.star(at, 2.6)
 	Fx.ring(at, Color("7fd4ff"), 2.8)
 	Fx.bits(at, Color("525679"), 12, 6.0)
 	Fx.bump(0.5)
@@ -661,7 +663,9 @@ func draw_me(dt):
 		if lunge > 0.0 or wind > 0.0 or s.dot(to_it) > 0.0 or (s.length() < 0.2 and side.length() < 1.5):
 			want = to_it
 	if is_instance_valid(rimmy) and rimmy.visible:
-		if Talk.open or not rimmy.follow or (rimmy.bubble.visible and side.length() < 1.0):
+		# only turn to him while he talks, or when you've stopped. moving always wins
+		var idle = s.length() < 0.2 and side.length() < 1.0
+		if Talk.open or (idle and (not rimmy.follow or rimmy.bubble.visible)):
 			var to = (rimmy.global_position - global_position) * Vector3(1, 0, 1)
 			if to.length_squared() > 0.04:
 				want = to

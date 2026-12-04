@@ -14,6 +14,8 @@
 
 [ext_resource type="Texture2D" path="res://fx/boss_scrape.png" id="scrape"]
 [ext_resource type="PackedScene" path="res://fx/boss_crack.tscn" id="split"]
+[ext_resource type="PackedScene" path="res://painting.tscn" id="frame"]
+[ext_resource type="Texture2D" path="res://tex/hanne_mid.png" id="her"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(2, 6, 9)
@@ -194,6 +196,13 @@ tracks/2/keys = {"times": PackedFloat32Array(0.3), "values": [{"method": &"rumbl
 
 [sub_resource type="AnimationLibrary" id="beats"]
 _data = {&"open": SubResource("open"), &"side": SubResource("side"), &"top": SubResource("top"), &"down": SubResource("down"), &"rise": SubResource("rise"), &"sink": SubResource("sink"), &"lift": SubResource("lift"), &"brace": SubResource("brace")}
+
+[sub_resource type="StandardMaterial3D" id="her_paint"]
+albedo_texture = ExtResource("her")
+texture_filter = 0
+uv1_scale = Vector3(3, 2, 1)
+shading_mode = 0
+albedo_color = Color(0.74, 0.74, 0.8, 1)
 
 [node name="counting" type="Node3D"]
 script = ExtResource("r6")
@@ -534,7 +543,7 @@ tiles_path = NodePath("../tiles")
 bite_mark_path = NodePath("../bite_mark")
 
 [node name="look" type="Camera3D" parent="."]
-transform = Transform3D(0.73, -0.0424, -0.6821, 0, 0.9981, -0.062, 0.6834, 0.0453, 0.7286, -4.4, 2.2, 3.8)
+transform = Transform3D(0.6002, -0.04962, -0.7983, 0, 0.9981, -0.062, 0.7998, 0.03725, 0.5991, -4.4, 2.2, 3.8)
 fov = 48
 
 [node name="wide" type="Camera3D" parent="."]
@@ -599,6 +608,10 @@ libraries = {&"": SubResource("crease_lib")}
 
 [node name="anim" type="AnimationPlayer" parent="."]
 libraries = {&"": SubResource("beats")}
+
+[node name="hanne" parent="stone" instance=ExtResource("frame")]
+transform = Transform3D(0, 0, -0.55, 0, 0.55, 0, 0.55, 0, 0, 12.3, 2.2, 0)
+material_override = SubResource("her_paint")
 
 [connection signal="entered" from="meet" to="." method="meet"]
 [connection signal="view" from="auditor" to="." method="auditor_view"]

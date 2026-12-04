@@ -16,10 +16,10 @@ const SOON = [
 	preload("res://fx/slash.tscn"), preload("res://fx/star.tscn"), preload("res://fx/ring.tscn"),
 	preload("res://fx/bits.tscn"), preload("res://fx/number.tscn"),
 	preload("res://fx/boss_mark.tscn"), preload("res://fx/boss_shot.tscn"), preload("res://fx/boss_wave.tscn"),
-	preload("res://fx/giant_hat.tscn"),
+	preload("res://fx/giant_hat.tscn"), preload("res://fx/pike_tell.tscn"),
 ]
 
-const TUNES = ["calm", "halls", "tower", "march", "pike2", "pike3", "rest", "out"]
+const TUNES = ["calm", "halls", "tower", "march", "pike2", "pike3", "rest", "out", "dawn", "credits", "hanne"]
 const SAVE = "user://save.cfg"
 
 static var scenes = {}

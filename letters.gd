@@ -121,7 +121,7 @@ func finish():
 	queue_redraw()
 
 func check_motion(tags):
-	for tag in ["wave", "shake", "jelly", "slurp", "glitch", "cold", "slime"]:
+	for tag in ["wave", "shake", "jelly", "glitch", "cold", "slime"]:
 		if tag in tags:
 			animated = true
 	if "slam" in tags or "big" in tags:
@@ -202,12 +202,7 @@ func _draw():
 				stretch = Vector2(1.0 + roundf(dy / tall * 0.8 * g.w) / maxf(g.w, 1.0), 1.0 - dy / tall)
 		if "slurp" in tags:
 			tint = BLUE.lerp(ICE, 0.55)
-			var last = i
-			while last + 1 < glyphs.size() and "slurp" in glyphs[last + 1].get("tags", []):
-				last += 1
-			var since = clock - glyphs[last].born if glyphs[last].born >= 0.0 else clock - skipped
-			if not reduce and letter in "rR" and last < shown and since > 0.14 and fposmod(since - 0.14, 2.6) < 0.16:
-				at.y += roundf(g.px / 9.0)
+			skew = 0.22
 		if "i" in tags:
 			skew = 0.22
 		if "cold" in tags:

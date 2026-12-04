@@ -3,7 +3,7 @@ rimmy ok: im a good slime i swear
 rimmy ok: [jelly]purupuru[/jelly]
 rimmy ok: [slurp]slurrp[/slurp]
 helmet ok: [slurp]slurrp[/slurp]? whats that supposed to mean
-rimmy happy: its a friendly noise we slimes do as a sign that we COME IN PEACE and not get hit
+rimmy happy: its a friendly noise we slimes do as a sign that we COME IN PEACE and to NOT get hit
 rimmy shock: AND YOU WERE TOTALLY GONNA HIT ME
 helmet ok: i thought you were gonna eat me
 rimmy ok: stuff falls down that chute all the time and its usually lunch
@@ -38,7 +38,7 @@ rimmy flat: hes one big knight. real big i gotta say. i tried to fight him once 
 ? LETS GO GET THAT CELL THINGY > bounce
 # why
 rimmy ok: you came down her chute
-rimmy ok: hannes. shes up in the hall, ill show you on the way
+rimmy ok: [pink][i]hannes[/i][/pink] i mean.. shes up in the hall, ill show you on the way
 # bounce
 rimmy ok: oh and if you hold (bounce) while youre falling, then let go right as you land, you go way higher
 rimmy ok: leave the climbing to you. ill go first

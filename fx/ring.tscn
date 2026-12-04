@@ -1,57 +1,17 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://fx/ring.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://fx/ring.tres" id="2"]
 
-[sub_resource type="TorusMesh" id="1"]
-inner_radius = 0.88
-outer_radius = 1.0
-rings = 28
-ring_segments = 4
-
-[sub_resource type="StandardMaterial3D" id="2"]
-resource_local_to_scene = true
-shading_mode = 0
-
-[sub_resource type="Animation" id="3"]
-resource_name = "grow"
-length = 0.35
-tracks/0/type = "value"
-tracks/0/path = NodePath("grow:position")
-tracks/0/interp = 2
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.35),
-"transitions": PackedFloat32Array(0.4, 1),
-"update": 0,
-"values": [Vector3(0.2, 0, 0), Vector3(1, 0, 0)]
-}
-tracks/1/type = "method"
-tracks/1/path = NodePath(".")
-tracks/1/interp = 1
-tracks/1/keys = {
-"times": PackedFloat32Array(0.35),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [],
-"method": &"queue_free"
-}]
-}
-
-[sub_resource type="AnimationLibrary" id="4"]
-_data = {
-"grow": SubResource("3")
-}
-
-[node name="ring" type="Node3D"]
+[node name="ring" type="AnimatedSprite3D"]
+offset = Vector2(0, 12)
+pixel_size = 0.0416667
+billboard = 2
+texture_filter = 0
+alpha_cut = 1
+render_priority = 2
+sprite_frames = ExtResource("2")
+animation = &"blue"
 script = ExtResource("1")
 
-[node name="grow" type="Marker3D" parent="."]
-
-[node name="ring" type="MeshInstance3D" parent="."]
-cast_shadow = 0
-mesh = SubResource("1")
-material_override = SubResource("2")
-
-[node name="anim" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("4")
-}
+[connection signal="animation_finished" from="." to="." method="queue_free"]

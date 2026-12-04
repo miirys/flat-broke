@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fx/pike_tell.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://fx/pike_tell.tres" id="2"]
+[ext_resource type="Texture2D" path="res://fx/pike_rut.png" id="3"]
+
+[node name="tell" type="Node3D"]
+script = ExtResource("1")
+
+[node name="rut" type="Sprite3D" parent="."]
+visible = false
+pixel_size = 0.042
+axis = 1
+texture_filter = 0
+alpha_cut = 1
+texture = ExtResource("3")
+region_enabled = true
+region_rect = Rect2(0, 0, 100, 56)
+
+[node name="start" type="AnimatedSprite3D" parent="."]
+visible = false
+pixel_size = 0.042
+axis = 1
+texture_filter = 0
+alpha_cut = 1
+sprite_frames = ExtResource("2")
+animation = &"rush_start"
+
+[node name="tip" type="AnimatedSprite3D" parent="."]
+visible = false
+pixel_size = 0.042
+axis = 1
+texture_filter = 0
+alpha_cut = 1
+sprite_frames = ExtResource("2")
+animation = &"rush_end"
+
+[node name="spot" type="AnimatedSprite3D" parent="."]
+visible = false
+pixel_size = 0.042
+axis = 1
+texture_filter = 0
+alpha_cut = 1
+sprite_frames = ExtResource("2")
+animation = &"leap"

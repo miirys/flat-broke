@@ -1,9 +1,9 @@
 @cue shaft_voice
 card: adventurers used to pay mana at the dungeon gate
-card: then they stopped coming, and the dungeon fell behind on its bills
-card: tonight the auditor came to collect from an elf who wouldnt pay
-card: she lost
-card: the last thing she did was throw her helmet down the lost property chute
+card: and then one day they stopped coming, and the dungeon fell behind on its bills
+card: tonight the auditor came to collect from an elf who wouldnt pay her bills
+card: and she [red][shake]lost[/shake][/red].
+card: and the very last thing she managed to do was throw her helmet down the lost property chute
 @cue shaft_drop
 @cue shaft_rock
 think: ow

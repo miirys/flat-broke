@@ -1,12 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ending.gd" id="1"]
 [ext_resource type="FontVariation" path="res://fonts/pixel_ui.tres" id="2"]
+[ext_resource type="PackedScene" path="res://credits.tscn" id="3"]
 
 
 [sub_resource type="Animation" id="1"]
 resource_name = "in"
-length = 5.2
+length = 3.2
 tracks/0/type = "value"
 tracks/0/path = NodePath("time:modulate")
 tracks/0/interp = 1
@@ -34,15 +35,6 @@ tracks/2/keys = {
 "update": 0,
 "values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
 }
-tracks/3/type = "value"
-tracks/3/path = NodePath("thanks:modulate")
-tracks/3/interp = 1
-tracks/3/keys = {
-"times": PackedFloat32Array(0, 4.4, 5.2),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
-}
 
 [sub_resource type="AnimationLibrary" id="2"]
 _data = {
@@ -55,7 +47,20 @@ layer = 40
 visible = false
 script = ExtResource("1")
 
+[node name="black" type="ColorRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="credits" parent="." instance=ExtResource("3")]
+
 [node name="time" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
 offset_left = 64.0
 offset_top = 470.0
 theme_override_colors/font_color = Color(1, 0.95, 0.72, 1)
@@ -65,6 +70,7 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 44
 
 [node name="deaths" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
 offset_left = 64.0
 offset_top = 532.0
 theme_override_colors/font_color = Color(0.85, 0.52, 0.35, 1)
@@ -74,6 +80,7 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 26
 
 [node name="mana" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
 offset_left = 64.0
 offset_top = 566.0
 theme_override_colors/font_color = Color(0.44, 0.46, 0.61, 1)
@@ -81,17 +88,6 @@ theme_override_fonts/font = ExtResource("2")
 theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.06, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 26
-
-[node name="thanks" type="Label" parent="."]
-offset_left = 64.0
-offset_top = 624.0
-theme_override_colors/font_color = Color(0.78, 0.74, 0.7, 1)
-theme_override_fonts/font = ExtResource("2")
-theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.06, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
-text = "ty for playin
-r to go again"
 
 [node name="anim" type="AnimationPlayer" parent="."]
 libraries = {

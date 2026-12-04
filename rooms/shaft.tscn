@@ -12,6 +12,65 @@ size = Vector3(12, 2, 12)
 [sub_resource type="BoxShape3D" id="s2"]
 size = Vector3(14, 3, 14)
 
+[sub_resource type="Animation" id="give"]
+resource_name = "give"
+length = 2.1
+tracks/0/type = "value"
+tracks/0/path = NodePath("stone/hinge:rotation")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.45, 0.55, 0.8, 1.05, 1.25, 1.5, 1.8),
+"transitions": PackedFloat32Array(0.35, 1, 0.3, 1.8, 2.4, 0.45, -2, -2, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.03, 0.14), Vector3(0, 0.03, 0.16), Vector3(-0.03, -0.02, 0.3), Vector3(-0.03, -0.02, 0.34), Vector3(0, 0, 1.72), Vector3(0, 0, 1.45), Vector3(0, 0, 1.6), Vector3(0, 0, 1.55)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("stone/snap:position")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.45, 0.55, 0.8),
+"transitions": PackedFloat32Array(0.35, 1, 0.3, 1.8, 1),
+"update": 0,
+"values": [Vector3(-5.569, 7.745, 0), Vector3(-5.569, 7.1, 0), Vector3(-5.569, 7.0, 0), Vector3(-5.569, 6.38, 0), Vector3(-5.569, 6.2, 0)]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("stone/snap:rotation")
+tracks/2/interp = 1
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.25, 1.65, 2.1),
+"transitions": PackedFloat32Array(1, 1.6, -2, -2, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, -0.43), Vector3(0, 0, -0.33), Vector3(0, 0, -0.39)]
+}
+tracks/3/type = "method"
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.45, 0.8, 0.86, 1.05),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"values": [{
+"args": [],
+"method": &"creak"
+}, {
+"args": [],
+"method": &"lurch"
+}, {
+"args": [],
+"method": &"snap"
+}, {
+"args": [],
+"method": &"tip_off"
+}, {
+"args": [],
+"method": &"clank"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="anim"]
+_data = {
+"give": SubResource("give")
+}
+
 [node name="shaft" type="Node3D"]
 script = ExtResource("r5")
 flat = false
@@ -506,13 +565,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, -120.3, 0)
 size = Vector3(0.5, 0.6, 11)
 skin = "trim"
 
-[node name="tray" parent="stone" instance=ExtResource("r1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.925, 0)
+[node name="hinge" type="Node3D" parent="stone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, -0.925, 0)
+
+[node name="tray" parent="stone/hinge" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 0)
 size = Vector3(4.4, 0.35, 3.2)
 skin = "iron"
 
-[node name="tray_side" parent="stone" instance=ExtResource("r1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, -0.65, 0)
+[node name="tray_side" parent="stone/hinge" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.275, 0)
 size = Vector3(0.2, 0.9, 3.2)
 skin = "iron"
 
@@ -786,14 +848,17 @@ size = Vector3(0.12, 0.12, 1.876)
 skin = "iron"
 solid = false
 
-[node name="chain" parent="stone/tray_side" instance=ExtResource("r1")]
-transform = Transform3D(0.9248, -0.3805, 0, 0.3805, 0.9248, 0, 0, 0, 1, -1.625, 4.4, -1.4)
+[node name="snap" type="Node3D" parent="stone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.569, 7.745, 0)
+
+[node name="chain" parent="stone/snap" instance=ExtResource("r1")]
+transform = Transform3D(0.9248, -0.3805, 0, 0.3805, 0.9248, 0, 0, 0, 1, 1.644, -3.995, -1.4)
 size = Vector3(0.08, 8.6424, 0.08)
 skin = "iron"
 solid = false
 
-[node name="chain2" parent="stone/tray_side" instance=ExtResource("r1")]
-transform = Transform3D(0.9248, -0.3805, 0, 0.3805, 0.9248, 0, 0, 0, 1, -1.625, 4.4, 1.4)
+[node name="chain2" parent="stone/snap" instance=ExtResource("r1")]
+transform = Transform3D(0.9248, -0.3805, 0, 0.3805, 0.9248, 0, 0, 0, 1, 1.644, -3.995, 1.4)
 size = Vector3(0.08, 8.6424, 0.08)
 skin = "iron"
 solid = false
@@ -898,6 +963,9 @@ kind = "cue"
 
 [node name="shape" type="CollisionShape3D" parent="end"]
 shape = SubResource("s2")
+
+[node name="anim" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("anim")}
 
 [connection signal="entered" from="chain" to="." method="_on_chain"]
 

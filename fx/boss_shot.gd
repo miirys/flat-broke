@@ -19,6 +19,10 @@ func start(owner_boss, style, v, n, counter):
 	damage = n
 	bounty = counter
 	$pic.play(kind)
+	if kind == "stamp":
+		$pic.pixel_size = 0.034
+		if Set.reduce_motion:
+			$pic.speed_scale = 0.0
 	if bounty > 0:
 		add_to_group("foes")
 		if kind != "stamp":
@@ -38,8 +42,7 @@ func take(_who):
 		return "block"
 	mine = true
 	if kind == "stamp":
-		$pic.play("stamp")
-		$pic.flip_v = true
+		$pic.play("stamp_back")
 	else:
 		$pic.modulate = Color("7fd4ff")
 	Snd.play("parry")
@@ -62,6 +65,8 @@ func _physics_process(dt):
 	if kind == "stamp" and bounty > 0 and was < 0.12 and age >= 0.12:
 		$pic.play("stamp_open")
 		Snd.play("click", 1.35, -6.0)
+	if kind == "stamp" and bounty > 0 and not mine and was < 0.24 and age >= 0.24:
+		$pic.play("stamp_fly")
 	if mine or coming_back:
 		vel = global_position.direction_to(boss.middle()) * (22.0 if mine else 13.0)
 	elif kind == "axe" and age >= 0.75:

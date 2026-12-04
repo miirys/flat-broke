@@ -52,7 +52,7 @@ func boom():
 	fuse = -1.0
 	Snd.play("boom")
 	Fx.star(middle(), 5.0)
-	Fx.ring(global_position + Vector3.UP * 0.3, Color("f2a63b"), 4.0)
+	Fx.ring(global_position, Color("f2a63b"), 4.0)
 	Fx.bits(middle(), Color("d98558"), 18, 8.0)
 	Fx.bump(0.9)
 	if not kicked and ball.global_position.distance_to(middle()) < 2.8:

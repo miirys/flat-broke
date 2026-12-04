@@ -19,7 +19,7 @@ _data = {&"fade": SubResource("fade")}
 
 [node name="pic" type="Sprite3D" parent="."]
 rotation = Vector3(-1.5708, 0, 0)
-pixel_size = 0.06
+pixel_size = 0.034
 texture_filter = 0
 hframes = 3
 texture = ExtResource("ink")

@@ -135,11 +135,11 @@ func _on_hand_beaten():
 	game.hud.boss(null)
 	game.pike = null
 	await wait(1.2)
+	Snd.music(tune, 3.0)
 	await Talk.say("hand_down")
 	hand.hide()
 	cam.shot = null
 	ball.wide_view = false
-	Snd.music(tune)
 	game.hud.goal("through the door")
 	ball.frozen = false
 	$door.open()

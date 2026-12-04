@@ -153,4 +153,5 @@ func finish_pose():
 func rest_stamp():
 	$throw.stop()
 	$hands/stamp_hand.position = Vector3(1.7, 1.64, 0)
+	$hands/stamp_hand.animation = "stamp"
 	seal.hide()
