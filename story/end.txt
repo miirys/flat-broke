@@ -1,9 +1,15 @@
 @cue threshold
 ida ok: pike put my tile down first please
 pike ok: yes ida
+pike ok: so. rematch
+hanne ok: tomorrow. im still wet
+pike ok: ill sweep
 rimmy scared: its COLD out here ><
 @cue sleeve
 hanne ok: come here, under my sleeve
+hanne ok: (name) huh
+helmet ok: rimmy picked it
+hanne ok: ...suits you
 rimmy ok: can we stay out a bit
 helmet ok: yeah lets stay out a bit
 @cue rain_hold

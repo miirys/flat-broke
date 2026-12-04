@@ -3,8 +3,10 @@ extends Room
 var started = false
 var dropping = false
 var high = 0.0
+var step = 0
 
 @onready var hand = $hand
+@onready var steps = $steps.get_children()
 
 func start():
 	$hatch.hide()
@@ -44,6 +46,8 @@ func cue(n):
 
 func meet():
 	ball.frozen = true
+	game.rimmy.stop_leap()
+	game.rimmy.follow = true
 	$hatch.shut()
 	hand.show()
 	hand.again()
@@ -58,6 +62,39 @@ func meet():
 	Snd.music("pike2", 0.4)
 	ball.frozen = false
 	hand.waiting = false
+
+func _process(dt):
+	super(dt)
+	var r = game.rimmy
+	if started or Talk.open or ball.frozen or r.leaping or ball.ground > 0.1:
+		return
+	var me = 0
+	for i in steps.size():
+		if ball.global_position.y > steps[i].global_position.y + 0.2:
+			me = i
+	if mini(me + 1, steps.size() - 1) > step:
+		step += 1
+		r.follow = false
+		r.leap(steps[step].global_position)
+	elif step > me + 2:
+		step = me + 1
+		r.leap(steps[step].global_position)
+
+func go_back():
+	super()
+	var r = game.rimmy
+	r.stop_leap()
+	if started:
+		r.follow = true
+		return
+	step = 0
+	for i in steps.size():
+		if steps[i].global_position.y + 0.2 < safe.y:
+			step = i
+	r.global_position = steps[step].global_position
+	r.aim = r.global_position
+	r.follow = false
+	r.land()
 
 func _physics_process(_dt):
 	if started or dropping or ball.frozen or safe.y < 5.0:

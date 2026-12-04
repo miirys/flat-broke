@@ -46,6 +46,8 @@ func in_it(o):
 			if o.hp <= 0 or falls != room.falls:
 				return
 			Dim.set_flat(kind == "flat", lane)
+			if kind == "deep":
+				room.cam.turn_to(o.target.global_position - o.global_position if is_instance_valid(o.target) else Vector3(signf(o.look.x + 0.01), 0, 0))
 		"talk":
 			Talk.say(word)
 		"mutter":

@@ -143,6 +143,7 @@ func load_room(n):
 	pike = null
 	ball.set_physics_process(true)
 	ball.frozen = true
+	rimmy.stop_leap()
 	rimmy.follow = true
 	rimmy.feel("")
 	rimmy.saying += 1
@@ -193,6 +194,7 @@ func save():
 	f.set_value("run", "mana", mana)
 	f.set_value("run", "deaths", $return_by_death.deaths)
 	f.set_value("run", "clock", clock)
+	f.set_value("run", "met", Talk.met)
 	f.save(SAVE)
 
 func wipe():
@@ -258,11 +260,13 @@ func begin():
 		n = ROOMS.find(f.get_value("run", "room", ""))
 	if n <= 0:
 		Set.change("player_name", "")
+		Talk.met = []
 		room.begin()
 		return
 	mana = f.get_value("run", "mana", mana)
 	$return_by_death.deaths = f.get_value("run", "deaths", 0)
 	clock = f.get_value("run", "clock", 0.0)
+	Talk.met = f.get_value("run", "met", ["rimmy", "auditor"])
 	rimmy.show()
 	await hud.fade(1.0, 0.0).finished
 	load_room(n)
@@ -342,4 +346,5 @@ func stop_foes():
 func the_end():
 	playing = false
 	wipe()
+	hud.hide()
 	$end.start(clock, $return_by_death.deaths, mana)

@@ -21,6 +21,7 @@ var close = 0.0
 var box = AABB()
 var face = 0.0
 var turn = PI
+var turning
 var lift = 0.0
 var clear_t = 0.0
 var hands_off = 0.0
@@ -35,11 +36,15 @@ var rail_y = 0.0
 
 func _unhandled_input(e):
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not shot and not Dim.flat and not rail:
+		if turning:
+			turning.kill()
 		yaw -= e.relative.x * Set.mouse * 0.0026
 		pitch = clamp(pitch - e.relative.y * Set.mouse * 0.0026, -1.1, 0.4)
 		hands_off = 1.5
 
 func snap():
+	if turning:
+		turning.kill()
 	spot = ball.global_position
 	flat_at = Vector2(spot.x, spot.y + 1.6)
 	shot_k = 1.0 if shot else 0.0
@@ -178,6 +183,19 @@ func climb(p, dt):
 		want = clampf(want, box.position.y + 4.5, box.end.y - 4.0)
 	var rate = 18.0 if want < rail_y - 0.5 else 11.0
 	rail_y = lerpf(rail_y, want, 1.0 - exp(-rate * dt))
+
+func turn_to(way):
+	if way.length() < 0.1:
+		return
+	var to = atan2(-way.x, -way.z)
+	if turning:
+		turning.kill()
+	if Set.reduce_motion:
+		yaw = to
+		return
+	var from = yaw
+	turning = create_tween()
+	turning.tween_method(func(v): yaw = lerp_angle(from, to, v), 0.0, 1.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func lazy(dt):
 	var v = Vector3(ball.vel.x, 0, ball.vel.z)

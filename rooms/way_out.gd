@@ -129,5 +129,5 @@ func clack():
 func _on_through():
 	ball.frozen = true
 	await Talk.say("end")
-	await game.hud.fade(1.0, 2.4).finished
+	await wait(1.5)
 	game.the_end()

@@ -71,13 +71,13 @@ func back():
 	game.env.ambient_light_energy = room.light * game.gloom()
 	room.again()
 	ball.hp = 100
+	game.rimmy.global_position = room.safe
 	room.go_back()
 	ball.squash = 0.0
 	ball.squash_v = 0.0
 	ball.flip = 0.0
 	ball.ghost = 1.5
 	game.cam.snap()
-	game.rimmy.global_position = room.safe
 	Snd.play("pulled_quick", 1.0, -2.0)
 
 func grey(k):

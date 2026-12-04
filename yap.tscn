@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://ui/fracture.png" id="fracture"]
 [ext_resource type="Texture2D" path="res://ui/wet.png" id="wet"]
 [ext_resource type="Texture2D" path="res://ui/frost.png" id="frost"]
+[ext_resource type="FontVariation" path="res://fonts/pixel_italic.tres" id="italic"]
 [sub_resource type="Animation" id="line"]
 resource_name = "line"
 length = 0.12
@@ -389,6 +390,16 @@ text = ""
 theme_override_font_sizes/font_size = 25
 vertical_alignment = 1
 theme_override_colors/font_color = Color(0.8863, 0.7098, 0.5373, 1.0)
+
+[node name="Mark" type="Label" parent="Ui/Line/Name"]
+offset_top = 0
+offset_bottom = 39
+mouse_filter = 2
+text = ""
+theme_override_fonts/font = ExtResource("italic")
+theme_override_font_sizes/font_size = 25
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.9765, 0.1412, 0.2275, 1.0)
 
 [node name="Words" type="Control" parent="Ui/Line"]
 offset_left = 40

@@ -10,6 +10,8 @@ var saying = 0
 var flat_t = 0.0
 var careful = false
 var wob
+var leaping = false
+var jump
 
 @onready var pic = $pic
 @onready var bubble = $bubble
@@ -24,6 +26,8 @@ func feel(m):
 	mood = m
 
 func _process(dt):
+	if leaping:
+		return
 	if follow and not Talk.open:
 		keep_up()
 	var to = (aim - global_position) * Vector3(1, 0, 1)
@@ -96,6 +100,27 @@ func settle():
 	wob = create_tween()
 	wob.tween_property(pic, "squish", Vector2.ONE, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
+func leap(to):
+	leaping = true
+	hop = 0.0
+	pic.position.y = 0.0
+	aim = to
+	var from = global_position
+	var up = 1.0 + maxf(to.y - from.y, 0.0) * 0.6
+	jump = create_tween()
+	jump.tween_method(func(k): global_position = from.lerp(to, k) + Vector3.UP * sin(k * PI) * up, 0.0, 1.0, 0.55)
+	jump.tween_callback(landed)
+
+func landed():
+	leaping = false
+	land()
+	settle()
+
+func stop_leap():
+	if jump:
+		jump.kill()
+	leaping = false
+
 func land():
 	var down = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.5, global_position + Vector3.DOWN * 4.0, 1)
 	var hit = get_world_3d().direct_space_state.intersect_ray(down)
@@ -108,7 +133,16 @@ func keep_up():
 	var off = Vector3(-1.9 * sign(ball.look.x + 0.01), 0, 0)
 	if not Dim.flat:
 		off = Basis(Vector3.UP, ball.yaw) * Vector3(-1.3, 0, 0.6)
-	aim = ball.blob.global_position + off
+	var from = ball.blob.global_position
+	aim = from + off
+	var side = PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.4, aim + Vector3.UP * 0.4 + off.normalized() * 0.6, 1)
+	var hit = get_world_3d().direct_space_state.intersect_ray(side)
+	if hit:
+		aim = from + off.normalized() * maxf(from.distance_to(hit.position - Vector3.UP * 0.4) - 0.6, 0.0)
+	var way = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.4, aim + Vector3.UP * 0.4, 1)
+	if get_world_3d().direct_space_state.intersect_ray(way):
+		way.to = from + Vector3.UP * 0.4
+		aim = global_position if get_world_3d().direct_space_state.intersect_ray(way) else from
 	if aim.distance_to(global_position) > 14.0:
 		global_position = aim
 

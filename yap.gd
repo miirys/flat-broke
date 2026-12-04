@@ -25,6 +25,7 @@ const MOODS = {
 
 var open = false
 var here = []
+var met = []
 var held = false
 var free = false
 var who = ""
@@ -145,6 +146,11 @@ func say(key):
 			var bits = parts[0].split(" ", false, 1)
 			speaker(bits[0], bits[1] if bits.size() > 1 else "ok")
 			await read(parts[1])
+			if me != run:
+				break
+			for n in FACES:
+				if n not in met and RegEx.create_from_string("\\b" + n).search(parts[1].to_lower()):
+					met.append(n)
 	if me != run:
 		return
 	for action in ["left", "right", "forward", "back", "squash"]:
@@ -290,7 +296,11 @@ func speaker(name, mood):
 	var react = last_mood != mood
 	who = name
 	last_mood = mood
-	$Ui/Line/Name.text = who
+	$Ui/Line/Name.text = who if who in met or who not in FACES else "???"
+	$Ui/Line/Name/Mark.text = ""
+	if who == "auditor" and who in met:
+		$Ui/Line/Name.text = "The"
+		$Ui/Line/Name/Mark.text = "AUDITOR"
 	if who == "helmet":
 		$Ui/Line/Name.text = player()
 	elif who == "wall":
@@ -303,7 +313,11 @@ func speaker(name, mood):
 	portrait.visible = FACES.has(who) and not seen
 	$Ui/Line/Tab.position.x = 250 if portrait.visible else 23
 	$Ui/Line/Name.position.x = 266 if portrait.visible else 39
-	$Ui/Line/Tab.size.x = $Ui/Line/Name.get_minimum_size().x + 34
+	var wide = $Ui/Line/Name.get_minimum_size().x
+	if $Ui/Line/Name/Mark.text:
+		$Ui/Line/Name/Mark.position.x = wide + 9
+		wide += $Ui/Line/Name/Mark.get_minimum_size().x + 9
+	$Ui/Line/Tab.size.x = wide + 34
 	words.paper = Color("bdbfc0") if who.is_empty() else words.PAPER
 	if not portrait.visible or not (enter or react):
 		return

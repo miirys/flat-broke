@@ -1,27 +1,40 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://lamp.gd" id="1"]
+[ext_resource type="Texture2D" path="res://tex/lantern.png" id="panes"]
 
 [sub_resource type="BoxMesh" id="1"]
-size = Vector3(0.22, 0.46, 0.22)
+size = Vector3(0.22, 0.44, 0.22)
 
 [sub_resource type="StandardMaterial3D" id="2"]
 resource_local_to_scene = true
-albedo_color = Color(1, 0.8, 0.45, 1)
+albedo_texture = ExtResource("panes")
 emission_enabled = true
-emission = Color(1, 0.78, 0.4, 1)
+emission = Color(0.42, 0.4, 0.38, 1)
+emission_texture = ExtResource("panes")
+texture_filter = 0
 
 [sub_resource type="BoxMesh" id="3"]
-size = Vector3(0.06, 1.6, 0.06)
+size = Vector3(0.05, 1.6, 0.05)
 
 [sub_resource type="StandardMaterial3D" id="4"]
-albedo_color = Color(0.03, 0.03, 0.06, 1)
+albedo_color = Color(0.11, 0.09, 0.08, 1)
 
-[sub_resource type="BoxMesh" id="5"]
-size = Vector3(0.3, 0.26, 0.3)
+[sub_resource type="CylinderMesh" id="5"]
+top_radius = 0.05
+bottom_radius = 0.2
+height = 0.16
+radial_segments = 4
+rings = 0
 
 [sub_resource type="BoxMesh" id="6"]
-size = Vector3(0.34, 0.06, 0.34)
+size = Vector3(0.28, 0.05, 0.28)
+
+[sub_resource type="TorusMesh" id="7"]
+inner_radius = 0.035
+outer_radius = 0.065
+rings = 8
+ring_segments = 4
 
 [node name="lamp" type="Node3D"]
 script = ExtResource("1")
@@ -36,12 +49,17 @@ mesh = SubResource("3")
 material_override = SubResource("4")
 
 [node name="cap" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0, 0.3, 0)
 mesh = SubResource("5")
 material_override = SubResource("4")
 
+[node name="ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.42, 0)
+mesh = SubResource("7")
+material_override = SubResource("4")
+
 [node name="foot" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.245, 0)
 mesh = SubResource("6")
 material_override = SubResource("4")
 
