@@ -125,6 +125,7 @@ func meet():
 	await wait(0.8)
 	await Talk.say("door")
 	Talk.here = ["auditor"]
+	Snd.music("pike2", 1.5)
 	await Talk.say("auditor")
 	Snd.play("click")
 	await wait(0.28)

@@ -2,7 +2,6 @@ extends Control
 
 # secs credits.ogg rings on after its last chord
 const TAIL = 10.45
-const HOLD = 2.5
 
 const FONT = preload("res://fonts/pixel_ui.tres")
 const INK = Color("e0d3ad")
@@ -114,8 +113,8 @@ func roll():
 		var audible = song.get_playback_position() + AudioServer.get_time_since_last_mix() - latency
 		t = maxf(t, audible)
 		list.position.y = ceilf(top - minf(t / last, 1.0) * dist)
-	while song.playing:
-		await get_tree().process_frame
-	await get_tree().create_timer(HOLD).timeout
+	await get_tree().create_timer(3.0).timeout
+	Snd.music("", 1.5)
+	await get_tree().create_timer(1.5).timeout
 	hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

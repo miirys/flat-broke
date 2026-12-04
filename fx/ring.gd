@@ -8,7 +8,6 @@ func start(color, big):
 		n = "blue"
 	elif color.g > 0.6:
 		n = "amber"
-	# side view gets the plain flat ring, the dust is too much there
 	if Dim.flat:
 		n += "_flat"
 	play(n)

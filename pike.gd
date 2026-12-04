@@ -22,6 +22,9 @@ func _physics_process(dt):
 	super(dt)
 	blob.global_position = floor_at(global_position) + Vector3.UP * 0.03
 	blob.scale = Vector3.ONE * clampf(1.0 - (global_position.y - home.y) * 0.15, 0.5, 1.0)
+	var k = face.dot(get_viewport().get_camera_3d().global_basis.x)
+	if absf(k) > 0.1:
+		pic.flip_h = k < 0.0
 
 func again():
 	super()
@@ -32,10 +35,12 @@ func again():
 func ready_move(dt):
 	var d = feet() - global_position
 	if d.length() <= 4.1 or t >= 2.0:
+		if pic.animation == "walk":
+			pose("idle")
 		return true
 	if pic.animation != "walk":
 		pose("walk")
-	pic.flip_h = d.x < 0.0
+	face = d.normalized()
 	global_position += d.normalized() * (4.8 if deep else 4.1) * dt
 	global_position = keep(global_position)
 	return false
@@ -53,6 +58,7 @@ func pick():
 	match next:
 		"rush", "feint":
 			cue(next, "rush", "scrape", 1.05 if next == "feint" else 0.85, 0.68, 2.15)
+			pic.pause()
 		"chop":
 			cue(next, "up", "scrape", 1.15, 0.33, 2.6)
 		"stamp":
@@ -114,7 +120,12 @@ func go_feint():
 	Snd.play("clang")
 
 func rush_end():
-	return keep(center + face * 9.2)
+	var s = 9.2
+	if absf(face.x) > 0.01:
+		s = minf(s, (mid.x + signf(face.x) * reach.x - center.x) / face.x)
+	if absf(face.z) > 0.01:
+		s = minf(s, (mid.z + signf(face.z) * reach.y - center.z) / face.z)
+	return center + face * maxf(s, 0.0)
 
 func cast():
 	from = global_position
@@ -130,7 +141,9 @@ func cast():
 			spawn(WAVE, center + Vector3.UP * 0.05).start(ball, 14, 9.0, 10.5)
 			impact(center)
 		"leap":
-			pose("leap", 1.45)
+			pose("leap")
+			pic.pause()
+			pic.frame = 1
 			ring_mark(aim, 2.65, "leap")
 			mark.dig()
 		"spin":
@@ -138,6 +151,7 @@ func cast():
 			ring_mark(center, 3.15, "spin")
 			mark.dig()
 		"axe":
+			face = center.direction_to(feet())
 			pose("cut")
 			var at = middle() + face * 0.75
 			shot("axe", at, at.direction_to(ball.global_position) * 11.5, 16, 34)
@@ -166,13 +180,14 @@ func act(dt):
 			if t >= active:
 				impact(global_position)
 		"chop", "feint":
-			if not chopped and t >= 0.1:
+			if not chopped and pic.frame >= 2:
 				chopped = true
 				impact(center, 1.0)
 				sweep(center, center + face * 2.9, 1.3, 1.8, 17)
 		"leap":
 			var k = clampf(t / active, 0.0, 1.0)
 			global_position = from.lerp(aim, k) + Vector3.UP * sin(k * PI) * 2.5
+			pic.frame = 1 if k < 0.4 else (2 if k < 0.85 else 3)
 			if t >= active:
 				impact(aim)
 				spawn(CHALK, aim + Vector3.UP * 0.055).split()

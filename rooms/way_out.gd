@@ -47,7 +47,7 @@ func cue(n):
 			hop.tween_callback(Snd.play.bind("bounce", 0.9))
 		"threshold":
 			Snd.play("step", 0.8)
-			# end.txt is timed against this from here
+			# end.txt @at counts from here
 			Snd.music("dawn", 1.0)
 			Snd.tunes["dawn"].stream.loop = false
 		"sleeve":
@@ -55,7 +55,7 @@ func cue(n):
 			var r = game.rimmy
 			r.follow = false
 			r.pace = 3.6
-			# go round through the door not through the wall
+			# round thru the door
 			if r.global_position.z > -4.0:
 				r.aim = $doorstep.global_position
 				var i = 0
@@ -65,6 +65,7 @@ func cue(n):
 			r.aim = hanne.global_position + Vector3(0.5, 0, 0.45)
 			await wait(0.9)
 			r.feel("happy")
+			get_tree().create_timer(1.4).timeout.connect(r.feel.bind(""))
 			if not Set.reduce_motion:
 				r.pic.squish = Vector2(1.3, 0.75)
 			create_tween().tween_property(r.pic, "squish", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -75,7 +76,7 @@ func cue(n):
 			Talk.go()
 
 func head():
-	var p = hanne.global_position + Vector3.UP * 3.1 * hanne.squish.y
+	var p = hanne.global_position + Vector3.UP * 3.1 * hanne.squish.y * (1.0 - 0.18 * hanne.dip)
 	# sit a bit in front of her or the sprites fight
 	var to = (cam.global_position - p) * Vector3(1, 0, 1)
 	return p + to.normalized() * 0.3
@@ -121,19 +122,21 @@ func slam(at):
 	$people.show()
 	await wait(2.6)
 	await Talk.say("open")
+	hanne.go("idle")
 	if riding:
-		hanne.go("idle")
 		var r = game.rimmy
 		r.follow = false
 		r.pace = 3.6
 		r.aim = $doorstep.global_position + Vector3(-1.2, 0, 0.6)
 		var walk = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-		walk.tween_property(hanne, "global_position", $doorstep.global_position, 1.2)
-		# duck or the hat goes thru the top of the door
-		walk.tween_property(hanne, "squish", Vector2(1.2, 0.72), 0.3).set_trans(Tween.TRANS_QUAD)
-		walk.tween_property(hanne, "global_position", $through.global_position + Vector3(0, -1.5, 1.2), 2.0)
-		walk.tween_property(hanne, "squish", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		walk.tween_callback(hanne.go.bind("walk"))
+		walk.tween_property(hanne, "global_position", $doorstep.global_position, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		walk.tween_callback(hanne.go.bind("away"))
+		walk.tween_property(hanne, "global_position", $through.global_position + Vector3(0, -1.5, 1.2), 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		walk.parallel().tween_property(hanne, "dip", 1.0, 0.7).set_trans(Tween.TRANS_SINE).set_delay(0.3)
+		walk.parallel().tween_property(hanne, "dip", 0.0, 0.8).set_trans(Tween.TRANS_SINE).set_delay(1.8)
 		await walk.finished
+		hanne.go("idle")
 		_on_through()
 		return
 	cam.shot = null
@@ -153,7 +156,6 @@ func clack():
 
 func _on_through():
 	ball.frozen = true
-	# no pausing out of the ending, the song keeps going anyway
 	game.playing = false
 	await Talk.say("end", true)
 	game.the_end()

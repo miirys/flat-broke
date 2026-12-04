@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=20 format=3]
+[gd_resource type="SpriteFrames" load_steps=28 format=3]
 
 [ext_resource type="Texture2D" path="res://sprites/hanne.png" id="1"]
 
@@ -73,6 +73,38 @@ region = Rect2(96, 252, 48, 84)
 [sub_resource type="AtlasTexture" id="a18"]
 atlas = ExtResource("1")
 region = Rect2(144, 252, 48, 84)
+
+[sub_resource type="AtlasTexture" id="a19"]
+atlas = ExtResource("1")
+region = Rect2(0, 336, 48, 84)
+
+[sub_resource type="AtlasTexture" id="a20"]
+atlas = ExtResource("1")
+region = Rect2(48, 336, 48, 84)
+
+[sub_resource type="AtlasTexture" id="a21"]
+atlas = ExtResource("1")
+region = Rect2(96, 336, 48, 84)
+
+[sub_resource type="AtlasTexture" id="a22"]
+atlas = ExtResource("1")
+region = Rect2(144, 336, 48, 84)
+
+[sub_resource type="AtlasTexture" id="a23"]
+atlas = ExtResource("1")
+region = Rect2(0, 420, 48, 84)
+
+[sub_resource type="AtlasTexture" id="a24"]
+atlas = ExtResource("1")
+region = Rect2(48, 420, 48, 84)
+
+[sub_resource type="AtlasTexture" id="a25"]
+atlas = ExtResource("1")
+region = Rect2(96, 420, 48, 84)
+
+[sub_resource type="AtlasTexture" id="a26"]
+atlas = ExtResource("1")
+region = Rect2(144, 420, 48, 84)
 
 [resource]
 animations = [{
@@ -149,4 +181,44 @@ animations = [{
 "loop": true,
 "name": &"happy",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a19")
+},
+{
+"duration": 1.0,
+"texture": SubResource("a20")
+},
+{
+"duration": 1.0,
+"texture": SubResource("a21")
+},
+{
+"duration": 1.0,
+"texture": SubResource("a22")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a23")
+},
+{
+"duration": 1.0,
+"texture": SubResource("a24")
+},
+{
+"duration": 1.0,
+"texture": SubResource("a25")
+},
+{
+"duration": 1.0,
+"texture": SubResource("a26")
+}],
+"loop": true,
+"name": &"away",
+"speed": 7.0
 }]

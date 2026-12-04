@@ -583,7 +583,6 @@ func kick(into, perfect):
 func slam(at):
 	slammed.emit(at)
 	Snd.play("hit", 0.8, -2.0)
-	# side view gets just the ring and the bits, the burst is too much there
 	if not Dim.flat:
 		Fx.star(at, 2.6)
 	Fx.ring(at, Color("7fd4ff"), 2.8)
@@ -663,7 +662,6 @@ func draw_me(dt):
 		if lunge > 0.0 or wind > 0.0 or s.dot(to_it) > 0.0 or (s.length() < 0.2 and side.length() < 1.5):
 			want = to_it
 	if is_instance_valid(rimmy) and rimmy.visible:
-		# only turn to him while he talks, or when you've stopped. moving always wins
 		var idle = s.length() < 0.2 and side.length() < 1.0
 		if Talk.open or (idle and (not rimmy.follow or rimmy.bubble.visible)):
 			var to = (rimmy.global_position - global_position) * Vector3(1, 0, 1)

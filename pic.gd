@@ -5,6 +5,7 @@ class_name Pic
 
 var lean = 0.0
 var squish = Vector2.ONE
+var dip = 0.0
 var hit = 0.0
 var tint = Color.WHITE
 
@@ -16,7 +17,7 @@ func _process(dt):
 			up.x = 0.0
 		global_rotation = Vector3(up.x, up.y, 0)
 		rotate_object_local(Vector3.BACK, lean)
-		scale = Vector3(squish.x, squish.y, 1)
+		scale = Vector3(squish.x * (1.0 + 0.04 * dip), squish.y * (1.0 - 0.18 * dip), 1)
 	hit = move_toward(hit, 0.0, dt * 5)
 	modulate = tint.lerp(Color(5, 5, 5), hit)
 

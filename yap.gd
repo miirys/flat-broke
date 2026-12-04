@@ -6,7 +6,6 @@ signal chose
 signal named
 
 const CHOICE = preload("res://ui/choice.tscn")
-# auto lines (the ending) stay up this long, plus a bit per letter
 const AUTO_HOLD = 1.4
 const AUTO_PER_CHAR = 0.085
 const FACES = {
@@ -92,7 +91,6 @@ func stop():
 	more.emit()
 	chose.emit("end")
 
-# by_itself: no skipping. @at waits on the song
 func say(key, by_itself = false):
 	if open:
 		return
