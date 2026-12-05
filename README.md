@@ -3,7 +3,7 @@
 <p align="center"><i>life as an helmet really isnt all that bad huh?</i></p>
 
 - Built for Harvest Jam 2026!!
-- play it in the browser on itch: [itch link]
+- play it in the browser on itch: https://miirys.itch.io/flat-broke
 
 ## the story
 
@@ -34,9 +34,6 @@ become sentient. A curious slime approaches you and set out on a journey togethe
 ## running it
 
 open the folder in godot 4.7 and hit play. the web export is already set up under project > export > web
-
-`tests/` has a bot that plays through the whole game headless, if you wanna poke at it:
-`godot --headless --path . res://tests/run.tscn -- probe title`
 
 ## credits
 
