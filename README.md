@@ -2,8 +2,6 @@
 
 <p align="center"><i>life as an helmet really isnt all that bad huh?</i></p>
 
-<p align="center"><img src="docs/tower.gif" alt="bouncing up the tower" width="480"></p>
-
 - Built for Harvest Jam 2026!!
 - play it in the browser on itch: [itch link]
 
